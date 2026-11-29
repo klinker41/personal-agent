@@ -2,8 +2,8 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-11-28T07:37:02.996095+00:00
-compacted_at: 2026-11-28T07:37:02.996095+00:00
+updated_at: 2026-11-29T07:36:32.034174+00:00
+compacted_at: 2026-11-29T07:36:32.034174+00:00
 confidence: 1.0
 ---
 
@@ -32,12 +32,12 @@ global directory), and `vendor/agent-skills`.
   (`rules/no-secrets-in-commits.md`), vetted by `self-review-commit`
   (`rules/self-review-before-commit.md`), and never pushed without explicit
   approval (`rules/git-push.md`). Always-on `rules/commit-co-author.md` appends
-  the trailer `Co-authored-by: Antigravity
-  <359595847+jklinker-antigravity-bot[bot]@users.noreply.github.com>` across
+  the trailer `Co-authored-by: Antigravity`
+  `<359595847+jklinker-antigravity-bot[bot]@users.noreply.github.com>` across
   rules, integrity tests, and sidecar prompts.
 - **Rule Integrity Tests:** Run `python3 -m unittest discover -s tests`.
-  `tests/test_plugin.py` asserts exact contents of `rules/` files (such as
-  `rules/simplify-changes.md` and `rules/commit-co-author.md`), so rule edits
+  `tests/test_plugin.py` asserts exact contents of `rules/` files (e.g.,
+  `rules/simplify-changes.md`, `rules/commit-co-author.md`), so rule edits
   require corresponding test updates.
 
 ## Memory System (`sidecars/memory-daemon`)
@@ -62,14 +62,13 @@ global directory), and `vendor/agent-skills`.
   tokens (`window.__APP_CONFIG__.csrfToken`) from `cli.log` and runtime state.
 
 ## Sidecar Architecture & Model Tiers
-- **Runtime & Storage:** Sidecars live in `sidecars/*/sidecar.json` with data
-  and zero-agent pre-filter logs under
+- **Runtime & Storage:** Sidecar data and zero-agent pre-filter logs live under
   `/home/developer/.gemini/antigravity/sidecar_data/antigravity-plugin/`
   (`*/data/`, `*/logs/`). Completed scheduled runs archive conversations
   (`archived:true`). Continuous Python workers (`slack_daemon.py`,
-  `memory_daemon.py`) managed by `sidecar-manager.js` (`restart_policy:
-  "always"`) reload updated `utils/memory_utils.py` code when terminated
-  individually, without restarting `antigravity-docker`.
+  `memory_daemon.py`) managed by `sidecar-manager.js`
+  (`restart_policy: "always"`) reload updated `utils/memory_utils.py` code when
+  terminated individually, without restarting `antigravity-docker`.
 - **Model Tier Allocation:** `pro`: `sidecar-auditor` (Fridays, no Python
   pre-filter; audits `brain/` transcripts, daemon logs, MCP calls,
   `slack-chat`, `memory-daemon`, and `jellyfin-upstream-sync`). `flash`:
@@ -78,9 +77,9 @@ global directory), and `vendor/agent-skills`.
   maintenance (`podcast-organizer`, `sonarr-import-cleaner`,
   `pokemon-episode-namer`, `growatt-time-sync`, `dangling-container-cleaner`,
   and the consolidated Radarr/Sonarr quality and series monitoring checker).
-- **Retirements:** Removed daily `service-auditor` (`Workspace Service Log
-  Auditor`) due to low signal and merged the separate Radarr and Sonarr
-  monitoring checkers into one sidecar.
+- **Retirements:** Removed daily `service-auditor`
+  (`Workspace Service Log Auditor`) due to low signal and merged the separate
+  Radarr and Sonarr monitoring checkers into one sidecar.
 
 ## Daemons & Event Integrations
 - **Slack Daemon (`sidecars/slack-chat/slack_daemon.py`):** Prepped via
@@ -98,14 +97,14 @@ global directory), and `vendor/agent-skills`.
 - **GitHub Watcher (`sidecars/github-watcher/`, `utils/github_app.py`):**
   `utils/github_app.py` lazily bootstraps `gh` into `~/.local/bin/gh`, signs
   RS256 GitHub App JWTs via `openssl` + Python stdlib (zero pip deps), and
-  mints 1-hour installation tokens (`python3 utils/github_app.py token |
-  ensure-gh | repos`). `github-watcher` runs every 10 minutes (`*/10 * * * *`)
-  on `flash`, polling GitHub issues and PRs for local `/workspace/*` repos,
-  seeding `state.json` on first run, filtering `jklinker-antigravity-bot[bot]`
-  events to prevent loops, and using disposable `git worktree` checkouts to
-  investigate issues, open scoped fix PRs, and review/update owner-authored
-  PRs. Leaves spawned `agentapi` conversations unarchived and sends Slack
-  alerts via `notify-the-user` containing
+  mints 1-hour installation tokens
+  (`python3 utils/github_app.py token | ensure-gh | repos`). `github-watcher`
+  runs every 10 minutes (`*/10 * * * *`), polling GitHub issues and PRs for
+  local `/workspace/*` repos, seeding `state.json` on first run, filtering
+  `jklinker-antigravity-bot[bot]` events to prevent loops, and using disposable
+  `git worktree` checkouts to investigate issues, open scoped fix PRs, and
+  review/update owner-authored PRs. Leaves spawned `agentapi` conversations
+  unarchived and sends Slack alerts via `notify-the-user` containing
   `https://antigravity.klinker-cabin.computer/c/<conversation_id>` so
   `slack-chat` maps `thread_ts -> conversation_id`.
 
@@ -119,32 +118,41 @@ global directory), and `vendor/agent-skills`.
   known codename progressions; unrecognized codenames leave repos untouched and
   send a Slack alert. Weekly `submodule-updater` updates `vendor/agent-skills`
   (Mondays 15:00 UTC).
-- **Homelab & Maintenance:** `dangling-container-cleaner` runs
-  `komodo_prune_containers` (`0 5,17 * * *`) deterministically in
-  `utils/sidecar_prefilter.py` with zero agent turns during normal operation.
-  `growatt-time-sync` (`sidecars/growatt-time-sync/sidecar.json`) runs weekly
-  (`0 6 * * 0`) on `flash_lite`. `jellyfin-upstream-sync`
-  (`sidecars/jellyfin-upstream-sync/sidecar.json`, `0 */12 * * *`, `flash`)
-  uses `utils/sidecar_prefilter.py` (`jellyfin-upstream-sync` mode) to merge
-  `MakD/AFinity` commits into `jellyfin-client` with zero LLM tokens when no
-  upstream commits exist. `jellyfin-dependency-updater`
-  (`jellyfin_deps_checker.py`) updates Gradle, version catalog, and Android
-  tooling in `/workspace/jellyfin-client`, migrating breaking API changes
-  instead of deferring and notifying the user when code changes are made.
-- **Media & Animation Pipelines:** `instagram-reels-downloader`
-  (`sidecars/instagram-reels-downloader/`, `0 11,19 * * *` with up to 30m
-  random jitter on `:00` runs) polls
-  `https://www.instagram.com/liveinneon/reels/` via `yt-dlp`, saves videos and
-  `.yt-dlp-archive.txt` in `/reels`, reads cookies from
-  `/instagram/cookies.txt`, and uploads new `.mp4` files to the user's Slack DM
-  via `$SLACK_BOT_TOKEN` and `files_upload_v2`. Renamed
-  `sidecars/movie-chapter-generator/sidecar.json` (verified in
-  `tests/test_movie_chapter_generator.py`) is restricted to Harry Potter movies
-  only (cel-animation pipeline, avoiding other `animation-generator` projects).
-  Added an initially disabled Daily DCC Movie Generator sidecar for
-  `animation-generator/projects/dcc-floor-1/parts.json` (resolving the next
-  incomplete part or `NOOP_ARCHIVE_ONLY`); `tests/test_dcc_movie_generator.py`
-  derives the expected target dynamically from live `parts.json` rather than
-  hardcoding `target_part == 1`.
+- **Homelab & Maintenance:**
+  - `aibox-updater`: checks `unraid-aibox` reachability from `unraid-nas`
+    (`192.168.1.95`), no-ops if online, otherwise wakes via WoL to update
+    Unraid plugins, Nvidia drivers/`nvidia-driver-vol`, and Komodo stacks, run
+    Mover and `rsync-backup`, run monthly Btrfs/ZFS scrubbing (tracked in
+    `sidecar_data/antigravity-plugin/aibox-updater/state.json`), and cleanly
+    shut down unless OS updates or unresolved alerts remain.
+  - `dangling-container-cleaner`: runs `komodo_prune_containers`
+    (`0 5,17 * * *`) deterministically in `utils/sidecar_prefilter.py` with
+    zero agent turns during normal operation.
+  - `growatt-time-sync` (`sidecars/growatt-time-sync/sidecar.json`): runs
+    weekly (`0 6 * * 0`).
+  - `jellyfin-upstream-sync` (`sidecars/jellyfin-upstream-sync/sidecar.json`,
+    `0 */12 * * *`): uses `utils/sidecar_prefilter.py`
+    (`jellyfin-upstream-sync` mode) to merge `MakD/AFinity` commits into
+    `jellyfin-client` with zero LLM tokens when no upstream commits exist.
+  - `jellyfin-dependency-updater` (`jellyfin_deps_checker.py`): updates Gradle,
+    version catalog, and Android tooling in `/workspace/jellyfin-client`,
+    migrating breaking API changes instead of deferring and notifying the user
+    when code changes are made.
+- **Media & Animation Pipelines:**
+  - `instagram-reels-downloader` (`sidecars/instagram-reels-downloader/`,
+    `0 11,19 * * *` with up to 30m random jitter on `:00` runs): polls
+    `https://www.instagram.com/liveinneon/reels/` via `yt-dlp`, saves videos
+    and `.yt-dlp-archive.txt` in `/reels`, reads cookies from
+    `/instagram/cookies.txt`, and uploads new `.mp4` files to the user's Slack
+    DM via `$SLACK_BOT_TOKEN` and `files_upload_v2`.
+  - `movie-chapter-generator` (`sidecars/movie-chapter-generator/sidecar.json`,
+    verified in `tests/test_movie_chapter_generator.py`): restricted to Harry
+    Potter movies only (cel-animation pipeline, avoiding other
+    `animation-generator` projects).
+  - Daily DCC Movie Generator (initially disabled): targets
+    `animation-generator/projects/dcc-floor-1/parts.json` (resolving next
+    incomplete part or `NOOP_ARCHIVE_ONLY`);
+    `tests/test_dcc_movie_generator.py` derives the expected target dynamically
+    from live `parts.json` rather than hardcoding `target_part == 1`.
 - **External AI Skills:** `ollama-chat` queries Gemma models at
   `https://ollama.klinker-cabin.computer` using `$OLLAMA_API_KEY`.

@@ -2,8 +2,8 @@
 topic: homelab-stacks
 category: projects
 tags: [komodo, gitops, docker, stacks, homelab]
-updated_at: 2026-11-28T07:41:20.948191+00:00
-compacted_at: 2026-11-28T07:41:20.948191+00:00
+updated_at: 2026-11-29T07:38:34.788351+00:00
+compacted_at: 2026-11-29T07:38:34.788351+00:00
 confidence: 1.0
 ---
 
@@ -76,13 +76,13 @@ confidence: 1.0
   container network namespace.
 - Containers sharing a Gluetun namespace via `network_mode`
   (`service:<gluetun-service>` or `container:<gluetun-container>`) must be
-  recreated via Docker Compose whenever their upstream Gluetun container gets a
-  new container ID. Dependents include `semaphore-boulder` in `nas-management`
-  on `unraid-nas` (`https://ansible-boulder.klinker-cabin.computer`, Uptime
-  Kuma monitor ID `68`, port `3008:3000` via `service:gluetun-home`) and
-  `rsync-backup` (`nas-files` on `unraid-nas`, `seedbox-files` on
-  `unraid-seedbox`, and `aibox-files` on `unraid-aibox` via
-  `service:gluetun-home-backup`).
+  recreated via Docker Compose whenever their upstream Gluetun container is
+  recreated or updated (getting a new container ID). Dependents include
+  `semaphore-boulder` in `nas-management` on `unraid-nas`
+  (`https://ansible-boulder.klinker-cabin.computer`, Uptime Kuma monitor ID
+  `68`, port `3008:3000` via `service:gluetun-home`) and `rsync-backup`
+  (`nas-files` on `unraid-nas`, `seedbox-files` on `unraid-seedbox`, and
+  `aibox-files` on `unraid-aibox` via `service:gluetun-home-backup`).
 
 ## Raspberry Pi Clusters & Ansible Management
 
@@ -131,7 +131,7 @@ confidence: 1.0
 - **AI / Antigravity** (`nas-ai`, `stacks/unraid-nas/ai/compose.yaml`): Runs
   `antigravity` without Docker memory limits (planned 96 GiB RAM upgrade;
   `tests/test_stacks.py` enforces absence of `deploy`, `memory`, `mem_limit`,
-  and `memswap_limit` on both `antigravity` and `jellyfin`). Stays in `nas-ai`
+  and `memswap_limit` on `antigravity` and `jellyfin`). Stays in `nas-ai`
   rather than `nas-buildbox` because `antigravity-plugin` reaches
   `http://homelab-ops:5005/sse` via `ai_default`, `ANTIGRAVITY_*` secrets are
   scoped to `nas-ai` in `syncs/homelab.toml`, and separation avoids restarting
@@ -174,8 +174,8 @@ confidence: 1.0
   `http://gradle-cache:5071/cache/`.
 - **Media & Automation**:
   - `nas-media-playback` (`stacks/unraid-nas/media-playback/compose.yaml`):
-    `jellyfin` runs without Docker memory limits (enforced alongside
-    `antigravity` in `tests/test_stacks.py`) and sets
+    `jellyfin` also runs without Docker memory limits (enforced in
+    `tests/test_stacks.py`) and sets
     `<ParallelImageEncodingLimit>2</ParallelImageEncodingLimit>` in
     `/mnt/user/docker/jellyfin/config/config/system.xml` to prevent OOM crashes
     when generating thumbnails for ultra-high-resolution photos in
@@ -214,8 +214,8 @@ confidence: 1.0
 - Stays powered off when idle, wakes via Wake-on-LAN from `unraid-nas`
   (`192.168.1.95`; NIC MACs `1a:4b:24:c7:26:c5` and `bc:fc:e7:3b:d2:f0`), and
   requires re-arming WoL on `eth0` and `eth1` after every boot or reboot.
-- Hosts 5 Komodo stacks (`aibox-dashboard`, `aibox-files`, `aibox-gaming`,
-  `aibox-photos`, `aibox-ai`, plus `aibox-watchtower`) on a 50 GB `docker.img`.
+- Hosts 5 core Komodo stacks (`aibox-dashboard`, `aibox-files`, `aibox-gaming`,
+  `aibox-photos`, `aibox-ai`) plus `aibox-watchtower` on a 50 GB `docker.img`.
 - **`aibox-ai`** (`stacks/unraid-aibox/ai/compose.yaml`): Runs `strata`
   configured for 32 GB system RAM with Qwen3.8-Flash-Next Coder
   (`FAMILY=coder`, `MODEL=IQ1_M`, `CONTEXT=131072`, `KV=k8v4`, `VISION=no`,
@@ -224,8 +224,8 @@ confidence: 1.0
 - **`aibox-gaming`**: `wolf` and `wolf-den` share `/var/run/wolf/wolf.sock`;
   `wolf-den` requires `/var/run/wolf:rw` and write permissions on `wolf.sock`
   for its ASP.NET Core process to connect to the Wolf API.
-- **`aibox-files`**: Syncing backups via `rsync-backup` to
-  `192.168.1.72:/mnt/external_hdd/backup/aibox/` as `jklinker` requires
+- **`aibox-files`**: `rsync-backup` syncs weekly over `gluetun-home-backup` to
+  `192.168.1.72:/mnt/external_hdd/backup/aibox/` as `jklinker`; requires
   `--omit-dir-times` (`-O`) if the destination top-level directory is owned by
   `root:root` to avoid non-zero exit codes from timestamp warnings.
 
