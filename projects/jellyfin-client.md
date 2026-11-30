@@ -2,7 +2,7 @@
 topic: jellyfin-client
 category: project
 tags: [project, jellyfin-client]
-updated_at: 2026-11-28T07:04:58.672418+00:00
+updated_at: 2026-11-30T07:02:58.392309+00:00
 confidence: 0.95
 ---
 
@@ -736,3 +736,42 @@ paused local or Audiobookshelf cast session immediately.
 resuming an already-loaded paused local or cast track without restarting the
 queue, or starting the playback service with a new single-item queue, checking
 castManager.castState.value.isMusicCasting synchronously.
+
+- TV hero carousel (`HeroCarouselTv.kt`, `HeroCarousel.kt`) caps TV mode height
+to `2f / 3f` (`HeroTvHeightFraction` via `resolveHeroHeightFraction`) while
+preserving `HeroFadeHeight` bottom fade and `HeroBottomOverlap` into the content
+row below, keeping `HeroContentRich` action buttons clear of the overlap.
+- TV hero carousel wraps pager indicators in `HeroTvPagerControls` (with
+`resolveNextHeroPage` and `animateHeroPageStep`) for `HeroContentRich` and
+landscape `HeroCardCarousel` to provide D-pad-focusable Previous/Next manual
+slide controls when focus pauses auto-advance.
+- TV launcher network indicator tracks `NetworkTransport` (`ETHERNET`, `WIFI`,
+`OTHER`, `NONE`) across `NetworkTransport.kt`, `NetworkConnectivityMonitor.kt`,
+`TvLauncherViewModel.kt`, and `TvLauncherTopBarActions.kt`, rendering
+`ic_ethernet.xml` for wired TV connections.
+- TV focus indication uses `ValueAnimator` in `FocusOutlinePulseController` to
+drive a pulsing white focus outline (`drawFocusHighlight`) alongside a more
+transparent highlight overlay.
+- Standard Gradle verification suite includes `ktfmtCheck`,
+`checkCancellationRethrow`, `checkItemProjection`, `compileDebugKotlin`,
+`testDebugUnitTest`, `:app:lintDebug`, and
+`:app:testDebugScreenshotTestDefaultTestSuite`.
+
+- TV Launcher activity alias is
+xyz.klinker.jellyfin/com.makd.afinity.TvLauncherAlias; in-app TV Launcher
+settings instructions document re-enabling both
+com.google.android.apps.tv.launcherx and com.google.android.tungsten.setupwraith
+before disabling Jellyfin as the launcher so the TV is not left without a
+fallback HOME activity.
+- TV Home button reset is coordinated via CardRowInitialTargetHandle
+(LocalCardRowInitialTargetHandle) in TvFocus.kt/CardRow.kt and
+HomeTvFocusState.resetToInitialPosition / HomeTvResetToInitialEffect in
+HomeTvFocus.kt: it no-ops when isAtInitialPosition is true (item 0 of the target
+row is already focused and visible), focuses item 0 directly when the target row
+is visible so PivotBringIntoViewSpec animates smoothly, or clears focus and
+calls animateScrollToItem to the recorded settled initial scroll position (or
+resolveHomeTvResetScrollTarget) when returning from off-screen (falling back to
+(0, 0) + listFocusRequester when target is null).
+- HomeTvResetToInitialEffect guards its settled-position LaunchedEffect with if
+(tvFocus.isTelevision) so non-TV devices do not observe
+lazyListState.isScrollInProgress.

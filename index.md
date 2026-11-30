@@ -15,6 +15,7 @@ Top-level catalog mapping memory topics to structured notes.
   habits, conventions, and global guidelines.
 
 ## Projects
+- [Daily-Harry-Potter-Movie-Generator-Philo](file:///workspace/personal-agent/projects/daily-harry-potter-movie-generator-philo.md)
 - [Jellyfin-Client](file:///workspace/personal-agent/projects/jellyfin-client.md)
 - [Pi-Lab](file:///workspace/personal-agent/projects/pi-lab.md)
 - [Animation-Generator](file:///workspace/personal-agent/projects/animation-generator.md)

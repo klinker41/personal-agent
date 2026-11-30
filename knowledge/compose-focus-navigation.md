@@ -2,8 +2,8 @@
 topic: compose-focus-navigation
 category: knowledge
 tags: [knowledge, compose-focus-navigation]
-updated_at: 2026-11-28T07:53:32.879344+00:00
-compacted_at: 2026-11-28T07:53:32.879344+00:00
+updated_at: 2026-11-30T07:41:12.003001+00:00
+compacted_at: 2026-11-30T07:41:12.003001+00:00
 confidence: 0.95
 ---
 
@@ -14,26 +14,26 @@ confidence: 0.95
 - **Custom `LocalIndication` placement**: Provide custom `LocalIndication`
   (e.g., D-pad/TV focus rings) inside `MaterialTheme`'s content lambda rather
   than wrapping `MaterialTheme`, which unconditionally overrides it with
-  ripple. When pairing a custom focus ring modifier (such as `focusOutline`)
-  with `Modifier.clickable`, pass an explicit `ripple()` `indication` so
-  Compose's default indication does not render a duplicate ring.
+  ripple. When pairing a custom focus ring modifier (e.g., `focusOutline`) with
+  `Modifier.clickable`, pass an explicit `ripple()` `indication` so Compose's
+  default indication does not draw a duplicate ring.
 - **Gate focus visuals on touch devices**: Custom focus indication nodes (TV
-  scale, border, halo, sheen) should check against `InputMode.Touch` on non-TV
-  devices rather than relying solely on focus state so programmatic pane focus
-  does not show TV highlights on touchscreens.
-- **Draw-phase vs. scale-up focus visuals**: Prefer draw-phase focus overlays
-  (border halo and gradient sheen) over layout-layer scaling to avoid vertical
+  scale, border, halo, sheen) should check `InputMode.Touch` on non-TV devices
+  instead of relying solely on focus state, preventing programmatic pane focus
+  from showing TV highlights on touchscreens.
+- **Draw-phase vs. scale-up focus visuals**: Prefer draw-phase overlays (border
+  halo and gradient sheen) over layout-layer scaling to avoid vertical
   `BringIntoView` scroll bounce during horizontal row traversal, and hoist
   static `Shape` instances outside draw modifiers to avoid per-frame
-  allocations. If using a scale-up `FocusIndication`, use `TraversableNode` to
-  prevent nested focusables from compounding scale transforms, and adjust card
-  spacing and clip ordering so scaled items are not clipped.
+  allocations. When using a scale-up `FocusIndication`, use `TraversableNode`
+  to prevent nested focusables from compounding scale transforms, and adjust
+  card spacing and clip ordering so scaled items are not clipped.
 - **Prevent clipping on buttons and bars**:
   - On TV (where touch-target padding is unneeded), provide
-    `LocalMinimumInteractiveComponentSize provides Dp.Unspecified` so
-    Material 3's `MinimumInteractiveModifierNode` does not expand
-    `36.dp`/`40.dp` `IconButton`s to `48.dp` and clip oversized focus
-    highlights against `TopAppBar`'s `clipToBounds()`.
+    `LocalMinimumInteractiveComponentSize provides Dp.Unspecified` so Material
+    3's `MinimumInteractiveModifierNode` does not expand `36.dp`/`40.dp`
+    `IconButton`s to `48.dp` and clip oversized focus highlights against
+    `TopAppBar`'s `clipToBounds()`.
   - For pill-grouped or badge-cutout buttons with scaled focus rings
     (`focusOutline`), apply pill shapes via `.background(color, shape)` rather
     than `.clip(shape)` on the parent row, and place focus, scale, and
@@ -42,10 +42,10 @@ confidence: 0.95
 
 ## Focusability, Restoration & Timing
 
-- **Preserve `Focusability.SystemDefined`**: Do not explicitly set
+- **Preserve `Focusability.SystemDefined`**: Never set
   `.focusProperties { canFocus = true }`; it overrides
   `Focusability.SystemDefined` (which keeps controls non-focusable in
-  `InputMode.Touch`) and causes buttons to capture focus on touchscreens when
+  `InputMode.Touch`) and lets buttons capture focus on touchscreens when
   containers like `NavigableListDetailPaneScaffold` request pane focus. Only
   override `canFocus = false` when disabling focusability.
 - **Keep touch-only overlays out of TV D-pad traversal**:
@@ -54,13 +54,16 @@ confidence: 0.95
     they are omitted from composition and never hijack `LazyColumn` D-pad focus
     on Android TV.
   - Apply `focusProperties { canFocus = false }` to clickable labels or toggles
-    placed directly above a video player seekbar (e.g., a remaining-time
-    toggle) so touch users can still tap them without intercepting Android TV
-    D-pad up-navigation between the seekbar and center playback controls.
-- **`focusRestorer()` modifier ordering**: Place an initial `focusRequester()`
-  immediately before `focusRestorer()` on rows, and chain `.focusGroup()` after
-  `.focusRestorer()` on navigation drawer containers to scope restoration
-  properly.
+    directly above a video player seekbar (e.g., a remaining-time toggle) so
+    touch taps still work without intercepting Android TV D-pad up-navigation
+    between the seekbar and center playback controls.
+- **Modifier ordering & lint**:
+  - Place an initial `focusRequester()` immediately before `focusRestorer()` on
+    rows, and chain `.focusGroup()` after `.focusRestorer()` on navigation
+    drawer containers to scope restoration properly.
+  - Compose Lint's `ModifierFactoryExtensionFunction` rule requires custom
+    modifier factory helpers (e.g., first-item focus modifiers inside
+    `LazyRow`/`CardRow`) to be declared as `Modifier` extension functions.
 - **Initial and fallback focus timing**:
   - Guard initial `FocusRequester.requestFocus()` calls inside scrollable
     headers (such as a TV hero carousel) with a `rememberSaveable` boolean flag
@@ -75,11 +78,24 @@ confidence: 0.95
 - **Keep top hero banners anchored at `(0, 0)`**: Default `LazyColumn`
   bring-into-view only scrolls far enough to reveal a focused child button
   inside a top hero banner, and Compose TV's `PivotBringIntoViewSpec` (30%
-  viewport pivot) can scroll the parent list partially down when focusing
-  sibling buttons in a hero carousel. Explicitly scroll the `LazyColumn` to
-  `(0, 0)` on hero focus so the full banner image is visible, and attach a
-  `BringIntoViewModifierNode` to the hero container that pins child
+  viewport pivot) can partially scroll down when focusing sibling buttons in a
+  hero carousel. Explicitly scroll the `LazyColumn` to `(0, 0)` on hero focus
+  so the full banner image stays visible, and attach a
+  `BringIntoViewModifierNode` to the hero container pinning child
   `BringIntoView` rects to `(0, 0)`.
+- **Smooth TV focus reset on `LazyColumn` with `PivotBringIntoViewSpec`**: Do
+  not snap via `scrollToItem((targetIndex - 1).coerceAtLeast(0), 0)` before
+  requesting focus on a target row—it overshoots above the resting pivot line,
+  causing `PivotBringIntoViewSpec` to animate back downward. Instead:
+  - Record the settled `(firstVisibleItemIndex, firstVisibleItemScrollOffset)`
+    once initial focus settles and scrolling stops.
+  - No-op if item 0 of the target row is already focused and visible.
+  - If the target row is still composed/visible, skip `scrollToItem` and
+    request focus directly so `PivotBringIntoViewSpec` performs one monotonic
+    animation.
+  - If the target row is off-screen, clear focus first (preventing disposed
+    lower rows from fighting focus) and `animateScrollToItem` to the recorded
+    settled position before focusing item 0.
 - **Robolectric TV scroll tests**: Configure scroll containers with a
   `BringIntoViewSpec` matching `PivotBringIntoViewSpec` to reproduce Compose
   TV's 30% pivot behavior.

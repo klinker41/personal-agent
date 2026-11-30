@@ -2,8 +2,8 @@
 topic: profile
 category: identity
 tags: [user, preferences, conventions]
-updated_at: 2026-11-26T07:31:58.355384+00:00
-compacted_at: 2026-11-26T07:31:58.355384+00:00
+updated_at: 2026-11-30T07:32:03.016997+00:00
+compacted_at: 2026-11-30T07:32:03.016997+00:00
 confidence: 1.0
 ---
 
@@ -57,10 +57,10 @@ confidence: 1.0
   20 threads, LGA 1851] and 96 GB RAM, `unraid-seedbox`, and
   `unraid-aibox`), using `PUID=99` and `PGID=100` (`nobody:users`), Docker
   Hub user `jklinker`, and workspaces under `/mnt/user/home/jklinker/Coding`.
-  With 96 GB RAM on `unraid-nas`, strict Docker container and Gradle build
-  memory caps are unnecessary; store persistent container configs and init
-  scripts in `/mnt/user/docker/<service>` and large build caches, data, and
-  logs in `/mnt/user/build/<service>`.
+  Strict Docker container and Gradle build memory caps are unnecessary on
+  `unraid-nas`; store persistent container configs and init scripts in
+  `/mnt/user/docker/<service>` and large build caches, data, and logs in
+  `/mnt/user/build/<service>`.
 - **Orchestration:** Manages all 34 stacks across the three Unraid servers,
   `pi-studio` (in Boulder, hosting Uptime Kuma), and Estes Raspberry Pi
   Docker Swarm clusters (`pi-swarm` and `pi-lab`, including `pi-lab-nas` at
@@ -79,3 +79,10 @@ confidence: 1.0
   and a Growatt SPF 3500 inverter (Lithium mode, connected to `unraid-nas`
   at `/dev/ttyUSB0` via USB serial Modbus RTU); and displays homelab status
   on a TRMNL 800x480 e-ink display refreshed every 15 minutes.
+- **Google TV Streamer:** Runs on the Boulder home network over Ethernet at
+  `192.168.1.22` (ADB TCP port 5555), reachable remotely by tunneling
+  through the `gluetun-home` WireGuard VPN (`semaphore-boulder`) on
+  `unraid-nas`. Uses Jellyfin (`xyz.klinker.jellyfin`) as the default TV
+  launcher alongside YouTube (`com.google.android.youtube.tv`) and Netflix
+  (`com.netflix.ninja`), preferring to disable unused stock TV bloatware
+  packages for performance.

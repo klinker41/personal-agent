@@ -2,8 +2,8 @@
 topic: compose-ui-testing
 category: knowledge
 tags: [knowledge, compose-ui-testing]
-updated_at: 2026-11-28T07:54:42.588491+00:00
-compacted_at: 2026-11-28T07:54:42.588491+00:00
+updated_at: 2026-11-30T07:42:20.239876+00:00
+compacted_at: 2026-11-30T07:42:20.239876+00:00
 confidence: 0.95
 ---
 
@@ -28,6 +28,10 @@ confidence: 0.95
   (`waitForIdle()`, `advanceTimeByFrame()`, `waitForIdle()`) to avoid
   synchronization hangs. Explicitly pump draw frames when verifying custom draw
   or `GraphicsLayer` modifiers.
+- **ValueAnimator Pulse Effects**: For `ValueAnimator`-driven Compose focus
+  pulse effects, verify the highlight draw helper directly at peak and trough
+  states rather than stepping animation frames via Robolectric looper or
+  `Choreographer` advancement.
 - **Pixel Inspection**: Annotate tests with
   `@GraphicsMode(GraphicsMode.Mode.NATIVE)` so `Canvas(bitmap)` rasterizes
   pixels (legacy `ShadowCanvas` returns `0` for `Bitmap.getPixel()`).
@@ -62,6 +66,5 @@ confidence: 0.95
   remains invariant across focus states rather than checking outer `Slider`
   bounds.
 - **Sibling Alignment**: When asserting horizontal layout bounds alignment
-  between sibling composables and a Material 3 `Slider` in Compose/Robolectric
-  tests, account for the thumb's touch-target overhang extending beyond the
-  visual track bounds.
+  between sibling composables and a Material 3 `Slider`, account for the
+  thumb's touch-target overhang extending beyond the visual track bounds.
