@@ -2,8 +2,8 @@
 topic: profile
 category: identity
 tags: [user, preferences, conventions]
-updated_at: 2026-11-30T07:32:03.016997+00:00
-compacted_at: 2026-11-30T07:32:03.016997+00:00
+updated_at: 2026-12-01T07:32:56.731807+00:00
+compacted_at: 2026-12-01T07:32:56.731807+00:00
 confidence: 1.0
 ---
 
@@ -80,9 +80,9 @@ confidence: 1.0
   at `/dev/ttyUSB0` via USB serial Modbus RTU); and displays homelab status
   on a TRMNL 800x480 e-ink display refreshed every 15 minutes.
 - **Google TV Streamer:** Runs on the Boulder home network over Ethernet at
-  `192.168.1.22` (ADB TCP port 5555), reachable remotely by tunneling
-  through the `gluetun-home` WireGuard VPN (`semaphore-boulder`) on
-  `unraid-nas`. Uses Jellyfin (`xyz.klinker.jellyfin`) as the default TV
-  launcher alongside YouTube (`com.google.android.youtube.tv`) and Netflix
+  `192.168.1.22` (ADB TCP port 5555), reachable remotely via ADB over the
+  `gluetun-home` WireGuard VPN tunnel (`semaphore-boulder`) on `unraid-nas`.
+  Uses Jellyfin (`xyz.klinker.jellyfin`) as the default TV Home launcher
+  alongside YouTube (`com.google.android.youtube.tv`) and Netflix
   (`com.netflix.ninja`), preferring to disable unused stock TV bloatware
   packages for performance.

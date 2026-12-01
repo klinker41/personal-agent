@@ -2,7 +2,7 @@
 topic: jellyfin-client
 category: project
 tags: [project, jellyfin-client]
-updated_at: 2026-11-30T07:02:58.392309+00:00
+updated_at: 2026-12-01T07:01:16.559793+00:00
 confidence: 0.95
 ---
 
@@ -775,3 +775,20 @@ resolveHomeTvResetScrollTarget) when returning from off-screen (falling back to
 - HomeTvResetToInitialEffect guards its settled-position LaunchedEffect with if
 (tvFocus.isTelevision) so non-TV devices do not observe
 lazyListState.isScrollInProgress.
+
+- Uses application ID xyz.klinker.jellyfin (code namespace com.makd.afinity) and
+supports Android TV Home launcher mode via com.makd.afinity.TvLauncherAlias.
+- PlayerActivity routes all setPictureInPictureParams and
+enterPictureInPictureMode calls through PlayerPipHelper
+(safeSetPictureInPictureParams and safeEnterPictureInPictureMode), catching and
+logging IllegalStateException and IllegalArgumentException so playback does not
+crash when hosted inside the TV HOME launcher task.
+- PlayerWrapperViewModel initializes _isLoading to true so frame 1 of
+PlayerScreenWrapper renders the loading state instead of briefly flashing
+'Failed to load media'.
+- Full Gradle verification suite includes ktfmtCheck, checkCancellationRethrow,
+checkItemProjection, compileDebugKotlin, testDebugUnitTest, :app:lintDebug, and
+:app:testDebugScreenshotTestDefaultTestSuite.
+- Pushing to origin/master triggers Jenkins to deploy updates to the Google Play
+Store, allowing the TV to receive updates automatically without manual
+sideloading.

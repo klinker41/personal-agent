@@ -2,8 +2,8 @@
 topic: android-tv-compatibility
 category: knowledge
 tags: [knowledge, android-tv-compatibility]
-updated_at: 2026-11-30T07:39:13.239565+00:00
-compacted_at: 2026-11-30T07:39:13.239565+00:00
+updated_at: 2026-12-01T07:41:05.013682+00:00
+compacted_at: 2026-12-01T07:41:05.013682+00:00
 confidence: 0.95
 ---
 
@@ -42,6 +42,16 @@ confidence: 0.95
   (typically with `stateNotNeeded="true"`) and `onNewIntent` handling for
   `CATEGORY_HOME` to pop `NavController` back to the home destination rather
   than stacking duplicate activity instances on Home button presses.
+- **No Picture-in-Picture in HOME tasks**: When a TV app acts as the Home
+  launcher (`Task type=home`, `topActivityType=2`), child activities launched
+  into that HOME task do not support PiP; `Activity.setPictureInPictureParams`
+  throws `IllegalStateException` ("Current activity does not support
+  picture-in-picture") from
+  `ActivityClientController.ensureValidPictureInPictureActivityParams`.
+  Defensively wrap `setPictureInPictureParams` and `enterPictureInPictureMode`
+  to catch and log `IllegalStateException` and `IllegalArgumentException` in
+  activities that may run in a TV HOME task or other PiP-restricted
+  windowing contexts.
 - **Android 11+ `<queries>` visibility**: On API 30+, declare `<queries>`
   intents for `CATEGORY_LEANBACK_LAUNCHER`, `CATEGORY_LAUNCHER`, and
   `CATEGORY_HOME` to discover installed apps and active launchers, plus

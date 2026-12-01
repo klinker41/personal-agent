@@ -2,8 +2,8 @@
 topic: media-generator
 category: projects
 tags: [project, media-generator, movie-generator, podcast-generator, bun, hono]
-updated_at: 2026-11-28T07:48:42.696299+00:00
-compacted_at: 2026-11-28T07:48:42.696299+00:00
+updated_at: 2026-12-01T07:39:50.336129+00:00
+compacted_at: 2026-12-01T07:39:50.336129+00:00
 confidence: 0.95
 ---
 
@@ -24,13 +24,14 @@ confidence: 0.95
   alias (`latest`) models.
 
 ## Architecture, Concurrency & Storage
-- **Runtime Stack & Routing:** Built on `oven/bun:alpine` with Bun, Hono, and
-  CLI `ffmpeg`, serving a React SPA, REST APIs, audio streaming, and movie
-  pipelines (`movieGemini.ts`, `moviePipeline.ts`, `MovieStore`). Keeps
-  dependencies minimal (`jsonwebtoken`, `cron-parser@4.9.0`), using
-  `hono/cors`, `Bun.password`, and `bun test` (`app.request()`). Route
-  `/assets/*` guards against directory traversal, serving `generated_assets/`
-  with fallback to `frontend/dist/assets/`.
+- **Runtime Stack & Routing:** Runs as a container on `unraid-nas`
+  (`oven/bun:alpine` with Bun, Hono, and CLI `ffmpeg`), serving a React SPA,
+  REST APIs, audio streaming, and movie pipelines (`movieGemini.ts`,
+  `moviePipeline.ts`, `MovieStore`). Keeps dependencies minimal
+  (`jsonwebtoken`, `cron-parser@4.9.0`), using `hono/cors`, `Bun.password`, and
+  `bun test` (`app.request()`). Route `/assets/*` guards against directory
+  traversal, serving `generated_assets/` with fallback to
+  `frontend/dist/assets/`.
 - **Task Queues & Crash Recovery:** `JobQueue`, `AudiobookQueue`, and
   `BookQueue` extend `BaseTaskQueue` with re-entrancy guards for FIFO gating,
   alongside `PodcastScheduler`. Startup runs
@@ -82,9 +83,15 @@ confidence: 0.95
   Unicode NFC (`[\p{L}\p{N}\p{M}]`), and stripped ASCII regexes while guarding
   against empty strings.
 - **Jellyfin Sync:** Copies MP3s to `EXTERNAL_OUTPUTS_DIR`, maps disc numbers
-  via `TITLE_TO_DISC_MAPPING`, appends `<track>` entries to `album.nfo`, and
-  triggers Jellyfin sync (`POST /Items/{itemId}`) using an admin discovered
-  from `GET /Users`.
+  via `TITLE_TO_DISC_MAPPING`, and appends `<track>` entries to `album.nfo`.
+  `JellyfinService` (`backend/src/services/jellyfin.ts`) syncs newly scanned
+  podcast episodes (`POST /Items/{itemId}`), updating disc/track metadata
+  (`ParentIndexNumber`/`IndexNumber`) and uploading base64 cover art.
+  `JellyfinService.getUserId()` (`GET /Users`) prioritizes an administrator
+  with `EnableAllFolders: true` (falling back to any administrator, any user
+  with `EnableAllFolders: true`, then `users[0]`) instead of blindly taking
+  `users[0]`, preventing HTTP 404 metadata lookup failures from aborting
+  episode metadata and cover art updates.
 
 ## Security, Reliability & Testing
 - **Auth & RBAC:** Startup halts if `JWT_SECRET` is unset or default
