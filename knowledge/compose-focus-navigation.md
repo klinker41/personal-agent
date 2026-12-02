@@ -2,8 +2,8 @@
 topic: compose-focus-navigation
 category: knowledge
 tags: [knowledge, compose-focus-navigation]
-updated_at: 2026-11-30T07:41:12.003001+00:00
-compacted_at: 2026-11-30T07:41:12.003001+00:00
+updated_at: 2026-12-02T07:49:32.566508+00:00
+compacted_at: 2026-12-02T07:49:32.566508+00:00
 confidence: 0.95
 ---
 
@@ -28,6 +28,13 @@ confidence: 0.95
   allocations. When using a scale-up `FocusIndication`, use `TraversableNode`
   to prevent nested focusables from compounding scale transforms, and adjust
   card spacing and clip ordering so scaled items are not clipped.
+- **Focus animation invalidation & pacing**:
+  - In a custom `DrawModifierNode` (e.g., `FocusScaleIndicationNode`) that
+    lazily creates an animated focus state, call `invalidateDraw()` after
+    starting the animation when `isFocused` changes during `onAttach` so the
+    draw pass subscribes to the newly created state on first focus.
+  - Throttle or pace focus outline pulse animations; unpaced pulses cause
+    continuous 60 fps redraws even while the UI is idle.
 - **Prevent clipping on buttons and bars**:
   - On TV (where touch-target padding is unneeded), provide
     `LocalMinimumInteractiveComponentSize provides Dp.Unspecified` so Material
@@ -96,6 +103,9 @@ confidence: 0.95
   - If the target row is off-screen, clear focus first (preventing disposed
     lower rows from fighting focus) and `animateScrollToItem` to the recorded
     settled position before focusing item 0.
+- **Guard TV-only focus-scroll effects**: Gate focus-scroll bridge
+  `snapshotFlow` collectors on `isTelevision` so non-TV form factors (phones,
+  tablets, foldables) avoid unnecessary collector overhead.
 - **Robolectric TV scroll tests**: Configure scroll containers with a
   `BringIntoViewSpec` matching `PivotBringIntoViewSpec` to reproduce Compose
   TV's 30% pivot behavior.

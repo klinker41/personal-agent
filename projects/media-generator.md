@@ -2,23 +2,33 @@
 topic: media-generator
 category: projects
 tags: [project, media-generator, movie-generator, podcast-generator, bun, hono]
-updated_at: 2026-12-01T07:39:50.336129+00:00
-compacted_at: 2026-12-01T07:39:50.336129+00:00
+updated_at: 2026-12-02T07:47:08.081133+00:00
+compacted_at: 2026-12-02T07:47:08.081133+00:00
 confidence: 0.95
 ---
 
 # Project: Media-Generator (Media Studio)
 
 ## Model Configuration & Selection
-- **Centralized Model IDs:** Default generative model IDs across all media
-  categories (text, image, audio, video, music) are exported constants in
-  `shared/models.ts` and `.env.example` (plus `docker-compose.yml` for
-  `TEXT_MODEL`) without `models/` prefixes: `DEFAULT_TEXT_MODEL` / `TEXT_MODEL`
-  (`gemini-4-neon`, updated from `gemini-4-carbon`; base model ID without a
-  thinking-level suffix, as required by the Gemini REST API),
+- **Centralized Model IDs:** Default generative model IDs across text, image,
+  audio, video, and music are exported constants in `shared/models.ts`,
+  `backend/src/config/models.ts`, and `.env.example` (plus `docker-compose.yml`
+  for `TEXT_MODEL`) without `models/` prefixes: `DEFAULT_TEXT_MODEL`
+  (`gemini-4-neon`, updated from `gemini-4-carbon`, overridable via
+  `TEXT_MODEL`; default for all text generation, using a base model ID without
+  a thinking-level suffix as required by the Gemini REST API),
   `DEFAULT_IMAGE_MODEL` (`gemini-3-pro-image`), `DEFAULT_AUDIO_MODEL`
   (`gemini-3.8-flash-tts`), `DEFAULT_VIDEO_MODEL` (`gemini-omni-1.1-flash`),
   and `DEFAULT_MUSIC_MODEL` (`lyria-3-clip-preview`).
+- **Thinking & Output Formats:** Text generation services
+  (`GeminiService.generateText` in `backend/src/services/gemini.ts`,
+  `audiobookGenerator.ts`, `bookGenerator.ts`, and `movieGemini.ts`)
+  intentionally omit `thinkingConfig` so requests use `gemini-4-neon`'s default
+  'high' thinking level. Podcast script generation in `gemini.ts` parses raw
+  text split on `'---'` delimiters, while JSON calls (speaker profiles in
+  `gemini.ts`, book bibles/outlines in `bookGenerator.ts`, and movie
+  screenplays in `movieGemini.ts`) set `responseMimeType: 'application/json'`
+  without `responseJsonSchema`.
 - **Selection Policy:** Permits stable or preview releases matching `gemini-*`
   or `lyria-*`; strictly excludes experimental (`exp`, `experimental`) and
   alias (`latest`) models.
@@ -89,9 +99,8 @@ confidence: 0.95
   (`ParentIndexNumber`/`IndexNumber`) and uploading base64 cover art.
   `JellyfinService.getUserId()` (`GET /Users`) prioritizes an administrator
   with `EnableAllFolders: true` (falling back to any administrator, any user
-  with `EnableAllFolders: true`, then `users[0]`) instead of blindly taking
-  `users[0]`, preventing HTTP 404 metadata lookup failures from aborting
-  episode metadata and cover art updates.
+  with `EnableAllFolders: true`, then `users[0]`), preventing HTTP 404 lookup
+  failures from aborting episode metadata and cover art updates.
 
 ## Security, Reliability & Testing
 - **Auth & RBAC:** Startup halts if `JWT_SECRET` is unset or default

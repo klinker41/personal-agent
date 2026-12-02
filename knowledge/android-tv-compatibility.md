@@ -2,8 +2,8 @@
 topic: android-tv-compatibility
 category: knowledge
 tags: [knowledge, android-tv-compatibility]
-updated_at: 2026-12-01T07:41:05.013682+00:00
-compacted_at: 2026-12-01T07:41:05.013682+00:00
+updated_at: 2026-12-02T07:47:56.836124+00:00
+compacted_at: 2026-12-02T07:47:56.836124+00:00
 confidence: 0.95
 ---
 
@@ -80,6 +80,9 @@ confidence: 0.95
 - **Hero carousel focus controls**: When a TV hero carousel pauses auto-advance
   on focus, pair the pager indicator with D-pad-focusable Previous/Next
   controls so users can still advance slides manually.
+- **Hero carousel composition jank**: In Jetpack Compose TV hero carousels,
+  setting `beyondViewportPageCount = 0` combined with `BoxWithConstraints`
+  subcomposition causes cold page composition jank during slide advances.
 
 ## Google TV Debugging & Package Trimming
 

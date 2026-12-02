@@ -2,8 +2,8 @@
 topic: homelab-stacks
 category: projects
 tags: [komodo, gitops, docker, stacks, homelab]
-updated_at: 2026-11-29T07:38:34.788351+00:00
-compacted_at: 2026-11-29T07:38:34.788351+00:00
+updated_at: 2026-12-02T07:40:12.379904+00:00
+compacted_at: 2026-12-02T07:40:12.379904+00:00
 confidence: 1.0
 ---
 
@@ -34,8 +34,8 @@ confidence: 1.0
 - Komodo Core (`komodo-core`, `komodo-mongo`, `komodo-periphery`) runs on
   `unraid-nas` (`stacks/unraid-nas/komodo/compose.yaml`, host
   `/mnt/user/docker/komodo/compose.yaml`), polling server metrics every 15s
-  (`KOMODO_MONITORING_INTERVAL: 15-sec`) and managing remote servers and Swarms
-  via Resource Sync. On `unraid-nas`, Periphery clones stacks under
+  (`KOMODO_MONITORING_INTERVAL: 15-sec`). On `unraid-nas`, Periphery clones
+  stacks under
   `/mnt/user/docker/komodo/periphery/stacks/<stack>/stacks/unraid-nas/<subpath>`
   (e.g., `.../nas-management/stacks/unraid-nas/management`). After a power
   outage or `nas` reboot, remote `komodo-periphery` agents (e.g.,
@@ -49,9 +49,9 @@ confidence: 1.0
   so Periphery cannot kill itself mid-deploy; dedicated Watchtower stacks
   (`nas-watchtower`, `seedbox-watchtower`, `aibox-watchtower`,
   `pi-studio-watchtower`) run `nickfedor/watchtower:latest`
-  (`WATCHTOWER_SCHEDULE=0 0 4 * * *`, `WATCHTOWER_CLEANUP=true`; `unraid-aibox`
-  sets `send_alerts = false`) strictly scoped to `komodo-core` and
-  `komodo-periphery`, enforced by `tests/test_stacks.py`.
+  (`WATCHTOWER_SCHEDULE=0 0 4 * * *`, `WATCHTOWER_CLEANUP=true`;
+  `unraid-aibox` sets `send_alerts = false`) strictly scoped to `komodo-core`
+  and `komodo-periphery`, enforced by `tests/test_stacks.py`.
 - **Alerting**: Komodo (`https://komodo.klinker-cabin.computer`) routes Slack
   alerts via `slack-homelab` (`cpu_warning: 90%`, `cpu_critical: 99%` on
   `unraid-nas`, `unraid-seedbox`, and `pi-studio`; `unraid-nas` sets
@@ -174,9 +174,8 @@ confidence: 1.0
   `http://gradle-cache:5071/cache/`.
 - **Media & Automation**:
   - `nas-media-playback` (`stacks/unraid-nas/media-playback/compose.yaml`):
-    `jellyfin` also runs without Docker memory limits (enforced in
-    `tests/test_stacks.py`) and sets
-    `<ParallelImageEncodingLimit>2</ParallelImageEncodingLimit>` in
+    `jellyfin` runs without Docker memory limits (`tests/test_stacks.py`) and
+    sets `<ParallelImageEncodingLimit>2</ParallelImageEncodingLimit>` in
     `/mnt/user/docker/jellyfin/config/config/system.xml` to prevent OOM crashes
     when generating thumbnails for ultra-high-resolution photos in
     `/mnt/user/home/jklinker/Photo Shoots`.
@@ -185,9 +184,23 @@ confidence: 1.0
     `tdarr`), `tdarr-node` (registered as `unraid-server` with QSV/VAAPI
     encoding), `metadata-remote`, and `rename`.
   - `autobrr` (`https://autobrr.klinker-cabin.computer`, SQLite DB
-    `/mnt/user/docker/autobrr/config/autobrr.db`): `mousetrap` on
-    `unraid-seedbox` updates the MAM session ID via an autobrr API key, while
-    Homepage polls stats using a dedicated read-scoped API key.
+    `/mnt/user/docker/autobrr/config/autobrr.db`): connects to 7 IRC networks
+    (`irc.seedpool.org`, `irc.rizon.net`, `irc.torrentleech.org`,
+    `irc.reelflix.cc`, `irc.lst.gg`, `irc.p2p-network.net`,
+    `irc.myanonamouse.net`). `mousetrap` on `unraid-seedbox` updates the MAM
+    session ID via an autobrr API key, while Homepage polls stats with a
+    dedicated read-scoped API key. Filter priorities are tiered: Sonarr/Radarr
+    tracker filters (ReelFliX, SeedPool, LST, TorrentLeech) at priority `100`,
+    `Qui Cross Seed` (webhook
+    `https://qui.klinker-cabin.computer/api/cross-seed/webhook/check`) at
+    priority `10`, and standalone filters at priority `0`.
+  - **Private Tracker Routing (Prowlarr / Sonarr / Radarr)**: Prowlarr syncs
+    private tracker indexers in Sonarr and Radarr using the
+    `<Tracker> (Prowlarr)` naming convention (e.g., `SeedPool (Prowlarr)`,
+    `TorrentLeech (Prowlarr)`) and routes downloads to `qBittorrent Private`
+    (unmatched indexers fall back to `qBittorrent`). Sonarr's Delay Profile
+    uses `torrentDelay: 0` so Autobrr pushes grab immediately to protect
+    private tracker seed ratios.
 - **Files & Backups** (`nas-files`, `stacks/unraid-nas/files/compose.yaml`):
   `rsync-backup` runs daily at 01:00 `America/Denver`
   (`RSYNC_CRONTAB=0 1 * * *`) over `gluetun-home-backup` to
@@ -238,11 +251,12 @@ confidence: 1.0
   `wss://komodo.klinker-cabin.computer/ws/periphery?server=pi-studio`), polled
   hourly (`KOMODO_RESOURCE_POLL_INTERVAL: 1-hr`).
 - Hosts `pi-studio-dashboard` (`uptime-kuma` at
-  `https://uptime.klinker.computer`, SQLite DB `/home/jklinker/uptime/kuma.db`,
-  and `glances`), `pi-studio-reverse-proxy` (`nginx-proxy-manager` /
-  `openresty`, `cloudflare-ddns`, `crowdsec`, `cs-unifi-bouncer`,
-  `crowdsec-web-ui`), and `pi-studio-files` (`filebrowser-quantum` at
-  `https://files.klinker.computer` and `rsync-backup`).
+  `https://uptime.klinker.computer`, SQLite DB
+  `/home/jklinker/uptime/kuma.db`, and `glances`), `pi-studio-reverse-proxy`
+  (`nginx-proxy-manager` / `openresty`, `cloudflare-ddns`, `crowdsec`,
+  `cs-unifi-bouncer`, `crowdsec-web-ui`), and `pi-studio-files`
+  (`filebrowser-quantum` at `https://files.klinker.computer` and
+  `rsync-backup`).
 - Uptime Kuma's `Estes Battery` monitor (ID `80`, `Server` group, `all` status
   page) polls `https://home-api.klinker-cabin.computer/api/solar` every 120s
   (48s timeout, 2 retries) via `HTTP(s) - Json Query` to alert Slack when the

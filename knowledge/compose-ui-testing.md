@@ -2,8 +2,8 @@
 topic: compose-ui-testing
 category: knowledge
 tags: [knowledge, compose-ui-testing]
-updated_at: 2026-11-30T07:42:20.239876+00:00
-compacted_at: 2026-11-30T07:42:20.239876+00:00
+updated_at: 2026-12-02T07:50:43.269987+00:00
+compacted_at: 2026-12-02T07:50:43.269987+00:00
 confidence: 0.95
 ---
 
@@ -20,8 +20,14 @@ confidence: 0.95
   `DataSource.MEMORY_CACHE` results to bypass crossfade animations for
   deterministic renders.
 
-## Robolectric UI & Rendering
+## Test Rules & Robolectric Rendering
 
+- **v2 Compose Rule**: `androidx.compose.ui.test.junit4.createComposeRule` is
+  deprecated in favor of
+  `androidx.compose.ui.test.junit4.v2.createComposeRule`, which uses
+  `StandardTestDispatcher` instead of `UnconfinedTestDispatcher`. Because
+  coroutine tasks are queued rather than run immediately, tests relying on
+  immediate execution may require explicit synchronization.
 - **Animations & Custom Draw**: For indeterminate animations (e.g.,
   `CircularProgressIndicator`), set
   `composeTestRule.mainClock.autoAdvance = false` and flush frames manually
@@ -47,9 +53,11 @@ confidence: 0.95
 
 - **Touch & Input Mode**: Configure `InstrumentationRegistry` touch-mode state
   in an outer JUnit rule (with `try`/`finally` cleanup for isolation) before
-  `ComponentActivity` launches. Set `InputMode.Keyboard` (including under a
-  touch-mode rule) to enable non-touch focus behavior, D-pad traversal, and
-  focus rings.
+  `ComponentActivity` launches. Enable non-touch focus behavior, D-pad
+  traversal, and focus rings via `InputMode.Keyboard` (including under a
+  touch-mode rule). In Robolectric TV/keyboard focus navigation tests with
+  `junit4.v2.createComposeRule`, explicitly configure
+  `ComposeUiTestConfig(inputMode = InputMode.Keyboard)`.
 - **Overlay Focus Restoration**: Activate trigger buttons via
   `Key.DirectionCenter` key events rather than touch `performClick()` so
   non-touch focus mode persists across overlay open/dismiss cycles.

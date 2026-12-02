@@ -2,8 +2,8 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-11-29T07:36:32.034174+00:00
-compacted_at: 2026-11-29T07:36:32.034174+00:00
+updated_at: 2026-12-02T07:37:26.041025+00:00
+compacted_at: 2026-12-02T07:37:26.041025+00:00
 confidence: 1.0
 ---
 
@@ -46,8 +46,8 @@ global directory), and `vendor/agent-skills`.
   chronicles `daily/`, `monthly/`, `yearly/`) via `lookup-memory` and
   `save-memory`. First turn injects memory on `initialNumSteps == 0` and
   `invocationNum == 1` (`hooks/inject_memory.py`).
-- **Nightly Pipeline:** Automated consolidation for `personal-agent`:
-  00:00 Dreamer (`dreamer.py`: watermarks in `state.json`, topic resolution via
+- **Nightly Pipeline:** Automated consolidation for `personal-agent`: 00:00
+  Dreamer (`dreamer.py`: watermarks in `state.json`, topic resolution via
   `get_existing_topics`, subagent/rule filtering including
   `is_subagent_conversation` detection of `/swarm` workers, ephemeral session
   purge); 00:30 Compactor (`compactor.py`: chronicle consolidation and semantic
@@ -77,8 +77,8 @@ global directory), and `vendor/agent-skills`.
   maintenance (`podcast-organizer`, `sonarr-import-cleaner`,
   `pokemon-episode-namer`, `growatt-time-sync`, `dangling-container-cleaner`,
   and the consolidated Radarr/Sonarr quality and series monitoring checker).
-- **Retirements:** Removed daily `service-auditor`
-  (`Workspace Service Log Auditor`) due to low signal and merged the separate
+- **Retirements & Merges:** Removed daily `service-auditor`
+  (`Workspace Service Log Auditor`) due to low signal; merged the separate
   Radarr and Sonarr monitoring checkers into one sidecar.
 
 ## Daemons & Event Integrations
@@ -145,6 +145,10 @@ global directory), and `vendor/agent-skills`.
     and `.yt-dlp-archive.txt` in `/reels`, reads cookies from
     `/instagram/cookies.txt`, and uploads new `.mp4` files to the user's Slack
     DM via `$SLACK_BOT_TOKEN` and `files_upload_v2`.
+  - Animation sidecar workflow: validates newly generated scenes at 720p before
+    promoting to 4K publish after quality gates and `self-review-commit`, and
+    exports a standalone 1080p MKV of each newly created chapter or part for
+    individual manual auditing.
   - `movie-chapter-generator` (`sidecars/movie-chapter-generator/sidecar.json`,
     verified in `tests/test_movie_chapter_generator.py`): restricted to Harry
     Potter movies only (cel-animation pipeline, avoiding other

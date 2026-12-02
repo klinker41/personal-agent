@@ -2,8 +2,8 @@
 topic: procedural-cel-rigging
 category: knowledge
 tags: [knowledge, procedural-cel-rigging]
-updated_at: 2026-11-29T07:44:57.932013+00:00
-compacted_at: 2026-11-29T07:44:57.932013+00:00
+updated_at: 2026-12-02T07:52:34.049034+00:00
+compacted_at: 2026-12-02T07:52:34.049034+00:00
 confidence: 0.95
 ---
 
@@ -14,8 +14,8 @@ confidence: 0.95
 - Render cel-shaded 2D SVG limbs with concentric two-pass geometry and circular
   joint pivots to prevent detached segments and pinched joints. Replace
   straight tapered-capsule tubes (`renderTaperedCapsulePath`) with sculpted
-  cubic-Bézier paths (`renderSculptedLimbPath`)—retaining circular pivots
-  for `auditPoseConnectivity` compatibility—and pair with 2-point perspective
+  cubic-Bézier paths (`renderSculptedLimbPath`)—retaining circular pivots for
+  `auditPoseConnectivity` compatibility—and pair with 2-point perspective
   staging rather than flat side-scroller horizons to avoid a blocky 2D puppet
   look regardless of palette or outline weight.
 - Eliminate detached-hand wrist seams by terminating forearms flush at the
@@ -38,20 +38,26 @@ confidence: 0.95
 
 ## Locomotion & Camera Staging
 
-- Prevent moonwalking and sliding in 2D rigged walks by driving stride phase
-  from signed horizontal displacement (`worldX`) relative to computed step span
-  (`computeStepSpanPx`), using full side-profile (`angle: 'side'`) rigs rather
-  than `three_quarter` rigs for lateral traversal, and exporting per-frame
-  locomotion telemetry (`worldX`, `facing`, `walkPhase`, `walkAmount`,
-  `stepSpanPx`) to programmatically detect backward motion, rigid sliding,
-  phase snaps, and walk-in-place.
+- Prevent moonwalking, sliding, and treadmilling on fixed-perspective
+  backgrounds by driving stride phase from grounded signed horizontal
+  displacement (`worldX`) relative to computed step span (`computeStepSpanPx`)
+  instead of cycling walks in place. Use full side-profile (`angle: 'side'`)
+  rigs rather than `three_quarter` rigs for lateral traversal, and export
+  per-frame locomotion telemetry (`worldX`, `facing`, `walkPhase`,
+  `walkAmount`, `stepSpanPx`) to programmatically detect backward motion,
+  rigid sliding, phase snaps, and walk-in-place.
 - Pass a numeric `stepSpanPx` (not an options object) to `computeStridePhase`;
   passing an object yields `NaN` in `walkPhase` and invalid SVG transforms such
   as `rotate(NaN)` that detach rigged parts (e.g., character heads). Audit
   sampled SVG frames for `NaN` and `undefined` strings.
+- Never snap actor positions mid-shot; either smoothly interpolate position
+  changes or align them strictly with camera cuts. Avoid static camera or
+  insert holds longer than ~8–12 seconds by breaking them up with reaction or
+  macro cuts.
 - Render letterbox bars and HUD overlays in screen-locked coordinates rather
   than world space to prevent camera transforms from causing world-space
-  letterbox bleed.
+  letterbox bleed, and verify HUD overlays do not collide with centered
+  background elements.
 
 ## Validation & QA
 
@@ -65,3 +71,6 @@ confidence: 0.95
   read-only subagent (`research` on `flash`) provided only with rendered
   outputs and script/soundtrack specs to mitigate authoring confirmation bias
   compared to self-reviewing in the authoring turn.
+- Avoid leaving unused unwrapped `renderGraphicDefs` calls inside prop
+  `renderPreview()` helpers, and cover `renderPreview()` functions with
+  automated smoke tests.

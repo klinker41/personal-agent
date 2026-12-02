@@ -15,6 +15,8 @@ Top-level catalog mapping memory topics to structured notes.
   habits, conventions, and global guidelines.
 
 ## Projects
+- [Dungeon-Crawler-Carl-Movie-Generator-Dcc](file:///workspace/personal-agent/projects/dungeon-crawler-carl-movie-generator-dcc.md)
+- [Daily-Harry-Potter-Movie-Generator](file:///workspace/personal-agent/projects/daily-harry-potter-movie-generator.md)
 - [Daily-Harry-Potter-Movie-Generator-Philo](file:///workspace/personal-agent/projects/daily-harry-potter-movie-generator-philo.md)
 - [Jellyfin-Client](file:///workspace/personal-agent/projects/jellyfin-client.md)
 - [Pi-Lab](file:///workspace/personal-agent/projects/pi-lab.md)
@@ -31,6 +33,9 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Autobrr-Filter-Routing](file:///workspace/personal-agent/knowledge/autobrr-filter-routing.md)
+- [Arr-Indexer-Backoff](file:///workspace/personal-agent/knowledge/arr-indexer-backoff.md)
+- [Gemini-Text-Generation](file:///workspace/personal-agent/knowledge/gemini-text-generation.md)
 - [Resvg-Font-Rendering](file:///workspace/personal-agent/knowledge/resvg-font-rendering.md)
 - [Tdarr-Version-Parity](file:///workspace/personal-agent/knowledge/tdarr-version-parity.md)
 - [Ffmpeg-Audio-Mixing](file:///workspace/personal-agent/knowledge/ffmpeg-audio-mixing.md)

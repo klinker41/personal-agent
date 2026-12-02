@@ -2,7 +2,7 @@
 topic: android-perfetto-profiling
 category: knowledge
 tags: [knowledge, android-perfetto-profiling]
-updated_at: 2026-11-24T07:13:08.503557+00:00
+updated_at: 2026-12-02T07:07:48.204805+00:00
 confidence: 0.95
 ---
 
@@ -34,3 +34,10 @@ configs as an unknown option; omit it for portable pbtx trace configs.
 Main Thread Choreographer#doFrame duration (~1.3ms) points to a RenderThread/GPU
 bottleneck—check RenderThread Drawing, flush layers, Skia OpsTask per frame,
 offscreen DstIn saveLayers, and ShadowCircularRRectOp counts in trace_processor.
+
+- Diagnose Android TV Compose scrolling jank on release builds using dumpsys
+gfxinfo framestats, atrace, and logcat; grid prefetch bursts commonly surface as
+AndroidOwner:measureAndLayout spikes driven by multiple
+Compose:recompose/Compose:applyChanges passes, high
+TextStringSimpleNode::measure counts, and concurrent-compacting GC pauses from
+AllocSpace churn within a single frame.

@@ -2,7 +2,7 @@
 topic: jellyfin-client
 category: project
 tags: [project, jellyfin-client]
-updated_at: 2026-12-01T07:01:16.559793+00:00
+updated_at: 2026-12-02T07:10:38.774417+00:00
 confidence: 0.95
 ---
 
@@ -792,3 +792,37 @@ checkItemProjection, compileDebugKotlin, testDebugUnitTest, :app:lintDebug, and
 - Pushing to origin/master triggers Jenkins to deploy updates to the Google Play
 Store, allowing the TV to receive updates automatically without manual
 sideloading.
+
+- Android package ID is xyz.klinker.jellyfin; the main branch is master with a
+ktfmtCheck pre-push hook.
+- Full Gradle verification suite consists of ktfmtCheck (formatted via
+ktfmtFormat), custom static checks, compileDebugKotlin, testDebugUnitTest,
+:app:lintDebug, and :app:testDebugScreenshotTestDefaultTestSuite.
+- TV scrolling and focus optimizations span FocusIndication.kt
+(FocusScaleIndicationNode with lazy focusProgress animation and paced focus
+outline pulsing), HomeTvFocus.kt (HomeTvHeroFocusScrollBridge guarded by
+tvFocus.isTelevision), MediaBadges.kt (CardIconBadge honoring incoming size
+constraints), and a shared measureMetadataOverflowRow helper used by
+MetadataOverflowRow.kt and CardRatingPainters.kt, covered by
+FocusIndicationRobolectricTest and CardScrollingComponentsRobolectricTest.
+
+- Repository at `/workspace/jellyfin-client` is a fork of `MakD/AFinity`
+(`upstream` remote, default branch `master`), synced via an automated workflow
+with a zero-agent pre-filter that merges into `master`, runs `ktfmtFormat`,
+static checks, compilation, and unit tests (including Robolectric ViewModel
+tests), pushes to `origin`, and notifies Slack only on failure.
+- In `ItemDetailScreen.kt`, the fork's composable signatures thread individual
+state fields (such as `localTrailers` and `versionPositions`) as explicit
+parameters rather than referencing `uiState` directly, so upstream UI changes
+using `uiState` must be adapted during merges.
+
+- Robolectric Compose unit tests use
+`androidx.compose.ui.test.junit4.v2.createComposeRule` rather than the
+deprecated `androidx.compose.ui.test.junit4.createComposeRule`, with
+`TvFocusNavigationRobolectricTest` configured using
+`ComposeUiTestConfig(inputMode = InputMode.Keyboard)`.
+- Full Gradle verification includes `ktfmtCheck`, static checks, unit tests,
+`:app:lintDebug`, and screenshot tests.
+
+- Updated Gradle to 9.9.3, AGP to 9.5.3, ktfmt to 0.29.0, and MockK to 1.14.13,
+and ran ktfmtFormat (commit d62a3367 pushed to master).
