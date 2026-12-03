@@ -2,7 +2,7 @@
 topic: android-gradle-plugin
 category: knowledge
 tags: [knowledge, android-gradle-plugin]
-updated_at: 2026-11-28T07:51:18.634857+00:00
+updated_at: 2026-12-03T07:03:02.904833+00:00
 compacted_at: 2026-11-28T07:51:18.634857+00:00
 confidence: 0.95
 ---
@@ -68,3 +68,8 @@ confidence: 0.95
   unit test coverage reports, configure `JacocoTaskExtension` inside
   `plugins.withId("jacoco")` with `isIncludeNoLocationClasses = true` and
   `excludes = listOf("jdk.internal.*")`.
+
+- Bundling a Baseline Profile with Play Store release builds enables immediate
+install-time AOT compilation of hot paths rather than waiting for overnight
+bg-dexopt; verify rule expansion and binary profile compilation locally via
+`:app:mergeReleaseArtProfile :app:compileReleaseArtProfile`.

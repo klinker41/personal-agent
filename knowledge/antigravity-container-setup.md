@@ -2,7 +2,7 @@
 topic: antigravity-container-setup
 category: knowledge
 tags: [knowledge, antigravity-container-setup]
-updated_at: 2026-11-27T07:04:28.747378+00:00
+updated_at: 2026-12-03T07:03:02.904139+00:00
 confidence: 0.95
 ---
 
@@ -40,3 +40,7 @@ fail with `Read-only file system` and crash-loops the container before
 - The `antigravity` container on `unraid-nas` bind-mounts `/tmp` to the Unraid
 `build` share so large temporary build and media-rendering files do not consume
 space inside `docker.img`.
+
+- Bind-mounting /home/developer/.android to persistent host storage preserves
+the generated adbkey keypair across container rebuilds, preventing repeated ADB
+unauthorized prompts on Android devices.

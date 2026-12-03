@@ -2,7 +2,7 @@
 topic: jellyfin-client
 category: project
 tags: [project, jellyfin-client]
-updated_at: 2026-12-02T07:10:38.774417+00:00
+updated_at: 2026-12-03T07:04:00.468184+00:00
 confidence: 0.95
 ---
 
@@ -826,3 +826,42 @@ deprecated `androidx.compose.ui.test.junit4.createComposeRule`, with
 
 - Updated Gradle to 9.9.3, AGP to 9.5.3, ktfmt to 0.29.0, and MockK to 1.14.13,
 and ran ktfmtFormat (commit d62a3367 pushed to master).
+
+- Android Lint findings introduced by upstream merges are absorbed into
+app/lint-baseline.xml (which also prunes stale entries) via ./gradlew
+:app:updateLintBaselineDebug, and intentional upstream UI changes refresh
+screenshot baselines via :app:updateDebugScreenshotTestDefaultTestSuite.
+- CI builds run on Jenkins (jenkins and jenkins-android-agent on unraid-nas),
+polling master on an H/15 * * * * schedule.
+
+- Android package ID is xyz.klinker.jellyfin.
+- Scroll performance optimizations replace Material 3 Card with
+MediaCardContainer (explicit Material 3 ripple() and .background(containerColor,
+shape).clip(shape)), replace per-card Row/Text/Icon subtrees with a single-node
+MediaMetadataRow (Layout + drawBehind, cached hoisted TextMeasurer, hoisted
+vector painters, and MetadataRowSemanticsElement via SemanticsModifierNode in
+CardRatingPainters.kt), optimize card AsyncImage usage, and pause focus-pulse
+animations while scrolling.
+- Includes a wildcard Baseline Profile for Play Store release builds (verified
+with :app:mergeReleaseArtProfile and :app:compileReleaseArtProfile) so updates
+receive immediate install-time AOT optimization instead of waiting for overnight
+bg-dexopt.
+- Full Gradle verification suite runs ktfmtCheck, checkCancellationRethrow,
+checkItemProjection, compileDebugKotlin, testDebugUnitTest, :app:lintDebug, and
+:app:testDebugScreenshotTestDefaultTestSuite.
+
+- Fork of upstream MakD/AFinity tracking upstream/master into origin/master;
+full Gradle verification covers ktfmtCheck, static checks, compilation, unit
+tests, Android Lint (tracked via app/lint-baseline.xml), and screenshot tests.
+- Key fork customizations that must be preserved across upstream merges include
+podcast episode callbacks (onPodcastEpisodeClick in MainNavigation.kt), Android
+TV focus modifiers on top bar controls (LocalTopBarButtonsFocusable,
+focusOutline(CircleShape), and MutableInteractionSource in AfinityTopAppBar.kt)
+and TV launcher support in LoginScreen.kt, adaptive/blur detail screen handling
+(widthSizeClass, rememberDetailTopBarBlurState, ReportDrawnAfterFirstFrame in
+ItemDetailScreen.kt), and pinned drawer/card row spacing
+(LocalPinnedDrawerStartInset and CardDimensions.RowContentPadding) on request
+section skeletons (DiscoverSectionSkeleton, GenresSectionSkeleton in
+RequestsSections.kt).
+- Upstream Destination.createFilteredMediaRoute uses android.net.Uri.encode, so
+JVM unit tests like DestinationRouteTest must mock android.net.Uri.encode.

@@ -15,6 +15,7 @@ Top-level catalog mapping memory topics to structured notes.
   habits, conventions, and global guidelines.
 
 ## Projects
+- [Dungeon-Crawler-Carl](file:///workspace/personal-agent/projects/dungeon-crawler-carl.md)
 - [Dungeon-Crawler-Carl-Movie-Generator-Dcc](file:///workspace/personal-agent/projects/dungeon-crawler-carl-movie-generator-dcc.md)
 - [Daily-Harry-Potter-Movie-Generator](file:///workspace/personal-agent/projects/daily-harry-potter-movie-generator.md)
 - [Daily-Harry-Potter-Movie-Generator-Philo](file:///workspace/personal-agent/projects/daily-harry-potter-movie-generator-philo.md)
@@ -33,6 +34,7 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Compose-Scroll-Performance](file:///workspace/personal-agent/knowledge/compose-scroll-performance.md)
 - [Autobrr-Filter-Routing](file:///workspace/personal-agent/knowledge/autobrr-filter-routing.md)
 - [Arr-Indexer-Backoff](file:///workspace/personal-agent/knowledge/arr-indexer-backoff.md)
 - [Gemini-Text-Generation](file:///workspace/personal-agent/knowledge/gemini-text-generation.md)

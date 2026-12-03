@@ -2,7 +2,7 @@
 topic: gemini-speech-generation
 category: knowledge
 tags: [knowledge, gemini-speech-generation]
-updated_at: 2026-10-04T00:00:46.110547+00:00
+updated_at: 2026-12-03T07:01:23.803223+00:00
 confidence: 0.95
 ---
 
@@ -29,3 +29,10 @@ content as either 16-bit 24kHz mono WAV or headerless little-endian L16 PCM
 synthetic voices from descriptions using `{ store: true, voice: { model, type:
 'prompted', prompted: { input: description } } }`, returning a voice ID and
 base64 sample audio.
+
+- `gemini-3.8-flash-tts` does not blank out, bleep, or selectively mute swear
+words inside generated audio; when a safety boundary is hit, the API rejects the
+entire request outright.
+- Intense acting or prosody style directions can cause long dramatic pauses or
+heavily aspirated/swallowed initial consonants that sound like dropped or
+censored words on playback.

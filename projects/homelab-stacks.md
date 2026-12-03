@@ -2,8 +2,8 @@
 topic: homelab-stacks
 category: projects
 tags: [komodo, gitops, docker, stacks, homelab]
-updated_at: 2026-12-02T07:40:12.379904+00:00
-compacted_at: 2026-12-02T07:40:12.379904+00:00
+updated_at: 2026-12-03T07:39:18.323820+00:00
+compacted_at: 2026-12-03T07:39:18.323820+00:00
 confidence: 1.0
 ---
 
@@ -21,8 +21,8 @@ confidence: 1.0
   `VAR_NAME=[[KOMODO_SECRET_NAME]]`.
 - `homelab-sync` Resource Sync (`syncs/homelab.toml`) uses
   `match_tags = ["gitops"]`; live UI/API edits to `gitops`-tagged resources
-  (such as `unraid-nas`) must be committed to `syncs/homelab.toml` to avoid
-  being reverted.
+  (e.g., `unraid-nas`) must be committed to `syncs/homelab.toml` to avoid being
+  reverted.
 - Pushing to `main` triggers the two-stage `gitops-deploy` Komodo Procedure at
   https://komodo.klinker-cabin.computer/listener/github/procedure/gitops-deploy
   — Stage 1 runs `RunSync` (`homelab-sync`) and Stage 2 runs
@@ -31,8 +31,9 @@ confidence: 1.0
   powered off when idle). Because `gitops-deploy` locks itself while running,
   edits to `gitops-deploy` in `syncs/homelab.toml` require running
   `km execute -y run-sync homelab-sync` directly on `komodo-core`.
-- Komodo Core (`komodo-core`, `komodo-mongo`, `komodo-periphery`) runs on
-  `unraid-nas` (`stacks/unraid-nas/komodo/compose.yaml`, host
+- Komodo Core (`komodo-core`, `komodo-mongo`, `komodo-periphery`; UI at
+  `https://komodo.klinker-cabin.computer`) runs on `unraid-nas`
+  (`stacks/unraid-nas/komodo/compose.yaml`, host
   `/mnt/user/docker/komodo/compose.yaml`), polling server metrics every 15s
   (`KOMODO_MONITORING_INTERVAL: 15-sec`). On `unraid-nas`, Periphery clones
   stacks under
@@ -52,15 +53,15 @@ confidence: 1.0
   (`WATCHTOWER_SCHEDULE=0 0 4 * * *`, `WATCHTOWER_CLEANUP=true`;
   `unraid-aibox` sets `send_alerts = false`) strictly scoped to `komodo-core`
   and `komodo-periphery`, enforced by `tests/test_stacks.py`.
-- **Alerting**: Komodo (`https://komodo.klinker-cabin.computer`) routes Slack
-  alerts via `slack-homelab` (`cpu_warning: 90%`, `cpu_critical: 99%` on
-  `unraid-nas`, `unraid-seedbox`, and `pi-studio`; `unraid-nas` sets
-  `send_cpu_alerts = false` under `[server.config]` in `syncs/homelab.toml`).
-  `slack-homelab` uses an explicit problem-only `alert_types` allowlist so
-  routine `Global Auto Update` (03:00), `ScheduleRun` (`Backup Core Database`,
-  `Rotate Server Keys`), and `homelab-sync` update events are suppressed; it
-  has no `gitops` tag or `[[alerter]]` entry in `syncs/homelab.toml`, so its
-  failure-only config persists directly in Komodo.
+- **Alerting**: Komodo routes Slack alerts via `slack-homelab`
+  (`cpu_warning: 90%`, `cpu_critical: 99%` on `unraid-nas`, `unraid-seedbox`,
+  and `pi-studio`; `unraid-nas` sets `send_cpu_alerts = false` under
+  `[server.config]` in `syncs/homelab.toml`). `slack-homelab` uses an explicit
+  problem-only `alert_types` allowlist so routine `Global Auto Update`,
+  `ScheduleRun` (`Backup Core Database`, `Rotate Server Keys`), and
+  `homelab-sync` update events are suppressed; it has no `gitops` tag or
+  `[[alerter]]` entry in `syncs/homelab.toml`, so its failure-only config
+  persists directly in Komodo.
 
 ## Site-to-Site WireGuard VPN (`gluetun`)
 
@@ -137,9 +138,11 @@ confidence: 1.0
   scoped to `nas-ai` in `syncs/homelab.toml`, and separation avoids restarting
   `antigravity` on `nas-buildbox` deploys; pushing edits to
   `stacks/unraid-nas/ai/compose.yaml` triggers GitOps to recreate
-  `antigravity`, disconnecting active sessions. Mounts
+  `antigravity`, disconnecting active sessions. Bind-mounts
   `/mnt/user/media/Reels:/reels` (downloaded Instagram Reels),
   `/mnt/user/docker/Instagram:/instagram` (`cookies.txt`),
+  `/mnt/user/docker/antigravity/android:/home/developer/.android` (persists ADB
+  keypairs across rebuilds; verified by `tests/test_stacks.py`),
   `/mnt/user/build/antigravity/{gradle,m2}` to `/home/developer/{.gradle,.m2}`
   (`GRADLE_USER_HOME=/home/developer/.gradle`), and
   `/mnt/user/docker/gradle-cache/init.d` read-write to
@@ -190,10 +193,10 @@ confidence: 1.0
     `irc.myanonamouse.net`). `mousetrap` on `unraid-seedbox` updates the MAM
     session ID via an autobrr API key, while Homepage polls stats with a
     dedicated read-scoped API key. Filter priorities are tiered: Sonarr/Radarr
-    tracker filters (ReelFliX, SeedPool, LST, TorrentLeech) at priority `100`,
+    tracker filters (ReelFliX, SeedPool, LST, TorrentLeech) at `100`,
     `Qui Cross Seed` (webhook
-    `https://qui.klinker-cabin.computer/api/cross-seed/webhook/check`) at
-    priority `10`, and standalone filters at priority `0`.
+    `https://qui.klinker-cabin.computer/api/cross-seed/webhook/check`) at `10`,
+    and standalone filters at `0`.
   - **Private Tracker Routing (Prowlarr / Sonarr / Radarr)**: Prowlarr syncs
     private tracker indexers in Sonarr and Radarr using the
     `<Tracker> (Prowlarr)` naming convention (e.g., `SeedPool (Prowlarr)`,

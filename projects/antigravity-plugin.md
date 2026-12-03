@@ -2,8 +2,8 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-02T07:37:26.041025+00:00
-compacted_at: 2026-12-02T07:37:26.041025+00:00
+updated_at: 2026-12-03T07:36:20.512109+00:00
+compacted_at: 2026-12-03T07:36:20.512109+00:00
 confidence: 1.0
 ---
 
@@ -134,6 +134,14 @@ global directory), and `vendor/agent-skills`.
     `0 */12 * * *`): uses `utils/sidecar_prefilter.py`
     (`jellyfin-upstream-sync` mode) to merge `MakD/AFinity` commits into
     `jellyfin-client` with zero LLM tokens when no upstream commits exist.
+    Post-merge, runs the full `jellyfin-client` Gradle verification suite
+    (`ktfmtCheck`, `checkCancellationRethrow`, `checkItemProjection`,
+    `:app:lintDebug`, `testDebugUnitTest`,
+    `:app:testDebugScreenshotTestDefaultTestSuite`), runs
+    `:app:updateLintBaselineDebug` on new upstream lint findings (and
+    `:app:updateDebugScreenshotTestDefaultTestSuite` only for intentional
+    upstream UI changes), and checks `git status --porcelain` to stage and
+    commit any baseline updates before pushing.
   - `jellyfin-dependency-updater` (`jellyfin_deps_checker.py`): updates Gradle,
     version catalog, and Android tooling in `/workspace/jellyfin-client`,
     migrating breaking API changes instead of deferring and notifying the user

@@ -2,7 +2,7 @@
 topic: android-perfetto-profiling
 category: knowledge
 tags: [knowledge, android-perfetto-profiling]
-updated_at: 2026-12-02T07:07:48.204805+00:00
+updated_at: 2026-12-03T07:03:02.904479+00:00
 confidence: 0.95
 ---
 
@@ -41,3 +41,10 @@ AndroidOwner:measureAndLayout spikes driven by multiple
 Compose:recompose/Compose:applyChanges passes, high
 TextStringSimpleNode::measure counts, and concurrent-compacting GC pauses from
 AllocSpace churn within a single frame.
+
+- Freshly installed Android APK builds run in status=verify (reason=vdex,
+JIT-only) until overnight bg-dexopt compiles them, which can hide roughly half
+of real frame-time improvements when compared against an AOT-compiled baseline.
+- Before running dumpsys gfxinfo or atrace before-vs-after benchmarks, force AOT
+compilation with `adb shell cmd package compile -m speed-profile -f <package>`
+and restart the app so both measurements compare speed-profile parity.

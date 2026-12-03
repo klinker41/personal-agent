@@ -2,8 +2,8 @@
 topic: animation-generator
 category: project
 tags: [project, animation-generator]
-updated_at: 2026-12-02T07:35:15.238519+00:00
-compacted_at: 2026-12-02T07:35:15.238519+00:00
+updated_at: 2026-12-03T07:34:10.251786+00:00
+compacted_at: 2026-12-03T07:34:10.251786+00:00
 confidence: 0.95
 ---
 
@@ -15,9 +15,8 @@ confidence: 0.95
   into the Antigravity container (`stacks/unraid-nas/ai/compose.yaml`) at
   `/workspace/animation-generator`.
 - Pluggable multi-style architecture: style-agnostic pipeline logic (rendering,
-  audio, subtitles, stitching, kinematics in `scripts/kinematics.ts`, auditing)
-  lives at the repo root, while style-specific primitives and visual rules live
-  under `.agents/skills/`.
+  audio, subtitles, stitching, kinematics, auditing) lives at the repo root,
+  and style-specific primitives/visual rules live under `.agents/skills/`.
 - Assets are programmatic TypeScript SVG modules rasterized via
   `@resvg/resvg-js` (not image models), bundling static TTF weights under
   `resources/fonts/`: `Cinzel.ttf`, `Cinzel-Bold.ttf` (400/700), `Outfit.ttf`,
@@ -31,8 +30,11 @@ confidence: 0.95
   `scenes/<slug>/` (`script.json`, `scene.ts`, `timeline.json`,
   `audio/sound_manifest.json`, `qa_sheet.png`, `qa_proxy.mp4`, `scene.mkv`),
   and stitched `output/movie.mkv` masters with stem-mixed audio and embedded
-  `.srt` subtitles. Active 4K movie projects: `dcc-floor-1`,
-  `harry-potter-test`, and `philosophers-stone` (79 scenes).
+  `.srt` subtitles (rendered `.mkv` files are gitignored).
+- Active 4K movie projects: `dcc-floor-1` (60 scenes, 11 1080p parts, 4K
+  `output/movie.mkv`), `philosophers-stone` (79 scenes, 17 chapters, 4K
+  `output/movie.mkv`), `chamber-of-secrets` (Chapters 1–3, 4K
+  `output/movie.mkv`), and `harry-potter-test`.
 
 ## Rendering, Iteration & Stitching
 
@@ -52,11 +54,15 @@ confidence: 0.95
 - **Stitching (`scripts/stitch_movie.ts`)**: builds cumulative 4K HEVC
   `output/movie.mkv` and supports `--scenes <glob>`, `--chapter <N|all>`,
   `--part <N|all>`, and `--skip-existing` (via `filterSceneFoldersByGlob`,
-  `resolveManifestSubsetTargets`, and `stitchSingleTarget`). `--chapter` and
-  `--part` default to `1080p` (`1920x1080` HEVC) written to
-  `output/chapters/<NN>-<slug>-1080p.mkv` and
-  `output/parts/<NN>-<slug>-1080p.mkv` using a temp cache directory cleaned up
-  in `finally` and 4 decode threads for `norm_*`.
+  `resolveManifestSubsetTargets`, and `stitchSingleTarget`).
+  - Reuses cached smart-stitch video segments in `.stitch-cache/movie` to
+    stream-copy video when re-mixing audio for 4K `output/movie.mkv` masters
+    without re-rendering frames; verify final masters with
+    `audit_project.ts --check-movie --resolution 4k`.
+  - `--chapter` and `--part` default to `1080p` (`1920x1080` HEVC) written to
+    `output/chapters/<NN>-<slug>-1080p.mkv` and
+    `output/parts/<NN>-<slug>-1080p.mkv` using a temp cache directory cleaned
+    up in `finally` and 4 decode threads for `norm_*`.
 
 ## Art-Style Skills & Rigging Primitives
 
@@ -99,16 +105,24 @@ confidence: 0.95
 
 ## Audio Mixing & Kinematics
 
-- **Audio mixing** (`.agents/skills/cel-animation/scripts/audio_mix.ts`:
-  `renderSpanWav`, `combineWavTracks`, `mixSceneAudio`, `mixMovieAudio`; tested
-  in `tests/pipeline.test.ts` via `bun test`): `mixMovieAudio` renders audio
-  spans at natural duration rather than pre-padding temp WAVs to full movie
-  length, positions tracks in-memory via `combineWavTracks`
-  (`PositionedWavTrack` with FFmpeg `adelay` + `apad`/`atrim`) across dialogue,
-  ambience, music, and SFX buses, and deletes per-span temp files after each
-  stem master (`master_dialogue.wav`, `master_ambience.wav`,
-  `master_music.wav`, `master_sfx.wav`) completes, preventing quadratic
-  `O(N^2)` temp disk growth on multi-scene renders.
+- **Audio mixing** (`scripts/audio_mix.ts` and
+  `.agents/skills/cel-animation/scripts/audio_mix.ts`: `renderSpanWav`,
+  `combineWavTracks`, `mixSceneAudio`, `mixMovieAudio`; unit, end-to-end, and
+  regression tests in `tests/pipeline.test.ts` via `bun test`):
+  - `mixMovieAudio` renders audio spans at natural duration instead of
+    pre-padding temp WAVs to full movie length, positions tracks in-memory via
+    `combineWavTracks` (`PositionedWavTrack` with FFmpeg `adelay` +
+    `apad`/`atrim`) across dialogue, ambience, music, and SFX buses, and
+    deletes per-span temp files after each stem master (`master_dialogue.wav`,
+    `master_ambience.wav`, `master_music.wav`, `master_sfx.wav`) completes,
+    preventing quadratic `O(N^2)` temp disk growth on multi-scene renders.
+  - `renderSpanWav` loops short synthetic ambience and music stems via
+    `buildLoopedConformFilter`, an `O(1)` equal-power (`qsin`) crossfade tile
+    loop with an `aloop` fallback for ultra-short sources.
+  - `runFfmpeg` (`scripts/common.ts`) spills `-filter_complex` arguments over
+    32 KiB into temporary `-filter_complex_script` files (cleaned up after
+    execution) to prevent Linux `E2BIG` errors when `stitch_movie.ts` mixes
+    high-cue-count audio buses (e.g., 364 SFX cues).
 - **Walk-cycle kinematics** (`scripts/kinematics.ts`, `scripts/audit.ts`,
   `scripts/audit_project.ts`): `computeStepSpanPx` and signed `worldX` in
   `computeStridePhase` drive toe-off knee flex and heel-strike cushioning,
@@ -155,7 +169,8 @@ confidence: 0.95
     scene-to-scene loudness jumps.
 - **After rigging or primitive changes**: refresh character turnaround sheets,
   re-render all scenes, stitch `output/movie.mkv`, and verify with
-  `audit_project.ts --check-movie` plus `qa_sheet.png` spot checks.
+  `audit_project.ts --check-movie --resolution 4k` plus `qa_sheet.png` spot
+  checks.
 
 ## Dungeon Crawler Carl (DCC) Series
 
@@ -175,10 +190,10 @@ confidence: 0.95
   `assets/{characters,props,sets}/*.ts`, and scenes in
   `scenes/<NN>-<slug>/scene.ts` + `script.json`.
 - **`dcc-floor-1` specifics**:
-  - 11 sequential multi-scene parts (60 scenes, Book 1 Ch. 1–27, 3840x2160 HEVC
-    `output/movie.mkv`), initial assets (`carl.ts`, `princess-donut.ts`,
-    `seattle-collapse.ts`, `title-card-stage.ts`), and opening scenes
-    (`01-the-collapse`, `02-title-card`).
+  - 11 sequential multi-scene parts (60 scenes, Book 1 Ch. 1–27, 4K HEVC
+    `output/movie.mkv` + 11 1080p parts), initial assets (`carl.ts`,
+    `princess-donut.ts`, `seattle-collapse.ts`, `title-card-stage.ts`), and
+    opening scenes (`01-the-collapse`, `02-title-card`).
   - `proposal/` blueprints (`overview.md`, `part-01.md`–`part-11.md`) specify
     show-don't-tell visuals, selective Carl V.O., comedic System AI/HUD panels,
     Floor 1 vs. Floor 2 canon boundaries, biome/gear/voice/soundtrack

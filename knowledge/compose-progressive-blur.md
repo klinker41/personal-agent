@@ -2,7 +2,7 @@
 topic: compose-progressive-blur
 category: knowledge
 tags: [knowledge, compose-progressive-blur]
-updated_at: 2026-11-24T07:13:08.503974+00:00
+updated_at: 2026-12-03T07:03:02.905415+00:00
 confidence: 0.95
 ---
 
@@ -26,3 +26,8 @@ underneath) to avoid 0dp-edge scaling artifacts while cutting GPU cost to 2
 quarter-res nodes.
 - Read scroll progress inside the draw phase when driving progressive top-bar
 blurs to prevent scroll-time Compose recompositions.
+
+- When building a custom card container alongside blur effects, apply
+`.background(containerColor, shape)` before `.clip(shape)` (matching Material 3
+Surface's modifier order) to avoid visual regressions in blur rendering and
+screenshot tests.
