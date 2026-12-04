@@ -2,8 +2,9 @@
 topic: animation-generator
 category: project
 tags: [project, animation-generator]
-updated_at: 2026-12-04T07:34:13.065249+00:00
-compacted_at: 2026-12-04T07:34:13.065249+00:00
+updated_at: 2026-12-04T16:15:00+00:00
+compacted_at: 2026-12-04T16:15:00+00:00
+compacted_bullets: 49
 confidence: 0.95
 ---
 
@@ -38,10 +39,13 @@ confidence: 0.95
   (`bun scripts/link_movies.ts`, tested in `tests/link-movies.test.ts`)
   verifies all parts/chapters are `completed` with non-empty `scenes` and
   maintains these symlinks.
-- Active 4K projects: `dcc-floor-1` (60 scenes, 11 1080p parts, 4K
-  `output/movie.mkv`), `philosophers-stone` (79 scenes, 17 chapters, 4K
-  `output/movie.mkv`), `chamber-of-secrets` (Chapters 1–3, 4K
-  `output/movie.mkv`), and `harry-potter-test`.
+- Active 4K projects: `dcc-floor-1` (11/11 parts, 60 scenes, complete),
+  `dcc-floor-2` (11 parts, Book 1 Ch. 28+), `philosophers-stone` (17/17
+  chapters, 103 scenes, complete), `chamber-of-secrets` (18 UK chapters,
+  advancing across the ordered 7-book Harry Potter lineup via git-committed
+  `chapters.json` manifests, with `auditBackgroundContinuity` checks in
+  `tests/<movie-slug>.test.ts`), and `harry-potter-test`. Scheduled headless
+  sidecar runs skip `update_steps`/`update_focus` for efficiency.
 
 ## Rendering, Iteration & Stitching
 
@@ -251,6 +255,13 @@ confidence: 0.95
 - **User visual & canon preferences (`dcc-floor-*`)**:
   - Omit artificial neon blue rim stripes on Carl and Princess Donut.
   - Carl: worn dark leather jacket bare-chested, heart boxers, and toggleable
-    `pink_crocs` / `left_croc_only` / `barefoot` footwear.
+    `pink_crocs` / `left_croc_only` / `barefoot` footwear (carrying forward
+    barefoot desperado Carl with `sylph_buffed` variant, `armored_skirt`
+    Princess Donut, Bugaboo Mordecai, juvenile Mongo with `mongoStepSpanPx`,
+    and Floor 1 `voice_id` continuity into `dcc-floor-2`).
   - Princess Donut: plush tortoiseshell Persian fur silhouette.
   - Seattle collapse: depict all buildings destroyed (no standing buildings).
+  - DCC scene conventions: use valid character mood literals (`'smirk'`, not
+    `'smug'`; `'grim'` to seal Carl's mouth on V.O. beats) and unique
+    `idPrefix`-scoped SVG IDs (`${idPrefix}_vignette`,
+    `${idPrefix}_hatch_light`) in `renderGraphicAtmosphere` helpers.
