@@ -2,8 +2,8 @@
 topic: android-tv-compatibility
 category: knowledge
 tags: [knowledge, android-tv-compatibility]
-updated_at: 2026-12-02T07:47:56.836124+00:00
-compacted_at: 2026-12-02T07:47:56.836124+00:00
+updated_at: 2026-12-04T07:50:04.354522+00:00
+compacted_at: 2026-12-04T07:50:04.354522+00:00
 confidence: 0.95
 ---
 
@@ -25,8 +25,8 @@ confidence: 0.95
 - **Verifying optional features**: Inspect merged manifests via
   `aapt2 dump badging <apk>` (expecting
   `uses-feature-not-required: name='android.hardware.wifi'`) and unit-test in
-  Robolectric by checking `PackageManager.getPackageInfo(...).reqFeatures` to
-  ensure `PackageManager.FEATURE_WIFI` lacks `FeatureInfo.FLAG_REQUIRED`.
+  Robolectric via `PackageManager.getPackageInfo(...).reqFeatures` to ensure
+  `PackageManager.FEATURE_WIFI` lacks `FeatureInfo.FLAG_REQUIRED`.
 - **API 34 `minSdk` & JDK 21**: Lowering `minSdk` from 35 to 34 causes JDK 21
   `SequencedCollection` methods like `List.removeFirst()` to fail Android Lint
   (`NewApi`, requires API 35); use `removeAt(0)` instead on API 34 targets.
@@ -50,8 +50,8 @@ confidence: 0.95
   `ActivityClientController.ensureValidPictureInPictureActivityParams`.
   Defensively wrap `setPictureInPictureParams` and `enterPictureInPictureMode`
   to catch and log `IllegalStateException` and `IllegalArgumentException` in
-  activities that may run in a TV HOME task or other PiP-restricted
-  windowing contexts.
+  activities that may run in a TV HOME task or other PiP-restricted windowing
+  contexts.
 - **Android 11+ `<queries>` visibility**: On API 30+, declare `<queries>`
   intents for `CATEGORY_LEANBACK_LAUNCHER`, `CATEGORY_LAUNCHER`, and
   `CATEGORY_HOME` to discover installed apps and active launchers, plus
@@ -61,8 +61,8 @@ confidence: 0.95
 - **Google TV stock launcher override**: On Google TV devices (e.g., Google TV
   Streamer), `cmd package set-home-activity` alone is overridden because stock
   packages declare higher `CATEGORY_HOME` intent priorities:
-  `com.google.android.apps.tv.launcherx` (`priority=2`, ~317 MB RSS across
-  main and `:coreservices`) and `com.google.android.tungsten.setupwraith`
+  `com.google.android.apps.tv.launcherx` (`priority=2`, ~317 MB RSS across main
+  and `:coreservices`) and `com.google.android.tungsten.setupwraith`
   (`priority=1`). Disable both with `adb shell pm disable-user --user 0 <pkg>`
   so `CATEGORY_HOME` and `KEYCODE_HOME` resolve to the third-party launcher.
 - **Zero-launcher safety guard**: Before disabling a custom `CATEGORY_HOME`
@@ -75,14 +75,18 @@ confidence: 0.95
 ## TV UI & Networking
 
 - **Network transport tracking**: Track transport type (`ETHERNET`, `WIFI`,
-  `OTHER`, `NONE`) in TV network indicators instead of assuming Wi-Fi, since
-  TV devices commonly use wired Ethernet.
-- **Hero carousel focus controls**: When a TV hero carousel pauses auto-advance
-  on focus, pair the pager indicator with D-pad-focusable Previous/Next
-  controls so users can still advance slides manually.
-- **Hero carousel composition jank**: In Jetpack Compose TV hero carousels,
-  setting `beyondViewportPageCount = 0` combined with `BoxWithConstraints`
-  subcomposition causes cold page composition jank during slide advances.
+  `OTHER`, `NONE`) in TV network indicators instead of assuming Wi-Fi, since TV
+  devices commonly use wired Ethernet.
+- **Hero carousels**: When a TV hero carousel pauses auto-advance on focus,
+  pair the pager indicator with D-pad-focusable Previous/Next controls so users
+  can still advance slides manually. In Jetpack Compose, avoid combining
+  `beyondViewportPageCount = 0` with `BoxWithConstraints` subcomposition, as it
+  causes cold page composition jank during slide advances.
+- **Compose tight `IconButton` bounds**: When overriding
+  `LocalMinimumInteractiveComponentSize` to `Dp.Unspecified` for tight
+  `IconButton` bounds on Android TV, wrap the shared button composable itself
+  (not only a parent container like a top app bar) so standalone button call
+  sites outside the container retain tight TV bounds.
 
 ## Google TV Debugging & Package Trimming
 
@@ -99,6 +103,6 @@ confidence: 0.95
   - `com.android.syncadapters.calendar`
   - `com.google.android.play.games`
   - `com.google.android.feedback`
-  - `com.android.tv.feedbackconsent`
+  - `com.google.android.tv.feedbackconsent`
   - `com.google.android.healthconnect.controller`
   - `com.google.android.health.connect.backuprestore`

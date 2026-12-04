@@ -2,8 +2,8 @@
 topic: homelab-stacks
 category: projects
 tags: [komodo, gitops, docker, stacks, homelab]
-updated_at: 2026-12-03T07:39:18.323820+00:00
-compacted_at: 2026-12-03T07:39:18.323820+00:00
+updated_at: 2026-12-04T07:43:27.181148+00:00
+compacted_at: 2026-12-04T07:43:27.181148+00:00
 confidence: 1.0
 ---
 
@@ -21,8 +21,8 @@ confidence: 1.0
   `VAR_NAME=[[KOMODO_SECRET_NAME]]`.
 - `homelab-sync` Resource Sync (`syncs/homelab.toml`) uses
   `match_tags = ["gitops"]`; live UI/API edits to `gitops`-tagged resources
-  (e.g., `unraid-nas`) must be committed to `syncs/homelab.toml` to avoid being
-  reverted.
+  (e.g., `unraid-nas`) must be committed to `syncs/homelab.toml` or they will
+  be reverted.
 - Pushing to `main` triggers the two-stage `gitops-deploy` Komodo Procedure at
   https://komodo.klinker-cabin.computer/listener/github/procedure/gitops-deploy
   — Stage 1 runs `RunSync` (`homelab-sync`) and Stage 2 runs
@@ -57,11 +57,10 @@ confidence: 1.0
   (`cpu_warning: 90%`, `cpu_critical: 99%` on `unraid-nas`, `unraid-seedbox`,
   and `pi-studio`; `unraid-nas` sets `send_cpu_alerts = false` under
   `[server.config]` in `syncs/homelab.toml`). `slack-homelab` uses an explicit
-  problem-only `alert_types` allowlist so routine `Global Auto Update`,
+  problem-only `alert_types` allowlist to suppress routine `Global Auto Update`,
   `ScheduleRun` (`Backup Core Database`, `Rotate Server Keys`), and
-  `homelab-sync` update events are suppressed; it has no `gitops` tag or
-  `[[alerter]]` entry in `syncs/homelab.toml`, so its failure-only config
-  persists directly in Komodo.
+  `homelab-sync` update events; it has no `gitops` tag or `[[alerter]]` entry
+  in `syncs/homelab.toml`, so its failure-only config persists in Komodo.
 
 ## Site-to-Site WireGuard VPN (`gluetun`)
 
@@ -69,12 +68,12 @@ confidence: 1.0
   via `cloudflare-ddns`) uses 4 Gluetun WireGuard services (`gluetun-home` and
   `gluetun-home-backup` across `unraid-nas`, `unraid-seedbox`, and
   `unraid-aibox`).
-- Because Gluetun WireGuard configs require a raw IPv4 `Endpoint` rather than a
-  hostname, all 4 services mount their host config to `/tmp/wg0.conf:ro` and
-  run an inline `/bin/sh` entrypoint in `compose.yaml` that resolves
-  `klinker.computer` into `/gluetun/wireguard/wg0.conf` at startup and every 5
-  minutes, restarting `/gluetun-entrypoint` in-place without dropping the
-  container network namespace.
+- Because Gluetun requires a raw IPv4 `Endpoint` instead of a hostname, all 4
+  services mount their host config to `/tmp/wg0.conf:ro` and run an inline
+  `/bin/sh` entrypoint in `compose.yaml` that resolves `klinker.computer` into
+  `/gluetun/wireguard/wg0.conf` at startup and every 5 minutes, restarting
+  `/gluetun-entrypoint` in-place without dropping the container network
+  namespace.
 - Containers sharing a Gluetun namespace via `network_mode`
   (`service:<gluetun-service>` or `container:<gluetun-container>`) must be
   recreated via Docker Compose whenever their upstream Gluetun container is
@@ -82,8 +81,8 @@ confidence: 1.0
   `semaphore-boulder` in `nas-management` on `unraid-nas`
   (`https://ansible-boulder.klinker-cabin.computer`, Uptime Kuma monitor ID
   `68`, port `3008:3000` via `service:gluetun-home`) and `rsync-backup`
-  (`nas-files` on `unraid-nas`, `seedbox-files` on `unraid-seedbox`, and
-  `aibox-files` on `unraid-aibox` via `service:gluetun-home-backup`).
+  (`nas-files`, `seedbox-files`, and `aibox-files` via
+  `service:gluetun-home-backup`).
 
 ## Raspberry Pi Clusters & Ansible Management
 
@@ -121,8 +120,8 @@ confidence: 1.0
   `crowdsec-web-ui`, and `cs-unifi-bouncer`. `crowdsec` + `cs-unifi-bouncer`
   sync active bans into a Cabin UniFi firewall drop/block group at
   `https://192.168.1.181:443`, protecting WAN ingress across all
-  `.klinker-cabin.computer` services (including `unraid-seedbox` containers).
-  On `crowdsec` restart, LAPI (port `8080`) takes ~9s to initialize, causing
+  `.klinker-cabin.computer` services (including `unraid-seedbox`). On
+  `crowdsec` restart, LAPI (port `8080`) takes ~9s to initialize, causing
   `cs-unifi-bouncer` (`http://crowdsec:8080/v1/decisions/stream`) to briefly
   restart-loop and trigger a transient Komodo unhealthy alert. Local
   `s02-enrich` parser `homelab/immich-whitelist`
@@ -146,27 +145,27 @@ confidence: 1.0
   `/mnt/user/build/antigravity/{gradle,m2}` to `/home/developer/{.gradle,.m2}`
   (`GRADLE_USER_HOME=/home/developer/.gradle`), and
   `/mnt/user/docker/gradle-cache/init.d` read-write to
-  `/home/developer/.gradle/init.d` (without `:ro` so `entrypoint.sh`'s
-  `chown -R` succeeds), joining the `gradle-cache` network (`external: true`).
-  GitHub App credentials: `GITHUB_APP_ID=5864331`,
-  `GITHUB_APP_INSTALLATION_ID=184407633`, and `GITHUB_APP_PRIVATE_KEY_PATH`:
+  `/home/developer/.gradle/init.d` (no `:ro` so `entrypoint.sh`'s `chown -R`
+  succeeds), joining external network `gradle-cache`. GitHub App credentials:
+  `GITHUB_APP_ID=5864331`, `GITHUB_APP_INSTALLATION_ID=184407633`, and
+  `GITHUB_APP_PRIVATE_KEY_PATH`:
   `/home/developer/.gemini/jklinker-antigravity-bot.2026-11-21.private-key.pem`.
 - **Buildbox, Jenkins & Gradle Cache** (`nas-buildbox`,
-  `stacks/unraid-nas/buildbox/compose.yaml`): The cache-backed
-  `/mnt/user/build` share keeps heavy build caches and workspaces off
-  `docker.img` and outside nightly `/mnt/user/docker` `rsync-backup` runs
-  (`filebrowser-quantum` mounts `/mnt/user/build` at `/srv/build`). Runs
-  `jenkins` (`https://jenkins.klinker.computer`), `jenkins-android-agent`
+  `stacks/unraid-nas/buildbox/compose.yaml`): Cache-backed `/mnt/user/build`
+  share keeps heavy build caches and workspaces off `docker.img` and outside
+  nightly `/mnt/user/docker` `rsync-backup` runs (`filebrowser-quantum` mounts
+  `/mnt/user/build` at `/srv/build`). Runs `jenkins`
+  (`https://jenkins.klinker.computer`), `jenkins-android-agent`
   (`unraid-server-android-agent`: JDK 21, `android-37.2`,
   `build-tools/37.0.0`), `jenkins-docker-agent` (`unraid-server-docker-agent`,
   mounts host Docker socket to spawn intermediate `docker build` containers
   directly on NAS), and `gradle-cache` (`gradle/build-cache-node:latest`).
-  `jenkins` mounts `/mnt/user/docker/jenkins/home` (UID/GID `1000:1000`) to
+  `jenkins` mounts `/mnt/user/docker/jenkins/home` (`1000:1000`) to
   `/var/jenkins_home` for controller state, job configs
   (`jobs/<job>/config.xml`, reloaded cleanly by restarting `jenkins` via
   Komodo), GitHub credentials ID `klinker41`, and archived artifacts
   (`jobs/<job>/builds/<build-number>/archive`) copied back from ephemeral agent
-  volumes. `jenkins-android-agent` bind-mounts
+  volumes. `jenkins-android-agent` mounts
   `/mnt/user/build/jenkins/{gradle,work,m2}` (`1000:1000`) to
   `/home/jenkins/{.gradle,work,.m2}` and
   `/mnt/user/docker/gradle-cache/init.d:/home/jenkins/.gradle/init.d:ro`.
@@ -177,33 +176,35 @@ confidence: 1.0
   `http://gradle-cache:5071/cache/`.
 - **Media & Automation**:
   - `nas-media-playback` (`stacks/unraid-nas/media-playback/compose.yaml`):
-    `jellyfin` runs without Docker memory limits (`tests/test_stacks.py`) and
-    sets `<ParallelImageEncodingLimit>2</ParallelImageEncodingLimit>` in
+    `jellyfin` runs without Docker memory limits (`tests/test_stacks.py`), sets
+    `<ParallelImageEncodingLimit>2</ParallelImageEncodingLimit>` in
     `/mnt/user/docker/jellyfin/config/config/system.xml` to prevent OOM crashes
     when generating thumbnails for ultra-high-resolution photos in
-    `/mnt/user/home/jklinker/Photo Shoots`.
+    `/mnt/user/home/jklinker/Photo Shoots`, and mounts
+    `animation-generator/movies/` into Jellyfin's `Videos` library (deployed
+    via Komodo `gitops-deploy`) so completed generated movies can be browsed
+    and watched in Jellyfin.
   - `nas-media-pipeline-processing` (Compose project
-    `media-pipeline-processing`): runs `tdarr-server` (Compose service
+    `media-pipeline-processing`): Runs `tdarr-server` (Compose service
     `tdarr`), `tdarr-node` (registered as `unraid-server` with QSV/VAAPI
     encoding), `metadata-remote`, and `rename`.
   - `autobrr` (`https://autobrr.klinker-cabin.computer`, SQLite DB
-    `/mnt/user/docker/autobrr/config/autobrr.db`): connects to 7 IRC networks
+    `/mnt/user/docker/autobrr/config/autobrr.db`): Connects to 7 IRC networks
     (`irc.seedpool.org`, `irc.rizon.net`, `irc.torrentleech.org`,
     `irc.reelflix.cc`, `irc.lst.gg`, `irc.p2p-network.net`,
     `irc.myanonamouse.net`). `mousetrap` on `unraid-seedbox` updates the MAM
     session ID via an autobrr API key, while Homepage polls stats with a
-    dedicated read-scoped API key. Filter priorities are tiered: Sonarr/Radarr
-    tracker filters (ReelFliX, SeedPool, LST, TorrentLeech) at `100`,
-    `Qui Cross Seed` (webhook
+    dedicated read-scoped API key. Filter priorities: Sonarr/Radarr tracker
+    filters (ReelFliX, SeedPool, LST, TorrentLeech) at `100`, `Qui Cross Seed`
+    (webhook
     `https://qui.klinker-cabin.computer/api/cross-seed/webhook/check`) at `10`,
     and standalone filters at `0`.
   - **Private Tracker Routing (Prowlarr / Sonarr / Radarr)**: Prowlarr syncs
-    private tracker indexers in Sonarr and Radarr using the
-    `<Tracker> (Prowlarr)` naming convention (e.g., `SeedPool (Prowlarr)`,
-    `TorrentLeech (Prowlarr)`) and routes downloads to `qBittorrent Private`
-    (unmatched indexers fall back to `qBittorrent`). Sonarr's Delay Profile
-    uses `torrentDelay: 0` so Autobrr pushes grab immediately to protect
-    private tracker seed ratios.
+    private tracker indexers in Sonarr and Radarr using `<Tracker> (Prowlarr)`
+    naming (e.g., `SeedPool (Prowlarr)`, `TorrentLeech (Prowlarr)`) and routes
+    downloads to `qBittorrent Private` (unmatched indexers fall back to
+    `qBittorrent`). Sonarr's Delay Profile uses `torrentDelay: 0` so Autobrr
+    pushes grab immediately to protect private tracker seed ratios.
 - **Files & Backups** (`nas-files`, `stacks/unraid-nas/files/compose.yaml`):
   `rsync-backup` runs daily at 01:00 `America/Denver`
   (`RSYNC_CRONTAB=0 1 * * *`) over `gluetun-home-backup` to

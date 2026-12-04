@@ -2,8 +2,8 @@
 topic: antigravity-docker
 category: project
 tags: [project, antigravity-docker]
-updated_at: 2026-11-28T07:34:33.711843+00:00
-compacted_at: 2026-11-28T07:34:33.711843+00:00
+updated_at: 2026-12-04T07:36:17.339687+00:00
+compacted_at: 2026-12-04T07:36:17.339687+00:00
 confidence: 0.95
 ---
 
@@ -54,13 +54,28 @@ confidence: 0.95
   Gateway (`/gateway/v1`) uses bearer token auth decoupled from browser cookies
   with hybrid polling (60s passive, 2s burst for 10s) and immediate turn
   completion pushes to clear UI spinners.
-- **UI Injection (`proxy/lib/ui-injection.js`):** In unfolded (50/50 split)
-  mode on foldable devices, `handleUnfoldedEnterKeyDownCapture` intercepts
-  capture-phase `keydown` events and sets `shiftKey = true` on unmodified
-  `Enter` presses in prompt inputs so the Lexical editor inserts a line break
-  instead of submitting, preserving normal `Enter` behavior for typeahead menus
-  (`aria-expanded="true"` or `[aria-label="Typeahead menu"]`) and single-line
-  `<input>` elements.
+- **UI Injection & Styling (`proxy/lib/ui-injection.js`, `proxy/custom.css`):**
+  - *Sidebar:* `tryInjectSidebar` targets `data-testid="plugins-button"`,
+    walks up via `findColumnContainerItem()` to the direct child of
+    `[data-testid="sidebar-navigation-items"]` (or `.flex-col` container), and
+    inserts `#agy-injected-tools-group` below `group/plugin-row` (and
+    `[data-testid="plugin-nav-items"]` when present) instead of inline beside
+    Plugins. Injected controls (`.agy-injected-btn`,
+    `.agy-injected-tools-group`) mirror redesigned native sidebar styling using
+    `text-foreground`, `px-2.5 py-1.5 gap-2`, and `--text-base` /
+    `--text-base--line-height` tokens.
+  - *Split-Pane & Foldables:* `syncSidebarWidth()` targets
+    `[data-testid="sidebar-split"]` and styles its inner
+    `<div data-split-sized>` wrapper instead of `<div class="contents">`.
+    Foldable split-pane CSS rules in `proxy/custom.css` match
+    `:is([data-testid="sidebar-split"],
+    div[style*="container-type"]):has([data-testid="sidebar-sash"])` for
+    compatibility with Antigravity's split-pane DOM. In unfolded (50/50 split)
+    mode, `handleUnfoldedEnterKeyDownCapture` intercepts capture-phase
+    `keydown` events and sets `shiftKey = true` on unmodified `Enter` in prompt
+    inputs so the Lexical editor inserts a line break instead of submitting,
+    preserving normal `Enter` for typeahead menus (`aria-expanded="true"` or
+    `[aria-label="Typeahead menu"]`) and single-line `<input>` elements.
 
 ## Translation Proxy & Transcoding
 - **Activation & Routing (`proxy/translation-proxy.js`):** Native streaming
@@ -101,9 +116,10 @@ confidence: 0.95
     `PATH`, `PLUGIN` UI badge, and isolated config resets.
 
 ## Testing & Quality
-- **Test Suite & State Isolation:** Bun test runner (`npm test` / `bun test
-  ./tests/test-*.js`); never use `node --test` since the gateway runs on Bun.
-  Maintains state isolation by cleaning up mock environment variables and
-  filesystem fixtures in `finally` blocks (e.g., `tests/test-sidecar-manager.js`
-  and `tests/test-security.js`) to prevent CSRF token or auth state leakage
-  between test suites.
+- **Test Suite & State Isolation:** Bun test runner (`npm test` /
+  `bun test ./tests/test-*.js`); never use `node --test` since the gateway runs
+  on Bun. Covers custom UI injection in `tests/test-custom-ui.js` and maintains
+  state isolation by cleaning up mock environment variables and filesystem
+  fixtures in `finally` blocks (e.g., `tests/test-sidecar-manager.js` and
+  `tests/test-security.js`) to prevent CSRF token or auth state leakage between
+  test suites.

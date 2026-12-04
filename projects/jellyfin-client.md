@@ -2,7 +2,7 @@
 topic: jellyfin-client
 category: project
 tags: [project, jellyfin-client]
-updated_at: 2026-12-03T07:04:00.468184+00:00
+updated_at: 2026-12-04T07:08:49.010992+00:00
 confidence: 0.95
 ---
 
@@ -865,3 +865,45 @@ section skeletons (DiscoverSectionSkeleton, GenresSectionSkeleton in
 RequestsSections.kt).
 - Upstream Destination.createFilteredMediaRoute uses android.net.Uri.encode, so
 JVM unit tests like DestinationRouteTest must mock android.net.Uri.encode.
+
+- TV and grid card rendering uses a unified `MetadataRowNode` (with
+`invalidateDraw()`), `FocusScaleNode` (which pauses the focus pulse animation
+while scrolling, covered by `FocusIndicationRobolectricTest`),
+`CardRatingPainters`, and Baseline Profile rules for scroll performance.
+- Full debug verification suite runs `ktfmtFormat`/`ktfmtCheck`, static checks,
+unit tests, `:app:lintDebug`, and screenshot tests.
+
+- Fork tracks MakD/AFinity via upstream/master and merges into origin/master.
+- In AfinityTopAppBar.kt, local customizations preserve pinned navigation drawer
+insets (LocalPinnedDrawerStartInset) and TV LocalMinimumInteractiveComponentSize
+(Dp.Unspecified) overrides in both AfinityTopBar and AfinityTopBarButton so
+standalone AfinityBackButton/AfinityTopBarButton call sites outside
+AfinityTopBar keep tight TV bounds.
+- Full Gradle verification runs ktfmtCheck, checkCancellationRethrow,
+checkItemProjection, compileDebugKotlin, testDebugUnitTest, :app:lintDebug, and
+:app:testDebugScreenshotTestDefaultTestSuite; upstream lint findings (such as
+Weblate StringFormatCount issues) can be baselined into app/lint-baseline.xml
+via :app:updateLintBaselineDebug.
+
+- `TvLauncherAppsDialogContent`
+(`app/src/main/java/com/makd/afinity/tvlauncher/ui/TvAppsRowSection.kt`) uses
+`rememberTvInitialFocusRequester(enabled =
+apps.isNotEmpty())` inside its `Dialog` content bound to index `0` of the `LazyVerticalGrid` (`itemsIndexed
+`) so Android TV initial focus starts on the first app tile instead of the Close
+button (skipped when `LocalIsTelevision` is false).
+- Full Gradle verification suite runs `./gradlew ktfmtCheck
+checkCancellationRethrow checkItemProjection compileDebugKotlin
+testDebugUnitTest :app:lintDebug
+:app:testDebugScreenshotTestDefaultTestSuite` (with `ktfmtFormat ` for
+formatting); Robolectric TV launcher focus tests live in
+`TvLauncherUiRobolectricTest.kt` using
+`createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))`.
+
+- Forks upstream MakD/AFinity (default branch master on both origin and
+upstream), preserving custom Android TV focus and inset customizations in
+AfinityTopAppBar.kt and HomeScreen.kt across upstream merges.
+- Uses an automated upstream sync workflow with a zero-agent pre-filter that
+merges upstream/master only on a clean master branch with no unpushed local
+commits, validates with the Gradle suite (formatting, compilation, unit tests,
+Android Lint, and UI screenshot tests such as FullScreenSearchScreenshotTestKt),
+pushes to origin, and notifies Slack only on failure.

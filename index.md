@@ -15,6 +15,7 @@ Top-level catalog mapping memory topics to structured notes.
   habits, conventions, and global guidelines.
 
 ## Projects
+- [Dcc-Floor-2-Dungeon-Crawler-Carl-Movie-G](file:///workspace/personal-agent/projects/dcc-floor-2-dungeon-crawler-carl-movie-g.md)
 - [Dungeon-Crawler-Carl](file:///workspace/personal-agent/projects/dungeon-crawler-carl.md)
 - [Dungeon-Crawler-Carl-Movie-Generator-Dcc](file:///workspace/personal-agent/projects/dungeon-crawler-carl-movie-generator-dcc.md)
 - [Daily-Harry-Potter-Movie-Generator](file:///workspace/personal-agent/projects/daily-harry-potter-movie-generator.md)

@@ -2,8 +2,8 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-03T07:36:20.512109+00:00
-compacted_at: 2026-12-03T07:36:20.512109+00:00
+updated_at: 2026-12-04T07:38:45.591453+00:00
+compacted_at: 2026-12-04T07:38:45.591453+00:00
 confidence: 1.0
 ---
 
@@ -17,6 +17,7 @@ skills (`skills/`), lifecycle hooks (`hooks.json`), sidecars
 global directory), and `vendor/agent-skills`.
 
 ## Development Rules & Invariants
+
 - **Container & Services:** Protect container runtime: never kill
   `auth-proxy.js`, infra ports (4400, 4402, 4405, 7681, 8080), or run blanket
   `pkill bun` (`rules/docker-container-environment.md`). Web apps require Bun,
@@ -32,7 +33,7 @@ global directory), and `vendor/agent-skills`.
   (`rules/no-secrets-in-commits.md`), vetted by `self-review-commit`
   (`rules/self-review-before-commit.md`), and never pushed without explicit
   approval (`rules/git-push.md`). Always-on `rules/commit-co-author.md` appends
-  the trailer `Co-authored-by: Antigravity`
+  `Co-authored-by: Antigravity`
   `<359595847+jklinker-antigravity-bot[bot]@users.noreply.github.com>` across
   rules, integrity tests, and sidecar prompts.
 - **Rule Integrity Tests:** Run `python3 -m unittest discover -s tests`.
@@ -41,6 +42,7 @@ global directory), and `vendor/agent-skills`.
   require corresponding test updates.
 
 ## Memory System (`sidecars/memory-daemon`)
+
 - **Store & Injection:** Progressive disclosure hierarchy under
   `$MEMORY_DIRECTORY` (`profile.md`, `index.md`, `projects/`, `knowledge/`, and
   chronicles `daily/`, `monthly/`, `yearly/`) via `lookup-memory` and
@@ -62,6 +64,7 @@ global directory), and `vendor/agent-skills`.
   tokens (`window.__APP_CONFIG__.csrfToken`) from `cli.log` and runtime state.
 
 ## Sidecar Architecture & Model Tiers
+
 - **Runtime & Storage:** Sidecar data and zero-agent pre-filter logs live under
   `/home/developer/.gemini/antigravity/sidecar_data/antigravity-plugin/`
   (`*/data/`, `*/logs/`). Completed scheduled runs archive conversations
@@ -76,12 +79,13 @@ global directory), and `vendor/agent-skills`.
   (`max_log_files: 2`), and `jellyfin-upstream-sync`. `flash_lite`: routine
   maintenance (`podcast-organizer`, `sonarr-import-cleaner`,
   `pokemon-episode-namer`, `growatt-time-sync`, `dangling-container-cleaner`,
-  and the consolidated Radarr/Sonarr quality and series monitoring checker).
-- **Retirements & Merges:** Removed daily `service-auditor`
-  (`Workspace Service Log Auditor`) due to low signal; merged the separate
-  Radarr and Sonarr monitoring checkers into one sidecar.
+  and the consolidated Radarr/Sonarr quality and series monitoring checker,
+  merged from separate sidecars).
+- **Retirements:** Removed daily `service-auditor`
+  (`Workspace Service Log Auditor`) due to low signal.
 
 ## Daemons & Event Integrations
+
 - **Slack Daemon (`sidecars/slack-chat/slack_daemon.py`):** Prepped via
   `prep-slack-chat-sidecar`; bridges Socket Mode threads to `agentapi`
   (`agy agentapi new-conversation --model=<tier>`) with backfill, capping
@@ -95,22 +99,22 @@ global directory), and `vendor/agent-skills`.
   `/workspace/<project>` via `_resolve_alert_target`. Outbound alerts use
   `notify-the-user`.
 - **GitHub Watcher (`sidecars/github-watcher/`, `utils/github_app.py`):**
-  `utils/github_app.py` lazily bootstraps `gh` into `~/.local/bin/gh`, signs
-  RS256 GitHub App JWTs via `openssl` + Python stdlib (zero pip deps), and
-  mints 1-hour installation tokens
-  (`python3 utils/github_app.py token | ensure-gh | repos`). `github-watcher`
-  runs every 10 minutes (`*/10 * * * *`), polling GitHub issues and PRs for
-  local `/workspace/*` repos, seeding `state.json` on first run, filtering
-  `jklinker-antigravity-bot[bot]` events to prevent loops, and using disposable
-  `git worktree` checkouts to investigate issues, open scoped fix PRs, and
-  review/update owner-authored PRs. Leaves spawned `agentapi` conversations
-  unarchived and sends Slack alerts via `notify-the-user` containing
+  Lazily bootstraps `gh` into `~/.local/bin/gh`, signs RS256 GitHub App JWTs
+  via `openssl` + Python stdlib (zero pip deps), and mints 1-hour installation
+  tokens (`python3 utils/github_app.py token | ensure-gh | repos`).
+  `github-watcher` runs every 10 minutes (`*/10 * * * *`), polling GitHub
+  issues and PRs for local `/workspace/*` repos, seeding `state.json` on first
+  run, filtering `jklinker-antigravity-bot[bot]` events to prevent loops, and
+  using disposable `git worktree` checkouts to investigate issues, open scoped
+  fix PRs, and review/update owner-authored PRs. Leaves spawned `agentapi`
+  conversations unarchived and sends Slack alerts via `notify-the-user` with
   `https://antigravity.klinker-cabin.computer/c/<conversation_id>` so
   `slack-chat` maps `thread_ts -> conversation_id`.
 
 ## Scheduled Sidecars & External Skills
+
 - **Updaters:** Consolidated `pro-model-updater` and `tts-model-updater` into
-  daily `model-updater` (15:00 UTC, `sidecars/model-updater/sidecar.json`)
+  daily `model-updater` (15:00 UTC, `sidecars/model-updater/sidecar.json`),
   backed by thin fetch-only `skills/model-updater/scripts/fetch_models.py` (no
   hardcoded Python ranking tables). `skills/model-updater/SKILL.md` is the
   single source of truth for tier preferences (`pro`: `gemini-4-neon-xhigh`,
@@ -153,10 +157,12 @@ global directory), and `vendor/agent-skills`.
     and `.yt-dlp-archive.txt` in `/reels`, reads cookies from
     `/instagram/cookies.txt`, and uploads new `.mp4` files to the user's Slack
     DM via `$SLACK_BOT_TOKEN` and `files_upload_v2`.
-  - Animation sidecar workflow: validates newly generated scenes at 720p before
-    promoting to 4K publish after quality gates and `self-review-commit`, and
-    exports a standalone 1080p MKV of each newly created chapter or part for
-    individual manual auditing.
+  - Animation & movie generation workflow: validates newly generated scenes at
+    720p before promoting to 4K publish after quality gates and
+    `self-review-commit`, exports a standalone 1080p MKV of each newly created
+    chapter or part for individual manual auditing, and links the final movie
+    into `animation-generator/movies/` once generation of the final part
+    finishes.
   - `movie-chapter-generator` (`sidecars/movie-chapter-generator/sidecar.json`,
     verified in `tests/test_movie_chapter_generator.py`): restricted to Harry
     Potter movies only (cel-animation pipeline, avoiding other

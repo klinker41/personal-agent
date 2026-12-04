@@ -2,8 +2,8 @@
 topic: compose-focus-navigation
 category: knowledge
 tags: [knowledge, compose-focus-navigation]
-updated_at: 2026-12-02T07:49:32.566508+00:00
-compacted_at: 2026-12-02T07:49:32.566508+00:00
+updated_at: 2026-12-04T07:53:52.907878+00:00
+compacted_at: 2026-12-04T07:53:52.907878+00:00
 confidence: 0.95
 ---
 
@@ -112,17 +112,23 @@ confidence: 0.95
 
 ## Modals, Key Events & Media Controls
 
-- **TV modal overlays**: Require an unfocusable scrim backdrop, focus trapping
-  inside the panel, explicit initial focus assignment, `Back`/`Escape`
-  dismissal handling, and focus restoration to the triggering control on close.
+- **TV modal overlays & dialogs**:
+  - Modal overlays require an unfocusable scrim backdrop, focus trapping inside
+    the panel, explicit initial focus assignment, `Back`/`Escape` dismissal
+    handling, and focus restoration to the triggering control on close.
+  - To set initial TV focus on the first item in a Compose `Dialog` grid,
+    create the initial `FocusRequester` inside the `Dialog` content scope
+    (gated on `items.isNotEmpty()` so focus triggers once async lists populate)
+    and attach `Modifier.focusRequester(...)` to index `0` via
+    `LazyVerticalGrid`'s `itemsIndexed`.
 - **Prevent held long-press keys from clicking dialog buttons**: Opening a
   dialog from `combinedClickable(onLongClick = ...)` while a D-pad or keyboard
   activation key (`DirectionCenter`, `Enter`, `NumPadEnter`, `Spacebar`) is
   still held causes `AbstractClickableNode` on the newly focused dialog button
   to accept repeated `KeyDown` events (`repeatCount > 0`) and immediately fire
   `onClick` on `KeyUp`. Attach `Modifier.onPreviewKeyEvent` to the dialog to
-  consume repeated activation `KeyDown` events (`repeatCount > 0`), track fresh
-  `KeyDown` (`repeatCount == 0`) per key, and consume unmatched `KeyUp` events.
+  consume repeated activation `KeyDown` events, track fresh `KeyDown`
+  (`repeatCount == 0`) per key, and consume unmatched `KeyUp` events.
 - **Auto-hiding video player HUD**: Track `isHoldRepeat` on consumed
   `DPAD_LEFT`/`DPAD_RIGHT` key-down events so holding to seek from a hidden HUD
   continues seeking across key repeats rather than switching mid-hold to focus

@@ -2,8 +2,8 @@
 topic: antigravity-architecture
 category: knowledge
 tags: [knowledge, antigravity, architecture, hooks, plugins, subagents]
-updated_at: 2026-11-21T07:39:07.228725+00:00
-compacted_at: 2026-11-21T07:39:07.228725+00:00
+updated_at: 2026-12-04T07:51:52.596137+00:00
+compacted_at: 2026-12-04T07:51:52.596137+00:00
 confidence: 0.95
 ---
 
@@ -17,7 +17,7 @@ confidence: 0.95
   with `Post "/v1internal:loadCodeAssist": unsupported protocol scheme ""`
   and requiring a container restart.
 - **Cloud Code Protocol & Translation Proxy**: `agy` connects to internal
-  Cloud Code endpoints (`/v1internal:streamGenerateContent` and
+  Cloud Code endpoints (`/v1internal:streamGenerateContent`,
   `/v1internal:fetchAvailableModels`) via HTTP/2 Protobuf (`JetskiService`
   / `GetChatMessageRequest`). External LLM integration requires a
   bidirectional proxy translating streaming SSE chunks into
@@ -46,7 +46,7 @@ confidence: 0.95
   `~/.gemini/antigravity-cli/antigravity_state.pbtxt` and runtime logs in
   `cli.log`; overwriting `antigravity_state.pbtxt` resets
   `installation_uuid` and schema migration markers, breaking trajectory
-  loading. Conversations persist across three paths in
+  loading. Conversations persist across three paths under
   `~/.gemini/antigravity-cli/`: transcripts/artifacts in `brain/<id>/`,
   SQLite files (`.db`, `-wal`, `-shm`) in `conversations/<id>.db`, and
   sidebar titles in `annotations/<id>.pbtxt` (plus summaries in
@@ -80,7 +80,7 @@ confidence: 0.95
   `clouderrorreporting.googleapis.com`), which can be sinkholed to
   `0.0.0.0` in `/etc/hosts` alongside `DO_NOT_TRACK=1` and
   `OTEL_SDK_DISABLED=true`.
-- **Web UI & Mobile Multiplexing**:
+- **Web UI, Sidebar DOM & Mobile Multiplexing**:
   - Active project selection is stored in browser `localStorage` per
     client, requiring selection on new devices before scoped conversations
     appear.
@@ -93,3 +93,14 @@ confidence: 0.95
   - The mobile gateway multiplexes conversation streams and list updates
     over a single device WebSocket using per-topic sequence numbers and a
     replay buffer.
+  - **Sidebar DOM**: Under `sidebarRedesign`,
+    `[data-testid="sidebar-navigation-items"]` replaces the direct
+    `<a href="/customizations">` link with a horizontal flex wrapper
+    (`<div class="group/plugin-row relative flex w-full items-center">`)
+    containing
+    `<a data-testid="plugins-button" href="/customizations">Plugins</a>`
+    and optionally `<div class="contents" data-testid="plugin-nav-items">`.
+    The updated split-pane DOM uses `[data-testid="sidebar-split"]` with
+    `[data-testid="sidebar-sash"]` and an inner `<div data-split-sized>`
+    wrapper that must be styled for sidebar sizing instead of
+    `<div class="contents">`.

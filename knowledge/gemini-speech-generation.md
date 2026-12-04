@@ -2,7 +2,7 @@
 topic: gemini-speech-generation
 category: knowledge
 tags: [knowledge, gemini-speech-generation]
-updated_at: 2026-12-03T07:01:23.803223+00:00
+updated_at: 2026-12-04T07:00:38.969528+00:00
 confidence: 0.95
 ---
 
@@ -36,3 +36,13 @@ entire request outright.
 - Intense acting or prosody style directions can cause long dramatic pauses or
 heavily aspirated/swallowed initial consonants that sound like dropped or
 censored words on playback.
+
+- On `gemini-3.8-flash-tts` (via `/v1beta/interactions`), long director-note
+`speech_metadata.style` strings are the primary cause of voice drift even with a
+fixed designed `voice_id`, because excess text pulls the model away from its
+voice-ID audio reference.
+- Keep `speech_metadata.style` to 2-5 words of pure vocal-delivery cues and omit
+visual stage blocking, character names, and trait overrides; dramatic or intense
+acting cues do not need to be toned down if kept short and delivery-focused.
+- Do not prepend a `default_style` persona onto designed voices; repeating
+persona or voice traits across turns increases voice drift.
