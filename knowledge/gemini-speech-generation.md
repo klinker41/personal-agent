@@ -2,47 +2,60 @@
 topic: gemini-speech-generation
 category: knowledge
 tags: [knowledge, gemini-speech-generation]
-updated_at: 2026-12-04T07:00:38.969528+00:00
+updated_at: 2026-12-05T07:55:17.917527+00:00
+compacted_at: 2026-12-05T07:55:17.917527+00:00
+compacted_bullets: 11
 confidence: 0.95
 ---
 
-# Knowledge: Gemini-Speech-Generation
+# Knowledge: Gemini Speech Generation
 
-- The Gemini API speech generation service provides 30 prebuilt voice models
-(e.g., Aoede, Umbriel, Puck, Charon, Kore, Fenrir, Zephyr) referenced directly
-by voice name.
+## Endpoints & Audio Format
 
-- Gemini TTS outputs raw 24kHz 16-bit mono PCM audio; packaging it in-memory
-with standard RIFF/WAVE headers allows direct HTML5 `<audio>` playback in
-browsers without spawning external FFmpeg processes.
+- **Interactions API (`/v1beta/interactions`)**: Supports speech generation via
+  `response_format: { type: 'audio' }` with optional `speech_metadata` style
+  annotations. Audio returns base64-encoded in the last model output step
+  content as 24kHz 16-bit mono WAV or headerless little-endian L16 PCM
+  (`audio/l16`).
+- **Browser Playback**: Wrap raw PCM in-memory with standard RIFF/WAVE headers
+  for direct HTML5 `<audio>` playback without spawning FFmpeg.
+- **Prompted Voice Design (`POST /v1beta/voices`)**: Creates custom synthetic
+  voices from descriptions using `{ store: true, voice: { model, type:
+  'prompted', prompted: { input: description } } }`, returning a `voice_id` and
+  base64 sample audio.
 
-- Gemini TTS voice assignment across multi-speaker casts can be automated by
-tracking existing speaker profiles and filtering/prioritizing unused voices from
-the 30 official Gemini TTS voices to ensure vocal diversity.
+## Voices & Casting
 
-- Gemini Interactions API (`/v1beta/interactions`) supports speech generation
-via `response_format: { type: 'audio' }` with optional `speech_metadata` style
-annotations; audio data is returned base64-encoded in the last model output step
-content as either 16-bit 24kHz mono WAV or headerless little-endian L16 PCM
-(`audio/l16`).
-- Gemini prompted voice design endpoint (`POST /v1beta/voices`) creates custom
-synthetic voices from descriptions using `{ store: true, voice: { model, type:
-'prompted', prompted: { input: description } } }`, returning a voice ID and
-base64 sample audio.
+- **Prebuilt Voices**: Provides 30 official voices (e.g., Aoede, Umbriel, Puck,
+  Charon, Kore, Fenrir, Zephyr), referenced directly by voice name.
+- **Multi-Speaker Casting**: Track existing speaker profiles and prioritize
+  unused prebuilt voices to preserve vocal diversity across casts.
 
-- `gemini-3.8-flash-tts` does not blank out, bleep, or selectively mute swear
-words inside generated audio; when a safety boundary is hit, the API rejects the
-entire request outright.
-- Intense acting or prosody style directions can cause long dramatic pauses or
-heavily aspirated/swallowed initial consonants that sound like dropped or
-censored words on playback.
+## Style Prompting & Voice Consistency
 
-- On `gemini-3.8-flash-tts` (via `/v1beta/interactions`), long director-note
-`speech_metadata.style` strings are the primary cause of voice drift even with a
-fixed designed `voice_id`, because excess text pulls the model away from its
-voice-ID audio reference.
-- Keep `speech_metadata.style` to 2-5 words of pure vocal-delivery cues and omit
-visual stage blocking, character names, and trait overrides; dramatic or intense
-acting cues do not need to be toned down if kept short and delivery-focused.
-- Do not prepend a `default_style` persona onto designed voices; repeating
-persona or voice traits across turns increases voice drift.
+- **Concise `speech_metadata.style` (`gemini-3.8-flash-tts`)**: Long
+  director-note style strings are the primary cause of voice drift—even with a
+  fixed designed `voice_id`—because excess text pulls the model away from its
+  voice-ID audio reference. Keep style prompts to 0–5 words of pure
+  vocal-delivery cues to preserve voice identity across lines, omitting visual
+  stage blocking, character names, and trait overrides. Dramatic or intense
+  acting cues work fine without toning down if kept short and delivery-focused.
+- **No Persona Prepending**: Do not prepend a `default_style` persona onto
+  designed voices; repeating persona or voice traits across turns increases
+  voice drift.
+- **Accent Anchoring**: Explicitly anchor non-US accents (e.g.,
+  `"British, ..."` for `en-GB` voices) on quiet, frightened, emotional, or
+  urgent lines to prevent drift back to General American.
+- **Deep/Baritone Register**: Avoid high-pitch trigger words (`shouting`,
+  `yell`, `roaring`, `startled`) on deep/baritone voices, as they cause
+  octave-jumping; substitute low-register intensity cues such as
+  `fierce, urgent`, `desperate, urgent`, or `furious, gravelly`.
+
+## Safety & Audio Artifacts
+
+- **No Selective Censoring (`gemini-3.8-flash-tts`)**: Never blanks, bleeps, or
+  selectively mutes profanity in generated audio; hitting a safety boundary
+  rejects the entire request outright.
+- **Prosody Artifacts**: Intense acting or prosody directions can cause long
+  dramatic pauses or heavily aspirated/swallowed initial consonants that sound
+  like dropped or censored words on playback.

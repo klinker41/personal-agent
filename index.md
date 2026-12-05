@@ -30,6 +30,10 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Room-Migration-Testing](file:///workspace/personal-agent/knowledge/room-migration-testing.md)
+- [Git-Fork-Upstream-Sync](file:///workspace/personal-agent/knowledge/git-fork-upstream-sync.md)
+- [Media3-Session-Commands](file:///workspace/personal-agent/knowledge/media3-session-commands.md)
+- [Css-Mask-Shimmer](file:///workspace/personal-agent/knowledge/css-mask-shimmer.md)
 - [Compose-Scroll-Performance](file:///workspace/personal-agent/knowledge/compose-scroll-performance.md)
 - [Autobrr-Filter-Routing](file:///workspace/personal-agent/knowledge/autobrr-filter-routing.md)
 - [Arr-Indexer-Backoff](file:///workspace/personal-agent/knowledge/arr-indexer-backoff.md)
