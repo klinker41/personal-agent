@@ -2,7 +2,7 @@
 topic: home-dashboard-api
 category: project
 tags: [project, home-dashboard-api]
-updated_at: 2026-11-05T07:00:58.681117+00:00
+updated_at: 2026-12-06T07:03:36.115144+00:00
 confidence: 0.95
 ---
 
@@ -35,3 +35,12 @@ Hub and overwrite local container builds.
 - The `/api/solar` endpoint
 (`https://home-api.klinker-cabin.computer/api/solar`) returns a JSON array where
 index 2 contains `{"estes_battery": "<N>%"}`.
+
+- No longer mounts `/dev/ttyUSB0` directly; proxies Growatt SoC
+(`GET /api/solar` -> `estes_battery`) and RTC time (`GET /api/growatt/time`) to
+`inverter-dashboard`'s bearer-authenticated `/api/internal/soc` and
+`/api/internal/time` endpoints over the internal Docker network.
+
+- The /api/solar endpoint in api_server.py invokes get_growatt_battery_soc(),
+querying http://inverter-dashboard:4401/api/internal/soc over the Docker network
+to return the estes_battery SoC value.

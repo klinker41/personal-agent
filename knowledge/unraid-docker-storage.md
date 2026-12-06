@@ -2,7 +2,7 @@
 topic: unraid-docker-storage
 category: knowledge
 tags: [knowledge, unraid-docker-storage]
-updated_at: 2026-11-29T07:00:55.844961+00:00
+updated_at: 2026-12-06T07:02:59.711360+00:00
 confidence: 0.95
 ---
 
@@ -26,3 +26,9 @@ ollama/ollama:latest) to fail with 'no space left on device' even when dangling
 images are small; pruning Docker build cache in addition to dangling images
 reclaims space and resolves resulting transient Docker image disk utilization
 alerts.
+
+- Unraid's 'Docker high image disk utilization' warning triggers at 70% usage of
+/mnt/user/system/docker/docker.img; on GPU hosts, multiple CUDA/ML/gaming images
+(~3-7 GB each) combined with named volumes stored in /var/lib/docker/volumes
+inside the vdisk (rather than host bind mounts) can fill a 50 GB vdisk even when
+container logs and writable layers are minimal.

@@ -2,7 +2,7 @@
 topic: trmnl-dashboard
 category: project
 tags: [project, trmnl-dashboard]
-updated_at: 2026-08-29T11:56:49.990104+00:00
+updated_at: 2026-12-06T07:03:36.114036+00:00
 confidence: 0.95
 ---
 
@@ -26,3 +26,8 @@ Radon, Solar, unRAID), OpenWeatherMap, and Finnhub.
 - Packaged in a minimal Alpine Docker container running on a 15-minute refresh
 daemon loop (`--loop`) or single-shot execution via host cron.
 - Repository hosted at git@github.com:klinker41/trmnl-dashboard.git.
+
+- Connects indirectly to inverter-dashboard through home-api-server:
+trmnl_dashboard/fetchers/home_api.py fetches GET
+https://home-api.klinker-cabin.computer/api/solar and renders the estes_battery
+field as EB (Estes Battery SoC) on the Solar card alongside BS and BPW.

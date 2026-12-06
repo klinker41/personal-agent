@@ -2,7 +2,7 @@
 topic: growatt-modbus-rtu
 category: knowledge
 tags: [knowledge, growatt-modbus-rtu]
-updated_at: 2026-11-03T07:00:44.712725+00:00
+updated_at: 2026-12-06T07:02:10.824053+00:00
 confidence: 0.95
 ---
 
@@ -22,3 +22,23 @@ percentage value scaled in tenths of a percent (e.g., 450 = 45.0%, 500 = 50.0%).
 
 - Program 12 on the Growatt inverter maps to Modbus Holding Register 37, where
 values are scaled in tenths of a percent (e.g., 520 = 52.0%, 450 = 45.0%).
+
+- Growatt SPF 3500 register map verified on hardware: `Input[1..2]`
+(`Vpv1`/`Vpv2`), `Input[3..6]` (`Ppv1`/`Ppv2`), `Holding[37]` Program 12 Back to
+Utility SoC (x10 scale, e.g. `500` = `50%`), `Holding[38]` Program 11 Max
+Utility Charge Speed in DC amps (e.g. `12 A` DC ≈ `646 W` battery charge / ~5.3
+A at 120 V utility plus pass-through load), `Holding[45..50]` RTC clock,
+`Holding[95]` Program 13 Back to Battery SoC (x10 scale, e.g. `550` = `55%`),
+and `system_status` `10` = AC Charging & Bypass.
+- Growatt SPF 3500 MCU post-write settle behavior: the MCU takes ~1 second after
+holding-register writes to refresh its readback cache, so immediate reads at
+`300ms` return stale values; wait `1200ms` after writes before reading back.
+- Protect inverter EEPROM by doing differential holding-register writes
+(skipping unchanged registers) and gating automatic RTC syncs behind a `> 60s`
+drift threshold; 1-minute polling takes only 4 read-only Modbus frames (< 0.7s)
+and should be serialized behind an async mutex on `/dev/ttyUSB0`.
+- Schedule interaction with SoC thresholds: Program 12 (Back to Utility SoC)
+acts cleanly as a reserve floor during Use Battery (`SBU` + `OSO`) windows,
+while a high Program 13 (Back to Battery SoC, e.g. `95%`) can block
+partial-charge schedules from returning to battery; verify Program 02 (max total
+charge current) separately when adding solar panels.

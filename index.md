@@ -15,6 +15,7 @@ Top-level catalog mapping memory topics to structured notes.
   habits, conventions, and global guidelines.
 
 ## Projects
+- [Inverter-Dashboard](file:///workspace/personal-agent/projects/inverter-dashboard.md)
 - [Jellyfin-Client](file:///workspace/personal-agent/projects/jellyfin-client.md)
 - [Pi-Lab](file:///workspace/personal-agent/projects/pi-lab.md)
 - [Animation-Generator](file:///workspace/personal-agent/projects/animation-generator.md)
@@ -30,6 +31,7 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Nvidia-Gpu-Thermals](file:///workspace/personal-agent/knowledge/nvidia-gpu-thermals.md)
 - [Room-Migration-Testing](file:///workspace/personal-agent/knowledge/room-migration-testing.md)
 - [Git-Fork-Upstream-Sync](file:///workspace/personal-agent/knowledge/git-fork-upstream-sync.md)
 - [Media3-Session-Commands](file:///workspace/personal-agent/knowledge/media3-session-commands.md)

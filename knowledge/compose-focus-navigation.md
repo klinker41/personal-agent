@@ -2,25 +2,26 @@
 topic: compose-focus-navigation
 category: knowledge
 tags: [knowledge, compose-focus-navigation]
-updated_at: 2026-12-04T07:53:52.907878+00:00
-compacted_at: 2026-12-04T07:53:52.907878+00:00
+updated_at: 2026-12-06T07:58:20.085951+00:00
+compacted_at: 2026-12-06T07:58:20.085951+00:00
+compacted_bullets: 38
 confidence: 0.95
 ---
 
 # Knowledge: Compose Focus & Navigation
 
-## Focus Indication, Scaling & Clipping
+## Focus & Click Indication, Scaling & Clipping
 
 - **Custom `LocalIndication` placement**: Provide custom `LocalIndication`
-  (e.g., D-pad/TV focus rings) inside `MaterialTheme`'s content lambda rather
-  than wrapping `MaterialTheme`, which unconditionally overrides it with
-  ripple. When pairing a custom focus ring modifier (e.g., `focusOutline`) with
+  (e.g., D-pad/TV focus rings) inside `MaterialTheme`'s content lambda, not
+  wrapping `MaterialTheme` (which unconditionally overrides it with ripple).
+  When pairing a custom focus ring modifier (e.g., `focusOutline`) with
   `Modifier.clickable`, pass an explicit `ripple()` `indication` so Compose's
   default indication does not draw a duplicate ring.
-- **Gate focus visuals on touch devices**: Custom focus indication nodes (TV
-  scale, border, halo, sheen) should check `InputMode.Touch` on non-TV devices
-  instead of relying solely on focus state, preventing programmatic pane focus
-  from showing TV highlights on touchscreens.
+- **Gate focus and press visuals on touch devices**: Custom focus and click
+  indication nodes (TV scale, border, halo, sheen, press effects) must check
+  `InputMode.Touch` on non-TV devices instead of focus state alone, preventing
+  programmatic pane focus from showing TV highlights on touchscreens.
 - **Draw-phase vs. scale-up focus visuals**: Prefer draw-phase overlays (border
   halo and gradient sheen) over layout-layer scaling to avoid vertical
   `BringIntoView` scroll bounce during horizontal row traversal, and hoist
@@ -28,13 +29,26 @@ confidence: 0.95
   allocations. When using a scale-up `FocusIndication`, use `TraversableNode`
   to prevent nested focusables from compounding scale transforms, and adjust
   card spacing and clip ordering so scaled items are not clipped.
+- **TV/D-pad press feedback**:
+  - Pair a fast press-in (~75 ms) with a brief minimum hold beat (~110 ms) and
+    non-bouncing release so rapid remote clicks register visually before
+    navigation or playback transitions. Combine an inward press scale
+    (shrinking a focused `>1.0x` item below `1.0x`) with a boosted surface
+    sheen, solid border alpha, and stronger outer glow to distinguish active
+    clicks from steady focus.
+  - Cover `LocalIndication` and custom focus modifier nodes uniformly by
+    tracking `PressInteraction` (`Press` / `Release` / `Cancel`) in
+    `IndicationNode` implementations and attaching passive
+    `KeyInputModifierNode` + `PointerInputModifierNode` listeners on custom
+    focus nodes—guarding against stale/cancelled `KeyUp` events and
+    suppressing effects in `InputMode.Touch`.
 - **Focus animation invalidation & pacing**:
   - In a custom `DrawModifierNode` (e.g., `FocusScaleIndicationNode`) that
     lazily creates an animated focus state, call `invalidateDraw()` after
     starting the animation when `isFocused` changes during `onAttach` so the
     draw pass subscribes to the newly created state on first focus.
   - Throttle or pace focus outline pulse animations; unpaced pulses cause
-    continuous 60 fps redraws even while the UI is idle.
+    continuous 60 fps redraws while idle.
 - **Prevent clipping on buttons and bars**:
   - On TV (where touch-target padding is unneeded), provide
     `LocalMinimumInteractiveComponentSize provides Dp.Unspecified` so Material
@@ -54,26 +68,26 @@ confidence: 0.95
   `Focusability.SystemDefined` (which keeps controls non-focusable in
   `InputMode.Touch`) and lets buttons capture focus on touchscreens when
   containers like `NavigableListDetailPaneScaffold` request pane focus. Only
-  override `canFocus = false` when disabling focusability.
+  set `canFocus = false` when disabling focusability.
 - **Keep touch-only overlays out of TV D-pad traversal**:
   - Gate touch-oriented floating overlays (e.g., scroll-to-top
     `FloatingActionButton`s inside `AnimatedVisibility`) on `!isTelevision` so
-    they are omitted from composition and never hijack `LazyColumn` D-pad focus
-    on Android TV.
+    they stay out of composition and never hijack `LazyColumn` D-pad focus on
+    Android TV.
   - Apply `focusProperties { canFocus = false }` to clickable labels or toggles
     directly above a video player seekbar (e.g., a remaining-time toggle) so
-    touch taps still work without intercepting Android TV D-pad up-navigation
-    between the seekbar and center playback controls.
+    touch taps work without intercepting TV D-pad up-navigation between the
+    seekbar and center playback controls.
 - **Modifier ordering & lint**:
   - Place an initial `focusRequester()` immediately before `focusRestorer()` on
     rows, and chain `.focusGroup()` after `.focusRestorer()` on navigation
     drawer containers to scope restoration properly.
   - Compose Lint's `ModifierFactoryExtensionFunction` rule requires custom
     modifier factory helpers (e.g., first-item focus modifiers inside
-    `LazyRow`/`CardRow`) to be declared as `Modifier` extension functions.
+    `LazyRow`/`CardRow`) to be `Modifier` extension functions.
 - **Initial and fallback focus timing**:
   - Guard initial `FocusRequester.requestFocus()` calls inside scrollable
-    headers (such as a TV hero carousel) with a `rememberSaveable` boolean flag
+    headers (e.g., a TV hero carousel) with a `rememberSaveable` boolean flag
     so scrolling back to the top and recomposing does not re-capture focus.
   - When coordinating a parent fallback `FocusRequester` with a child item's
     single-frame deferred focus retry on screen return, await two frames
@@ -87,22 +101,21 @@ confidence: 0.95
   inside a top hero banner, and Compose TV's `PivotBringIntoViewSpec` (30%
   viewport pivot) can partially scroll down when focusing sibling buttons in a
   hero carousel. Explicitly scroll the `LazyColumn` to `(0, 0)` on hero focus
-  so the full banner image stays visible, and attach a
-  `BringIntoViewModifierNode` to the hero container pinning child
-  `BringIntoView` rects to `(0, 0)`.
+  so the full banner stays visible, and attach a `BringIntoViewModifierNode` to
+  the hero container pinning child `BringIntoView` rects to `(0, 0)`.
 - **Smooth TV focus reset on `LazyColumn` with `PivotBringIntoViewSpec`**: Do
   not snap via `scrollToItem((targetIndex - 1).coerceAtLeast(0), 0)` before
-  requesting focus on a target row—it overshoots above the resting pivot line,
-  causing `PivotBringIntoViewSpec` to animate back downward. Instead:
+  focusing a target row—it overshoots above the resting pivot line, causing
+  `PivotBringIntoViewSpec` to animate back downward. Instead:
   - Record the settled `(firstVisibleItemIndex, firstVisibleItemScrollOffset)`
     once initial focus settles and scrolling stops.
   - No-op if item 0 of the target row is already focused and visible.
   - If the target row is still composed/visible, skip `scrollToItem` and
-    request focus directly so `PivotBringIntoViewSpec` performs one monotonic
+    request focus directly for one monotonic `PivotBringIntoViewSpec`
     animation.
-  - If the target row is off-screen, clear focus first (preventing disposed
-    lower rows from fighting focus) and `animateScrollToItem` to the recorded
-    settled position before focusing item 0.
+  - If off-screen, clear focus first (preventing disposed lower rows from
+    fighting focus) and `animateScrollToItem` to the recorded settled position
+    before focusing item 0.
 - **Guard TV-only focus-scroll effects**: Gate focus-scroll bridge
   `snapshotFlow` collectors on `isTelevision` so non-TV form factors (phones,
   tablets, foldables) avoid unnecessary collector overhead.
@@ -116,16 +129,16 @@ confidence: 0.95
   - Modal overlays require an unfocusable scrim backdrop, focus trapping inside
     the panel, explicit initial focus assignment, `Back`/`Escape` dismissal
     handling, and focus restoration to the triggering control on close.
-  - To set initial TV focus on the first item in a Compose `Dialog` grid,
-    create the initial `FocusRequester` inside the `Dialog` content scope
-    (gated on `items.isNotEmpty()` so focus triggers once async lists populate)
-    and attach `Modifier.focusRequester(...)` to index `0` via
-    `LazyVerticalGrid`'s `itemsIndexed`.
+  - To focus the first item in a Compose `Dialog` grid on TV, create the
+    initial `FocusRequester` inside the `Dialog` content scope (gated on
+    `items.isNotEmpty()` for async lists) and attach
+    `Modifier.focusRequester(...)` to index `0` via `LazyVerticalGrid`'s
+    `itemsIndexed`.
 - **Prevent held long-press keys from clicking dialog buttons**: Opening a
   dialog from `combinedClickable(onLongClick = ...)` while a D-pad or keyboard
   activation key (`DirectionCenter`, `Enter`, `NumPadEnter`, `Spacebar`) is
   still held causes `AbstractClickableNode` on the newly focused dialog button
-  to accept repeated `KeyDown` events (`repeatCount > 0`) and immediately fire
+  to accept repeated `KeyDown` (`repeatCount > 0`) and immediately fire
   `onClick` on `KeyUp`. Attach `Modifier.onPreviewKeyEvent` to the dialog to
   consume repeated activation `KeyDown` events, track fresh `KeyDown`
   (`repeatCount == 0`) per key, and consume unmatched `KeyUp` events.
@@ -136,8 +149,8 @@ confidence: 0.95
   `super.dispatchKeyEvent` before custom remote handling.
 - **Material 3 `Slider` on TV/keyboard**:
   - For custom D-pad Left/Right scrubbing, consume both `KeyDown` and `KeyUp`
-    events for `DirectionLeft` and `DirectionRight` so Material 3's internal
-    `Slider` `KeyUp` handler does not trigger unintended step jumps.
+    for `DirectionLeft` and `DirectionRight` so Material 3's internal `Slider`
+    `KeyUp` handler does not trigger unintended step jumps.
   - When animating a `Slider` thumb's visual size on focus, place the indicator
     inside a fixed-size thumb container matching its maximum focused dimension
-    so resizing the thumb does not shift the slider's track bounds.
+    so resizing does not shift track bounds.
