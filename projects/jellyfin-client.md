@@ -2,9 +2,9 @@
 topic: jellyfin-client
 category: project
 tags: [project, jellyfin-client]
-updated_at: 2026-12-06T07:56:12.801626+00:00
-compacted_at: 2026-12-06T07:56:12.801626+00:00
-compacted_bullets: 30
+updated_at: 2026-12-07T07:36:16.786108+00:00
+compacted_at: 2026-12-07T07:36:16.786108+00:00
+compacted_bullets: 27
 confidence: 0.95
 ---
 
@@ -15,7 +15,7 @@ confidence: 0.95
 - **Identity & branding**: Single-module Android Kotlin app (`:app`,
   `:benchmark`) at `/workspace/jellyfin-client` (`klinker41/jellyfin-client`,
   `master`, Antigravity ID `1b308a30-734d-4f96-9d7c-ebcc3699d0da`), forked from
-  `MakD/AFinity` (`upstream/master`) to replace Symphonium. Uses app ID
+  `MakD/AFinity` (`upstream/master`) to replace Symphonium. App ID is
   `xyz.klinker.jellyfin` (`.debug`, `.nightly`, macrobenchmarks) with upstream
   namespace `com.makd.afinity`. Fork strings (`@string/launcher_name` =
   `Jellyfin`, `resValue` `Jellyfin Nightly`) live in
@@ -24,7 +24,7 @@ confidence: 0.95
   strings or paths (e.g., `Pictures/Jellyfin`).
 
 - **Mergeability rules** (`AGENTS.md` removal manifest,
-  `jellyfin-upstream-sync`): Keep upstream-file edits and indentation surgical;
+  `jellyfin-upstream-sync`): Keep upstream edits and indentation surgical;
   avoid broad refactors, repo-wide formatting on upstream files, and
   multi-module/KMP restructures (heavy `R.*`, Hilt, `Timber`, `Context`,
   `java.*` coupling). Isolate custom logic and unit tests (`app/src/test/`) in
@@ -41,39 +41,36 @@ confidence: 0.95
   `AfinityTopAppBar.kt` (TV focus modifiers, pinned-drawer insets),
   `LoginScreen.kt` (TV launcher), `AudioMiniPlayerOverlay.kt` (isolated
   mini-player state), ExoPlayer-only settings, and long-form audio extensions
-  (`continueListeningQueue`, `libraryPlaybackSpeedStore`, and
+  (`continueListeningQueue`, `libraryPlaybackSpeedStore`,
   `continueListeningQueue.clear()` in `closeSession` on `AudiobookshelfPlayer`;
   `startContinueListeningJumpListener()` in `AudioService`).
 
 ## Scope & UX Defaults
 
-- **Retained core scope**: Movies, TV, Music, Jellyfin Audiobooks, Jellyfin
-  Podcasts, Books (EPUB via Readium, PDF via `PdfRenderer`), Live TV,
-  Chromecast, multi-server/multi-user/Quick Connect, offline/auto-downloads,
-  manual audio extras (Sleep Timer, Equalizer, Skip Silence), BlurHash
-  placeholders, item-level admin actions, foldable pinned drawer, and Android
-  TV / TV launcher.
+- **Retained core scope**: Movies, TV, Music, Jellyfin Audiobooks/Podcasts,
+  Books (EPUB via Readium, PDF via `PdfRenderer`), Live TV, Chromecast,
+  multi-server/multi-user/Quick Connect, offline/auto-downloads, manual audio
+  extras (Sleep Timer, Equalizer, Skip Silence), BlurHash placeholders,
+  item-level admin actions, foldable pinned drawer, and Android TV / launcher.
 
-- **Removed non-core subsystems**: Audiobookshelf backend, Server Admin Control
-  Panel and metadata editors, Jellyseerr/Requests/ServicesHub/ExternalTitles,
-  external metadata APIs and SubtitleDB/subtitle search (eliminating Retrofit
-  and `retrofit-kotlinx-serialization`), Audio Widget, Theme Music, Comics
+- **Removed subsystems**: Audiobookshelf backend, Server Admin Control Panel
+  and metadata editors, Jellyseerr/Requests/ServicesHub/ExternalTitles,
+  external metadata APIs and SubtitleDB/subtitle search (dropping Retrofit and
+  `retrofit-kotlinx-serialization`), Audio Widget, Theme Music, Comics
   (`me.zhanghai.android.libarchive`), SyncPlay, Watchlist, Log Viewer, Backup,
   Licenses/Changelog, ASS/SSA subtitles, Lottie, Custom Home sections, spoiler
-  blur, and Playback -> Controls toggles (including auto-scheduled Bedtime
-  Timer).
+  blur, and Playback -> Controls toggles (incl. auto-scheduled Bedtime Timer).
 
-- **Locked UX & English-only locale**: Normal-sized cards, separate Next Up
-  home row, full-bleed hero, System light/dark with dynamic theme, and
-  `Google Sans Flex` via GMSCore Downloadable Fonts (bundling only
-  `inter_bold_digits.ttf` for ranked cards). Home omits Libraries and
-  Photos/HomeVideos (`CollectionType.gallery`) rows while keeping Music Videos
-  rows and drawer library navigation (including Photos). Retained settings:
-  playback, download/storage, switch session, offline media, manage servers,
-  and authorize quick connect. Stripped 19 non-English `res/values-*` locales,
-  `assets/flags/`, `CircleFlag`, `coil-svg`/`SvgDecoder`,
-  `generateLocaleConfig`, and App Language Picker; `MediaLanguageFlags` renders
-  ISO language code pills instead of SVG flags.
+- **Locked UX & English-only locale**: Normal cards, separate Next Up row,
+  full-bleed hero, System light/dark dynamic theme, and `Google Sans Flex` via
+  GMSCore Downloadable Fonts (bundling only `inter_bold_digits.ttf` for ranked
+  cards). Home omits Libraries and Photos/HomeVideos (`CollectionType.gallery`)
+  rows while keeping Music Videos rows and drawer library nav (incl. Photos).
+  Retained settings: playback, download/storage, switch session, offline media,
+  manage servers, and authorize quick connect. Stripped 19 non-English
+  `res/values-*` locales, `assets/flags/`, `CircleFlag`,
+  `coil-svg`/`SvgDecoder`, `generateLocaleConfig`, and App Language Picker;
+  `MediaLanguageFlags` renders ISO code pills instead of SVG flags.
 
 ## Build, Verification & CI/Publishing
 
@@ -82,7 +79,7 @@ confidence: 0.95
   `targetSdk = 37` (`android-37.2`, `build-tools/37.0.0`, JDK 21), Gradle
   `9.9.3`, AGP `9.5.3` (`android.newDsl=true`), Media3 `1.11.1`, `ktfmt`
   `0.29.0`, `mockk` `1.14.13`. Keep core library desugaring enabled (Readium
-  AAR metadata) and `slf4j-api` on the runtime classpath before
+  AAR metadata) and `slf4j-api` on runtime classpath before
   `SdkLogBridge.install()`.
 
 - **Packaging & tuning**: Builds `arm64-v8a`/`armeabi-v7a` ABI-split APKs named
@@ -91,13 +88,13 @@ confidence: 0.95
   any `bundle*` task runs, run `:app:bundleRelease`/`:app:bundleNightly` in a
   separate `./gradlew` invocation from `assembleDebug`, lint, or tests.
   `gradle.properties` sets `-Xmx12g`, `kotlin.daemon.jvm.options=-Xmx6g`,
-  `org.gradle.workers.max=10`, and `org.gradle.caching=true` (GitHub Actions:
+  `org.gradle.workers.max=10`, `org.gradle.caching=true` (GitHub Actions:
   `-Xmx4096m`/`-Xmx2g`/`max=4`). Nightly enables `<profileable>`,
   `runtime-tracing`, `PerfTrace.kt`, and `StartupDrawReporting.kt`; release
   bundles a wildcard Baseline Profile (`:app:mergeReleaseArtProfile`,
   `:app:compileReleaseArtProfile`).
 
-- **Verification & git hook**: Full Gradle suite is `./gradlew ktfmtCheck
+- **Verification & git hook**: Full suite is `./gradlew ktfmtCheck
   checkCancellationRethrow checkItemProjection compileDebugKotlin
   testDebugUnitTest :app:lintDebug
   :app:testDebugScreenshotTestDefaultTestSuite`. Other tasks: `ktfmtFormat`,
@@ -107,9 +104,9 @@ confidence: 0.95
   `:app:updateDebugScreenshotTestDefaultTestSuite` (update
   `app/src/screenshotTestDefaultDebug/reference/` on UI changes), and
   `:app:createDebugUnitTestCoverageReport` (JaCoCo). `.githooks/pre-push`
-  (`setup-git.sh`) runs `ktfmtCheck` (including `ktfmtCheckMain` across
-  untracked Kotlin files), so push isolated commits from a clean detached
-  worktree when unrelated WIP files exist.
+  (`setup-git.sh`) runs `ktfmtCheck` (incl. `ktfmtCheckMain` across untracked
+  Kotlin files), so push isolated commits from a clean detached worktree when
+  unrelated WIP files exist.
 
 - **Testing conventions**: Prefer `FakeApiClient` or `MockWebServer` over
   `mockkConstructor` on Jellyfin SDK classes; mock `android.net.Uri.encode` in
@@ -149,8 +146,8 @@ confidence: 0.95
 
 - **Permissions & foreground services**: Retains `CHANGE_WIFI_MULTICAST_STATE`
   and API 37+ `ACCESS_LOCAL_NETWORK` for mDNS (`LocalServiceDiscovery.kt`) with
-  `android.hardware.wifi` `required="false"` (tested by
-  `AppManifestFeaturesRobolectricTest`). Declares
+  `android.hardware.wifi` `required="false"`
+  (`AppManifestFeaturesRobolectricTest`). Declares
   `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (`AudioService`) and
   `FOREGROUND_SERVICE_DATA_SYNC` (`MediaDownloadWorker`,
   `AbsMediaDownloadWorker`).
@@ -163,33 +160,30 @@ confidence: 0.95
   zero-shadow themes (no card/drawer shadows, eliminating
   `ShadowCircularRRectOp`).
 
-- **Navigation & modal drawer**: `NavigationPreferenceDefaults.kt` enables the
+- **Navigation & drawers**: `NavigationPreferenceDefaults.kt` enables the
   drawer (`DEFAULT_NAVIGATION_DRAWER_ENABLED = true`,
   `DrawerLibrariesMode.EACH`) and `side_sheet_enabled = true` (landscape +
   unfolded foldables). Sub-screen `NavigationBar`/`NavigationRail` slide
   animations use standalone `NavigationSuiteState.kt` in Material 3
   `NavigationSuiteScaffold`. `AppModalNavigationDrawer` wraps
   `ModalWideNavigationRail` with zeroed paddings and `statusBarsPadding()` to
-  render full-bleed without a `20.dp` trailing seam.
-
-- **Pinned drawer**: On unfolded foldables/tablets (`windowWidth >= 600.dp &&
-  windowHeight >= 500.dp`, disabled on TV via `shouldPinNavigationDrawer`),
-  `AppPinnedNavigationDrawer` pins a `240.dp` floating card (`16.dp` inset,
-  `24.dp` radius, `0.25x` downscaled `PinnedDrawerBlur.kt` backdrop, `0.66f`
-  tint) across authenticated sub-screens. `AfinityScreen` applies
-  `LocalPinnedDrawerStartInset` (`256.dp`/`272.dp`); full-bleed carousels opt
-  out (`insetContentForPinnedDrawer = false`) and apply start inset via
+  render full-bleed without a `20.dp` trailing seam. On unfolded
+  foldables/tablets (`windowWidth >= 600.dp && windowHeight >= 500.dp`,
+  disabled on TV via `shouldPinNavigationDrawer`), `AppPinnedNavigationDrawer`
+  pins a `240.dp` floating card (`16.dp` inset, `24.dp` radius, `0.25x`
+  downscaled `PinnedDrawerBlur.kt` backdrop, `0.66f` tint) across authenticated
+  sub-screens. `AfinityScreen` applies `LocalPinnedDrawerStartInset`
+  (`256.dp`/`272.dp`); full-bleed carousels opt out
+  (`insetContentForPinnedDrawer = false`) and apply start inset via
   `contentPadding` (`CardDimensions.RowContentPadding = 16.dp`,
   `LocalDetailEdgePadding`, `PortraitDetailLayout(edgeToEdgeItems = true)`).
 
-- **Top-bar progressive blur**: `TopBarProgressiveBlur.kt`
-  (`Modifier.topBarBlurBackdrop`, extending `16.dp` below the bar) renders a
-  single-pass `0.25x` `20.dp` blur masked by a smoothstep gradient driven by
-  `rememberTopBarScrollProgress` (`450.dp` hero ramp or `64.dp` without hero;
-  forced `0f` in TV mode).
-
-- **Scroll performance (`120Hz` unfolded & TV)**: Replaces Material 3 `Card`
-  with `MediaCardContainer`, renders card metadata in a single-node
+- **Top-bar blur & scroll performance (`120Hz` unfolded & TV)**:
+  `TopBarProgressiveBlur.kt` (`Modifier.topBarBlurBackdrop`, extending `16.dp`
+  below the bar) renders a single-pass `0.25x` `20.dp` blur masked by a
+  smoothstep gradient driven by `rememberTopBarScrollProgress` (`450.dp` hero
+  ramp or `64.dp` without hero; forced `0f` in TV mode). Replaces Material 3
+  `Card` with `MediaCardContainer`, renders card metadata in single-node
   `MediaMetadataRow` (`MetadataRowNode`, `CardRatingPainters`, shared
   `measureMetadataOverflowRow`), avoids offscreen `alpha = 0.99f` +
   `BlendMode.DstIn` saveLayers in `HeroCarousel`/`PortraitDetailLayout`,
@@ -202,7 +196,7 @@ confidence: 0.95
   on Android TV (`LEANBACK_LAUNCHER`, `LocalIsTelevision`,
   `PlayerRemoteKeyHandler`). In TV mode, `AfinityTopAppBar` uses `60.dp`
   height, a `40.dp` back button, and
-  `LocalMinimumInteractiveComponentSize = Dp.Unspecified` wrapping both
+  `LocalMinimumInteractiveComponentSize = Dp.Unspecified` wrapping
   `AfinityTopBar` and `AfinityTopBarButton` (preserving `Focusability`
   touch-mode gating without unconditional `canFocus = true`). `HomeScreen` caps
   `HeroCarousel` height at `2/3` (`HeroTvHeightFraction`), adds D-pad
@@ -216,25 +210,41 @@ confidence: 0.95
 
 - **Focus & click indication**
   (`app/src/main/java/com/makd/afinity/ui/theme/FocusIndication.kt`): Covers
-  explicit `focusOutline`/`focusScale` (`FocusScaleNode`) and implicit
-  `LocalIndication` (`FocusScaleIndication` / `FocusScaleIndicationNode`).
+  explicit `focusOutline`/`focusScale` (`FocusScaleNode`, elevating z-order in
+  `measure` so no redundant `.zIndex(...)` is needed) and implicit
+  `LocalIndication` (`FocusScaleIndication`/`FocusScaleIndicationNode`).
   `FocusOutlinePulseController` (`ValueAnimator`) draws a pulsing `3.dp`
-  high-contrast focus border, dark halo, and top-down sheen in the draw phase
-  (suppressed during `InputMode.Touch` on non-TV devices).
-  `FocusPressFeedbackController` runs a `75ms` press-in and `110ms` hold beat
-  before a non-bouncing rebound so quick D-pad clicks stay visible before
-  navigation/playback transitions; `FocusScaleIndicationNode` tracks
-  `PressInteraction` (`Press`/`Release`/`Cancel`), while `FocusScaleNode` uses
-  passive `KeyInputModifierNode` and `PointerInputModifierNode` with
-  stale/cancelled `KeyUp` handling and touch-mode suppression.
-  `resolvePressedScale`, `resolveFocusPressScale`, and
-  `resolveFocusHighlightVisuals` (with `FocusHighlightCache` and
-  `drawFocusHighlight`) shrink focused items inward on click (`0.96f` default
-  cards from `1.06f`, `0.98f` small controls from `1.14f`, `0.97f` wide
-  controls from `1.03f`, respecting `focusedScale <= 1f` opt-outs) and boost
-  surface sheen (`0.14f -> 0.36f` top, `0.04f -> 0.22f` bottom), border alpha
-  (`1.0f`), and outer glow (`0.32f -> 0.72f`) without extra idle pulse
+  high-contrast border, dark halo, and top-down sheen in the draw phase
+  (suppressed during `InputMode.Touch` on non-TV).
+  `FocusPressFeedbackController` runs a `75ms` press-in, `80ms` hold
+  (`ClickFeedbackHoldMs`), and `StiffnessMedium` non-bouncing release rebound
+  so quick D-pad clicks stay visible before navigation/playback transitions;
+  `FocusScaleIndicationNode` tracks `PressInteraction`
+  (`Press`/`Release`/`Cancel`), while `FocusScaleNode` uses passive
+  `KeyInputModifierNode` and `PointerInputModifierNode` with stale/cancelled
+  `KeyUp` handling and touch-mode suppression. `resolvePressedScale`
+  (`PressedFocusLiftRetention = 0.5f`), `resolveFocusPressScale`, and
+  `resolveFocusHighlightVisuals` (`FocusHighlightCache`, `drawFocusHighlight`)
+  keep clicks above resting size (`1.0f`) by retaining half the focus lift
+  (`1.14f -> 1.07f` small controls, `1.06f -> 1.03f` cards, `1.03f -> 1.015f`
+  wide controls; respects `focusedScale <= 1f` opt-outs and interpolates
+  monotonically toward `1f` on mid-press focus loss) with softened sheen/glow
+  flash (`0.24f`/`0.12f`/`0.50f`, border alpha `1.0f`) and no extra idle pulse
   allocations.
+
+- **Rewind banner & alphabet scroller TV focus**: `RewindBanner.kt` separates
+  the clickable banner open surface and dismiss `X` `IconButton` into sibling
+  focusable elements inside a non-clickable root `Box` (linked via
+  `focusProperties` end/start, `LocalCardRowInitialFocusRequester`, and
+  `zIndex(2f)` on dismiss so it stays above focused banner lift).
+  `HomeTvFocus.kt`/`HomeScreen.kt` track the banner via
+  `YOUR_YEAR_BANNER_ROW_KEY` and `showYearBanner` in
+  `resolveInitialTvFocusTarget`, `resolveTopmostTvFocusRowKey`, and
+  `HomeTvRowBox`, invoking `recoverFocusAfterRowDismissed` after TV dismissal.
+  `AlphabetScroller` uses `focusOutline`, `PauseFocusPulseWhileScrolling`, and
+  `resolveAlphabetLetterStyle` to distinguish TV D-pad focus from active
+  letter-filter selection, with a `44.dp` TV rail and `LazyColumn`
+  `contentPadding` so scaled focus outlines (`1.14f`) are not clipped.
 
 - **Optional TV launcher** (`com.makd.afinity.tvlauncher/`, disabled-by-default
   `.TvLauncherAlias`): Adds a pinned apps row (`tv_launcher_pinned_apps` via
@@ -263,29 +273,26 @@ confidence: 0.95
   `TvSeekBarThumb` (`10.dp` -> `20.dp`), `PlayerOverlayBackdrop`, and
   `rememberPlayerOverlayInitialFocusRequester`.
 
-- **Audio engines & playback speed**: `AudioService.kt` runs
+- **Audio engines, playback speed & spoken-word UI**: `AudioService.kt` runs
   `ActiveEngine.MUSIC` (music via `MusicQueueManager`) and `ActiveEngine.ABS`
-  (Jellyfin audiobooks and podcasts via `AudiobookshelfPlayer`,
-  `JellyfinAudiobookStarter`, and `JellyfinPodcastStarter`). Both use
+  (Jellyfin audiobooks/podcasts via `AudiobookshelfPlayer`,
+  `JellyfinAudiobookStarter`, `JellyfinPodcastStarter`), both using
   `C.AUDIO_CONTENT_TYPE_MUSIC` to duck rather than pause on notifications.
   `LibraryPlaybackSpeedStore` persists independent per-library speeds
   (`0.5x-3.0x`) under `playback_speed_abs_<libraryId>` and
   `playback_speed_jf_<libraryId>` with cached offline mappings, re-applied in
-  `AudioService.playResolved()`. `MusicCastRemote` hides Cast lyrics when
-  `isPodcast`.
-
-- **Podcast spoken-word player & browse UI**: Jellyfin podcasts (Music-library
-  `Audio` tracks) route to `AudiobookshelfPlayerScreen` (wired across
-  `AudiobookshelfPlayerViewModel`, `AudiobookshelfPlayer`, `AudioService`, and
-  `LastPlaybackStore`) instead of `MusicPlayerScreen`, giving spoken-word
-  controls (skip silence, smart rewind, customizable seek steps, playback speed
-  bar, end-of-episode sleep timer, rewind/forward mini-player actions) without
-  music-only UI. `AudioPlayerScaffold` uses Compose `basicMarquee` for
-  overflowing titles, shows podcast show/album via `displayAuthor` (matching
-  audiobook authors), and restricts heart/favorite to the music player.
-  `MusicBrowseScreen` hides queue, instant mix, radio, and playlist actions for
-  podcast libraries via nullable actions in `TracksHeaderPanel` and
-  `MusicLibraryScreen`.
+  `AudioService.playResolved()`. Jellyfin podcasts (Music-library `Audio`
+  tracks) route to `AudiobookshelfPlayerScreen` (across
+  `AudiobookshelfPlayerViewModel`, `AudiobookshelfPlayer`, `AudioService`,
+  `LastPlaybackStore`) instead of `MusicPlayerScreen` for spoken-word controls
+  (skip silence, smart rewind, customizable seek steps, playback speed bar,
+  end-of-episode sleep timer, rewind/forward mini-player actions) without
+  music-only UI. `MusicCastRemote` hides Cast lyrics when `isPodcast`;
+  `AudioPlayerScaffold` uses Compose `basicMarquee` for overflowing titles,
+  shows podcast show/album via `displayAuthor` (matching audiobook authors),
+  and restricts heart/favorite to music; `MusicBrowseScreen` hides queue,
+  instant mix, radio, and playlist actions for podcast libraries via nullable
+  actions in `TracksHeaderPanel` and `MusicLibraryScreen`.
 
 - **External touch scrubbing policy**
   (`app/src/main/java/com/makd/afinity/player/NotificationScrubPolicy.kt`):
@@ -303,27 +310,26 @@ confidence: 0.95
 
 ## Continue Listening, Progress Sync & Auto-Download
 
-- **Podcast progress sync**: Jellyfin podcast episodes (`Audio` items) sync via
-  `UserDataApi` in `PodcastProgressTracker` (bypassing `SessionApi`), kept in
-  `JellyfinAudiobookReporter` with `latestPodcastTrack` serialized under
-  `reportOrder.withLock`; uses `allowCompletion` so periodic syncs/pauses do
-  not prematurely mark played and reports outgoing position before
-  `clearMediaItems()` since `< 10,000 ms` clears resume state.
+- **Podcast & offline progress sync**: Jellyfin podcast episodes (`Audio`
+  items) sync via `UserDataApi` in `PodcastProgressTracker` (bypassing
+  `SessionApi`), kept in `JellyfinAudiobookReporter` with `latestPodcastTrack`
+  serialized under `reportOrder.withLock`; uses `allowCompletion` so periodic
+  syncs/pauses do not prematurely mark played and reports outgoing position
+  before `clearMediaItems()` since `< 10,000 ms` clears resume state. Offline
+  progress persists in Room `userdata` (`toBeSynced = true`, scoped by
+  `userId`, `itemId`, `serverId`), overlays online responses
+  (`withPendingUserData`), and clears atomically via
+  `UserDataDao.markUserDataSyncedIfUnchanged` / `updateSyncedPlaybackState` so
+  stale offline rows or concurrent syncs never clobber newer server positions.
 
 - **Home Continue Listening & Latest rows**: Queries `Filters=IsResumable`
-  (including hidden libraries), merges Jellyfin audiobooks/podcasts sorted by
+  (incl. hidden libraries), merges Jellyfin audiobooks/podcasts sorted by
   `lastPlayedDate`, coordinates cross-engine autoplay + Up Next
   (`ContinueListeningQueue`), and resumes immediately on tap (`autoPlay = true`
   on `AUDIOBOOKSHELF_PLAYER_ROUTE`, synchronous `isMusicCasting` check in
   `MusicPlayerViewModel.playOrResumeTrack`). Latest Podcasts/Audiobooks sort
   via `sortedByRecency()` and open `PodcastEpisodeDetailScreen` from album/home
   taps.
-
-- **Offline progress sync**: Persists in Room `userdata` with
-  `toBeSynced = true` (scoped by `userId`, `itemId`, `serverId`), overlaid onto
-  online responses (`withPendingUserData`) and cleared atomically via
-  `UserDataDao.markUserDataSyncedIfUnchanged` / `updateSyncedPlaybackState` so
-  stale offline rows or concurrent syncs never clobber newer server positions.
 
 - **Auto-download** (`com.makd.afinity.data.autodownload`): Combines 4h
   periodic WorkManager sync, 15m throttled foreground sync, and 2s-debounced

@@ -2,7 +2,7 @@
 topic: profile
 category: identity
 tags: [user, preferences, conventions]
-updated_at: 2026-12-05T07:31:41.696188+00:00
+updated_at: 2026-12-07T07:01:28.591964+00:00
 compacted_at: 2026-12-05T07:31:41.696188+00:00
 compacted_bullets: 16
 confidence: 1.0
@@ -84,3 +84,7 @@ confidence: 1.0
   launcher alongside YouTube (`com.google.android.youtube.tv`) and Netflix
   (`com.netflix.ninja`), preferring to disable unused stock TV bloatware
   packages for performance.
+
+- Prefers keeping Jellyfin logs clean over preserving MKV chapter markers;
+considers chapters low-value and approves stripping or clearing problematic
+chapter metadata in-place.

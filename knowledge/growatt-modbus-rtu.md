@@ -2,7 +2,7 @@
 topic: growatt-modbus-rtu
 category: knowledge
 tags: [knowledge, growatt-modbus-rtu]
-updated_at: 2026-12-06T07:02:10.824053+00:00
+updated_at: 2026-12-07T07:02:20.877267+00:00
 confidence: 0.95
 ---
 
@@ -42,3 +42,15 @@ acts cleanly as a reserve floor during Use Battery (`SBU` + `OSO`) windows,
 while a high Program 13 (Back to Battery SoC, e.g. `95%`) can block
 partial-charge schedules from returning to battery; verify Program 02 (max total
 charge current) separately when adding solar panels.
+
+- Growatt SPF holding registers can identify inverter electrical ratings over
+USB: Holding[77] = rated power (0.1 W units, e.g., 35000 = 3,500 W), Holding[81]
+= AC voltage (0.1 V, e.g., 1200 = 120 V), Holding[85] = AC frequency (0.1 Hz,
+e.g., 600 = 60 Hz), and Holding[86] = battery voltage (0.1 V, e.g., 480 = 48 V).
+- The North American Growatt SPF 3500TL LVM-US (120 V / 60 Hz) has a 280 V DC
+max PV Voc, 120-225 V DC MPPT range, and 150 V +/- 10 V DC PV startup voltage
+(distinct from the 230 V international SPF 3500 ES rated to 450 V Voc).
+- Pairing SBU (Solar -> Battery -> Utility) output priority with OSO (Solar-Only
+Charging) keeps loads on solar/battery while using utility solely as a
+pass-through bypass if SoC drops to Program 12, returning to battery
+automatically once solar recharges past Program 13.

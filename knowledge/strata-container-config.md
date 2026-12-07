@@ -2,7 +2,7 @@
 topic: strata-container-config
 category: knowledge
 tags: [knowledge, strata-container-config]
-updated_at: 2026-12-06T07:04:10.314766+00:00
+updated_at: 2026-12-07T07:02:52.084970+00:00
 confidence: 0.95
 ---
 
@@ -32,3 +32,13 @@ GGUF build (MODEL=UD-IQ4_XS) in the same image routes through the strata binary
 with adaptive VRAM expert caching and MTP, maintaining high decode speed and
 quality (97.05% BF16 top-1) within 16 GB VRAM + 32 GB RAM at 128K context
 (KV=int8).
+
+- Qwen4-35B-A3B (UD-IQ4_XS) in Strata has a total GPU footprint of ~20.5-21.5
+GiB (16.25 GiB experts + dense + MTP + 128K int8 KV).
+- On a 16 GB RTX 2000 Ada (50 W), Strata holds ~64.1% of Qwen4-35B-A3B experts
+(6,565 / 10,240) in VRAM via adaptive cache, reaching 82-88 tok/s decode with
+MTP spec=3 while consuming ~21.9 GiB system RAM RSS.
+- A 24 GB GPU such as the RTX PRO 4000 SFF Blackwell (70 W, 432 GB/s GDDR7,
+sm_120) fits 100% of Qwen4-35B-A3B UD-IQ4_XS experts in VRAM with zero PCIe
+spilling, lowering Strata system RAM RSS to ~2-4 GiB and yielding an estimated
+~135-165 tok/s decode (MTP spec=3) and ~2,000-3,500 tok/s prefill.

@@ -2,7 +2,7 @@
 topic: crowdsec-parser-whitelists
 category: knowledge
 tags: [knowledge, crowdsec-parser-whitelists]
-updated_at: 2026-11-25T07:16:48.637693+00:00
+updated_at: 2026-12-07T07:01:57.444581+00:00
 confidence: 0.95
 ---
 
@@ -27,3 +27,13 @@ thumbnails (`GET /api/assets/.../thumbnail` returning HTTP 404) on
 (such as from jellyfin-sdk-kotlin clients querying tracks without lyrics) can
 trigger the crowdsecurity/http-probing scenario and issue false-positive bans
 via cs-unifi-bouncer.
+
+- Use a CrowdSec postoverflow whitelist under
+/etc/crowdsec/postoverflows/s01-whitelist/ with expression
+`evt.Overflow.Alert.Source.IP in LookupHost('<ddns-hostname>')` to dynamically
+allowlist changing WAN IPs; postoverflows only evaluate when a ban is about to
+be created (avoiding per-request DNS overhead) and automatically follow DDNS
+updates without cron jobs or restarts.
+- Infuse-Direct library metadata syncs (rapid `GET /Items/<id>?userId=...`
+requests to Jellyfin returning HTTP 200) can trigger false positives on the
+`crowdsecurity/http-crawl-non_statics` scenario.

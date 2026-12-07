@@ -2,7 +2,7 @@
 topic: homelab-ops-mcp
 category: project
 tags: [project, homelab-ops-mcp]
-updated_at: 2026-11-21T07:02:57.612216+00:00
+updated_at: 2026-12-07T07:01:28.612273+00:00
 confidence: 0.95
 ---
 
@@ -40,3 +40,7 @@ as `jklinker/homelab-ops-mcp:latest`.
 `komodo_get_container_logs` (`homelab_ops/providers/containers.py`) alias
 `lines`, `limit`, `num_lines`, and `line_count` to `tail` and handle boolean
 `tail` values.
+
+- jellyfin_check_logs caps other_errors at 25 entries in its summary output;
+inspect the full Jellyfin log file directly when diagnosing high-volume
+recurring errors.

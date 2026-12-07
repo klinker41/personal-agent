@@ -2,7 +2,7 @@
 topic: inverter-dashboard
 category: project
 tags: [project, inverter-dashboard]
-updated_at: 2026-12-06T07:03:36.116450+00:00
+updated_at: 2026-12-07T07:02:20.876761+00:00
 confidence: 0.95
 ---
 
@@ -43,3 +43,17 @@ utility charge speed is capped at `12 A` DC and Program 12/13 set to
 - Exposes GET /api/internal/soc in src/routes.ts on port 4401 over the internal
 Docker network for home-api-server (which feeds trmnl-dashboard's Solar card EB
 metric).
+
+- Hardware confirmed via USB Modbus registers as Growatt SPF 3500TL LVM-US
+(North American 120 V / 60 Hz, 3,500 W, 48 V, UL 1741, firmware 106.04/107.04)
+paired with 10 kWh battery capacity and a planned 6x 400 W (2.4 kW) solar array.
+- SPF 3500TL LVM-US PV/MPPT limits: 280 V DC max Voc, 120-225 V DC MPPT
+operating range, 150 V +/- 10 V DC startup voltage, and 4,500 W max PV array
+power (80 A max solar charge); standard 108-half-cell 400 W panels (~37 V Voc /
+~31 V Vmp) should be wired 6S rather than 3S2P to stay above the 150 V startup
+voltage while remaining under 280 V Voc in cold winter temps.
+- Off-grid solar+battery cycling requires no code changes: clearing all Charge
+windows with Schedule Active enabled locks the dashboard into All-day Battery
+mode (SBU + OSO), using utility only as bypass between Program 12 (Back to
+Utility SoC) and Program 13 (Back to Battery SoC) without grid-charging the
+battery.

@@ -2,7 +2,7 @@
 topic: animation-generator
 category: project
 tags: [project, animation-generator]
-updated_at: 2026-12-06T07:34:12.910586+00:00
+updated_at: 2026-12-07T07:04:12.308738+00:00
 compacted_at: 2026-12-06T07:34:12.910586+00:00
 compacted_bullets: 41
 confidence: 0.95
@@ -242,3 +242,8 @@ confidence: 0.95
     mouth on V.O. beats) and unique `idPrefix`-scoped SVG IDs
     (`${idPrefix}_vignette`, `${idPrefix}_hatch_light`) in
     `renderGraphicAtmosphere` helpers.
+
+- completed Chapter 6 (Gilderoy Lockhart, scenes 31–36).
+
+- Floor 3 (dcc-floor-3): completed Part 1 of 13 (The Over City & Race Selection,
+6 scenes added).

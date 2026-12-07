@@ -31,6 +31,8 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Glances-Api-V5](file:///workspace/personal-agent/knowledge/glances-api-v5.md)
+- [Jellyfin-Chapter-Extraction](file:///workspace/personal-agent/knowledge/jellyfin-chapter-extraction.md)
 - [Nvidia-Gpu-Thermals](file:///workspace/personal-agent/knowledge/nvidia-gpu-thermals.md)
 - [Room-Migration-Testing](file:///workspace/personal-agent/knowledge/room-migration-testing.md)
 - [Git-Fork-Upstream-Sync](file:///workspace/personal-agent/knowledge/git-fork-upstream-sync.md)

@@ -2,7 +2,7 @@
 topic: uptime-kuma-diagnostics
 category: knowledge
 tags: [knowledge, uptime-kuma-diagnostics, uptime-kuma, komodo, pi-studio]
-updated_at: 2026-11-28T07:58:26.581697+00:00
+updated_at: 2026-12-07T07:01:57.445059+00:00
 compacted_at: 2026-11-28T07:58:26.581697+00:00
 confidence: 0.95
 ---
@@ -79,3 +79,9 @@ confidence: 0.95
   stash retained rows in `/dev/shm`, run an unconditional
   `DELETE FROM heartbeat` (`O(1)` table truncation), and compact in RAM via
   `VACUUM INTO '/dev/shm/kuma_compact.db'` without saturating SD card I/O.
+
+- Simultaneous 48,000ms timeouts across `.klinker-cabin.computer` monitors while
+local containers are healthy can be caused by CrowdSec on `unraid-nas` banning
+the Boulder home WAN IP and `cs-unifi-bouncer` pushing it to the Cabin UniFi
+firewall drop group; verify and clear bans via `docker exec crowdsec cscli
+decisions delete --ip <ip>`.
