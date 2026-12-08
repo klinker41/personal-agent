@@ -2,7 +2,7 @@
 topic: media-generator
 category: projects
 tags: [project, media-generator, movie-generator, podcast-generator, bun, hono]
-updated_at: 2026-12-07T07:37:01.508230+00:00
+updated_at: 2026-12-08T07:04:01.404701+00:00
 compacted_at: 2026-12-07T07:37:01.508230+00:00
 compacted_bullets: 16
 confidence: 0.95
@@ -129,3 +129,6 @@ confidence: 0.95
   `SLACK_WEBHOOK_URL`, sender `podcast-generator`) build canonical RSS URLs
   from `BASE_URL` or fallback port. Notification and generation tests must mock
   `NotificationManager.prototype.notify` to prevent live dispatches.
+
+- Workspace Dependency CVE Sweeper patched 6 advisories (including ws and
+cross-spawn) in commit acd084a on main.

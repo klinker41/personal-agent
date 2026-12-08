@@ -2,7 +2,7 @@
 topic: antigravity-architecture
 category: knowledge
 tags: [knowledge, antigravity, architecture, hooks, plugins, subagents]
-updated_at: 2026-12-07T07:37:33.672797+00:00
+updated_at: 2026-12-08T07:03:39.772068+00:00
 compacted_at: 2026-12-07T07:37:33.672797+00:00
 compacted_bullets: 21
 confidence: 0.95
@@ -127,3 +127,8 @@ confidence: 0.95
   `[data-testid="sidebar-sash"]`, and an inner `<div data-split-sized>`
   wrapper that must be styled for sidebar sizing instead of
   `<div class="contents">`.
+
+- Querying GetUserStatus on the local Language Server reports remaining quota
+pools and reset times; all Gemini 4 models share a single 5-hour quota pool,
+Claude models sit on a separate quota pool, and local models (e.g., qwen4-35b)
+consume no cloud quota.

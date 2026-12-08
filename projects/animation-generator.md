@@ -2,9 +2,9 @@
 topic: animation-generator
 category: project
 tags: [project, animation-generator]
-updated_at: 2026-12-07T07:04:12.308738+00:00
-compacted_at: 2026-12-06T07:34:12.910586+00:00
-compacted_bullets: 41
+updated_at: 2026-12-08T07:30:51.620756+00:00
+compacted_at: 2026-12-08T07:30:51.620756+00:00
+compacted_bullets: 42
 confidence: 0.95
 ---
 
@@ -40,16 +40,17 @@ confidence: 0.95
   with non-empty `scenes` and updates links.
 - Active 4K projects (headless sidecars skip `update_steps`/`update_focus`):
   - `dcc-floor-1`: complete (11/11 parts, 60 scenes; Book 1 Ch. 1–27).
-  - `dcc-floor-2`: complete (11/11 parts; Book 1 Ch. 28–47 + Epilogue; Part 11
-    "Descent to Floor 3 and Book One Epilogue" added 6 scenes).
+  - `dcc-floor-2`: complete (11/11 parts; Book 1 Ch. 28–47 + Epilogue).
+  - `dcc-floor-3`: 2/13 parts complete (Part 02 "Katia Grim & Signet's
+    Ambush", Book 2 Ch. 3–4; 11 scenes total).
   - `philosophers-stone`: complete (17/17 chapters, 103 scenes).
-  - `chamber-of-secrets`: 5/18 UK chapters complete (Ch. 5 The Whomping Willow,
-    `05-the-whomping-willow`, commit `b1c1187` on `main`); advances the ordered
-    7-book Harry Potter lineup via committed `chapters.json` and
+  - `chamber-of-secrets`: 7/18 UK chapters complete (Ch. 7 "Mudbloods and
+    Murmurs", commit `3b1a492` on `main`); advances the ordered 7-book Harry
+    Potter lineup via committed `chapters.json` and
     `auditBackgroundContinuity` in `tests/<movie-slug>.test.ts`.
-  - `neutron-star-demo`: 4K `kurzgesagt-animation` reference ("Inside a Neutron
-    Star") defining `kurzgesagt-bird.ts` (`scientist`, `astronaut`, `citizen`
-    presets) and `cosmic-stage.ts`.
+  - `neutron-star-demo`: 4K `kurzgesagt-animation` reference ("Inside a
+    Neutron Star") defining `kurzgesagt-bird.ts` (`scientist`, `astronaut`,
+    `citizen` presets) and `cosmic-stage.ts`.
   - `harry-potter-test`: test project.
 
 ## Rendering, Stitching & Verification
@@ -85,22 +86,22 @@ confidence: 0.95
 - **`cel-animation`** (`.agents/skills/cel-animation/`, preserved with shims
   and tests for Harry Potter): bold ink outlines, flat fills, stepped cel
   shadows, two-pass `<rect>` capsule limbs, and model sheets
-  (`front`/`three_quarter`/`side`, 5 visemes, blink states) via `AGENTS.md` and
-  `SKILL.md`. Concentric two-pass rigging (`renderTaperedCapsulePath`,
-  `renderCelArm`, `renderCelLeg`, `renderCelNeck`, `renderCharacterModelSheet`)
-  lives in `scripts/rigging.ts` (re-exported in `scripts/common.ts`) with shims
-  in `.agents/skills/cel-animation/scripts/` (`render_asset.ts`,
-  `render_scene.ts`, `common.ts`).
+  (`front`/`three_quarter`/`side`, 5 visemes, blink states) via `AGENTS.md`
+  and `SKILL.md`. Concentric two-pass rigging (`renderTaperedCapsulePath`,
+  `renderCelArm`, `renderCelLeg`, `renderCelNeck`,
+  `renderCharacterModelSheet`) lives in `scripts/rigging.ts` (re-exported in
+  `scripts/common.ts`) with shims in `.agents/skills/cel-animation/scripts/`
+  (`render_asset.ts`, `render_scene.ts`, `common.ts`).
 - **`graphic-novel-animation`** (`.agents/skills/graphic-novel-animation/`):
   full-color, scene-driven adult comic style (not noir-only) with sculpted
   cubic-Bézier anatomy (`primitives.ts`), 2-point perspective, ink hatching,
   and scene-specific color scripts; includes `buildBarefootPath` merged into
-  `renderGraphicLeg` (no barefoot ankle seam lines), `frontBarefootBounds`, and
-  enlarged `renderSystemHudPanel` (explicit `height` required). Pacing/staging
-  (`SKILL.md`): 60–110s scenes (~120–220 spoken words, 6–12+ beats incl.
-  reaction/breathing), 5–10s multi-shot cuts (no static wide shots >10s), dense
-  FG/MG/BG sets, `angle: 'side'` rigs for horizontal walks, and signed `worldX`
-  stride.
+  `renderGraphicLeg` (no barefoot ankle seam lines), `frontBarefootBounds`,
+  and enlarged `renderSystemHudPanel` (explicit `height` required).
+  Pacing/staging (`SKILL.md`): 60–110s scenes (~120–220 spoken words, 6–12+
+  beats incl. reaction/breathing), 5–10s multi-shot cuts (no static wide shots
+  >10s), dense FG/MG/BG sets, `angle: 'side'` rigs for horizontal walks, and
+  signed `worldX` stride.
 - **`kurzgesagt-animation`** (`.agents/skills/kurzgesagt-animation/SKILL.md`):
   lineless flat-vector SVG style; `primitives.ts` exports `KURZ_PALETTES`,
   `KURZ_BIRD_COLORWAYS`, and renderers (`renderKurzDefs`, `renderKurzBird`,
@@ -130,8 +131,8 @@ confidence: 0.95
 ## Audio, Voices & Kinematics
 
 - **Voices & TTS**: reuse Gemini `voice_id` entries in `voices.json` across
-  parts/sequels (`dcc-floor-1`/`dcc-floor-2` share Carl `voice_8urr55rgh9zf` and
-  Princess Donut `voice_zs11a9t2v6o6`; `chamber-of-secrets` intentionally
+  parts/sequels (`dcc-floor-1`/`dcc-floor-2` share Carl `voice_8urr55rgh9zf`
+  and Princess Donut `voice_zs11a9t2v6o6`; `chamber-of-secrets` intentionally
   created new IDs from `philosophers-stone` to age up child characters). Keep
   `script.json` `line.style` prompts (used by `scripts/tts_synth.py`,
   `scripts/audio_synth.py`, `scripts/subtitles.ts`) to 0–5 word pure
@@ -152,14 +153,14 @@ confidence: 0.95
     (`master_{dialogue,ambience,music,sfx}.wav`) finishes, preventing `O(N^2)`
     temp disk growth.
   - `renderSpanWav` loops short ambience/music via `buildLoopedConformFilter`
-    (`O(1)` `qsin` equal-power crossfade tile; `aloop` fallback for ultra-short
-    sources).
+    (`O(1)` `qsin` equal-power crossfade tile; `aloop` fallback for
+    ultra-short sources).
   - `runFfmpeg` (`scripts/common.ts`) spills `-filter_complex` args >32 KiB
     into temp `-filter_complex_script` files (cleaned post-run) to prevent
     Linux `E2BIG` on high-cue mixes (e.g., 364 SFX cues).
 - **Walk-cycle kinematics** (`scripts/{kinematics,audit,audit_project}.ts`):
-  `computeStepSpanPx` and signed `worldX` in `computeStridePhase` drive toe-off
-  knee flex and heel-strike cushioning; `auditSceneWalkCycles` flags
+  `computeStepSpanPx` and signed `worldX` in `computeStridePhase` drive
+  toe-off knee flex and heel-strike cushioning; `auditSceneWalkCycles` flags
   moonwalking, rigid sliding (`isGroundedNonWalk`), `walkPhase` speed snaps,
   and walk-in-place before visual QA.
 
@@ -180,37 +181,41 @@ confidence: 0.95
     HUD legibility.
   - **Gate 3 (Publish)**: stitched 4K `output/movie.mkv` and standalone 1080p
     part/chapter exports.
-- **Visual/audio QA delegation**: runs in a fresh read-only `research` subagent
-  on `flash` given only rendered outputs (`*_sheet.png`, `qa_sheet.png`,
-  `qa_proxy.mp4`) and `script.json`/`soundtrack.json` in a `PASS`/`FAIL`
-  fix-and-re-render loop (complementary to `self-review-commit`, which audits
-  git diffs via a `self` subagent).
+- **Visual/audio QA delegation**: across `scene-audit`, `cel-animation`, and
+  `graphic-novel-animation`, invoke each gate's read-only `research` subagent
+  on `flash` once—given only rendered outputs (`*_sheet.png`, `qa_sheet.png`,
+  `qa_proxy.mp4`) and `script.json`/`soundtrack.json`—and reuse it via
+  `send_message` with only updated file paths during `PASS`/`FAIL`
+  fix-and-re-audit loops to avoid redundant context and quota usage
+  (complementary to `self-review-commit`, which audits git diffs via a `self`
+  subagent).
 - **Pre-review audit (`scripts/audit_project.ts`, tested in
   `tests/audit-project.test.ts`)**: validates `script.json` against
   `voices.json`, `soundtrack.json`, beat IDs, `dissolve` lead-in/lead-out
-  overlaps, and `audio_synth.py`-compatible specs (`music: false`, inline music
-  `prompt`, stinger SFX `{ type: "stinger", prompt }`,
-  `ambience: "synth:<name>"`, library paths, and object ambience forms); probes
-  `scene.mkv`/`output/movie.mkv` streams, subtitles, durations, and on-disk
-  `qa_sheet.png`/`qa_proxy.mp4`/`sound_manifest.json` stem paths; uses FFmpeg
-  `volumedetect` (`parseVolumedetect`, `measureAudioVolume`) to flag silent
-  tracks, clipping, resolution mismatches, stale `movie.mkv`, and `>6 dB`
-  scene-to-scene loudness jumps.
+  overlaps, and `audio_synth.py`-compatible specs (`music: false`, inline
+  music `prompt`, stinger SFX `{ type: "stinger", prompt }`,
+  `ambience: "synth:<name>"`, library paths, and object ambience forms);
+  probes `scene.mkv`/`output/movie.mkv` streams, subtitles, durations, and
+  on-disk `qa_sheet.png`/`qa_proxy.mp4`/`sound_manifest.json` stem paths; uses
+  FFmpeg `volumedetect` (`parseVolumedetect`, `measureAudioVolume`) to flag
+  silent tracks, clipping, resolution mismatches, stale `movie.mkv`, and
+  `>6 dB` scene-to-scene loudness jumps.
 
 ## Dungeon Crawler Carl (DCC) Series
 
 - **Scope & blueprints**: per-floor 4K `graphic-novel-animation` movies
-  (60–120 min) under `projects/dcc-floor-*` (sorted numerically by start floor,
-  separate from Harry Potter), spanning Floors 1–9 through *This Inevitable
-  Ruin*: `dcc-floor-1` (renamed from `projects/dungeon-crawler-carl/`),
-  `dcc-floor-2`–`dcc-floor-5`, `dcc-floor-6-7` (combining short Floors 6–7;
-  other short floors may group, e.g., `dcc-floor-4-5`), `dcc-floor-8`, and
-  `dcc-floor-9`. Uses incremental `parts.json` manifests (conserving quota vs.
-  1-chapter-per-part Harry Potter projects) and LLM-ingestible
-  `proposal/{overview,part-XX}.md` blueprints specifying show-don't-tell
-  visuals, selective Carl V.O., comedic System AI/HUD panels, floor canon
-  boundaries, biome/gear/voice/soundtrack continuity registries, and
-  paraphrased R-rated dialogue to avoid LLM copyright recitation blocks.
+  (60–120 min) under `projects/dcc-floor-*` (sorted numerically by start
+  floor, separate from Harry Potter), spanning Floors 1–9 through *This
+  Inevitable Ruin*: `dcc-floor-1` (renamed from
+  `projects/dungeon-crawler-carl/`), `dcc-floor-2`–`dcc-floor-5`,
+  `dcc-floor-6-7` (combining short Floors 6–7; other short floors may group,
+  e.g., `dcc-floor-4-5`), `dcc-floor-8`, and `dcc-floor-9`. Uses incremental
+  `parts.json` manifests (conserving quota vs. 1-chapter-per-part Harry Potter
+  projects) and LLM-ingestible `proposal/{overview,part-XX}.md` blueprints
+  specifying show-don't-tell visuals, selective Carl V.O., comedic System
+  AI/HUD panels, floor canon boundaries, biome/gear/voice/soundtrack
+  continuity registries, and paraphrased R-rated dialogue to avoid LLM
+  copyright recitation blocks.
 - **Daily `dcc-movie-generator` sidecar**: advances the active floor one part
   per scheduled run via `parts.json` (auto-advancing floors on completion),
   configures `voices.json`/`soundtrack.json`, runs the 720p-first Gate 1/2,
@@ -218,23 +223,23 @@ confidence: 0.95
   4K, stitches 4K `output/movie.mkv` + 1080p part export, runs Gate 3, pushes
   to `main`, and notifies Slack.
 - **Tests**: `tests/dcc-floor-1.test.ts` (renamed from
-  `tests/dungeon-crawler-carl.test.ts`; includes `renderPreview()` smoke tests;
-  32+ scene suites need extended timeouts), `tests/dcc-proposals.test.ts`
-  (Floors 2–9 structure/continuity/formatting), and
-  `test_dcc_movie_generator.py`.
+  `tests/dungeon-crawler-carl.test.ts`; includes `renderPreview()` smoke
+  tests; 32+ scene suites need extended timeouts),
+  `tests/dcc-proposals.test.ts` (Floors 2–9 structure/continuity/formatting),
+  and `test_dcc_movie_generator.py`.
 - **Assets, canon & scene conventions (`dcc-floor-*`)**:
   - `dcc-floor-1` opens with `carl.ts`, `princess-donut.ts`,
-    `seattle-collapse.ts`, `title-card-stage.ts`, and scenes `01-the-collapse`,
-    `02-title-card`; `dungeon-corridor.ts` renders fixed flagstone perspective,
-    so corridor locomotion must use grounded horizontal floor translation
-    instead of in-place walk cycles to avoid treadmilling.
+    `seattle-collapse.ts`, `title-card-stage.ts`, and scenes
+    `01-the-collapse`, `02-title-card`; `dungeon-corridor.ts` renders fixed
+    flagstone perspective, so corridor locomotion must use grounded horizontal
+    floor translation instead of in-place walk cycles to avoid treadmilling.
   - Omit artificial neon blue rim stripes on Carl and Princess Donut; depict
-    all Seattle collapse buildings destroyed (none standing). Carl wears a worn
-    dark leather jacket bare-chested, heart boxers, and toggleable `pink_crocs`
-    / `left_croc_only` / `barefoot` footwear; `princess-donut.ts` uses a plush
-    tortoiseshell Persian fur silhouette, `variant: 'sapient'` talking visemes,
-    Enchanted Tiara continuity, and `shoulder_perch` on Carl's outer left
-    leather shoulder (clear of his face).
+    all Seattle collapse buildings destroyed (none standing). Carl wears a
+    worn dark leather jacket bare-chested, heart boxers, and toggleable
+    `pink_crocs` / `left_croc_only` / `barefoot` footwear; `princess-donut.ts`
+    uses a plush tortoiseshell Persian fur silhouette, `variant: 'sapient'`
+    talking visemes, Enchanted Tiara continuity, and `shoulder_perch` on
+    Carl's outer left leather shoulder (clear of his face).
   - `dcc-floor-2` carry-overs: barefoot desperado Carl (`sylph_buffed`),
     `armored_skirt` Princess Donut, Bugaboo Mordecai, and juvenile Mongo
     (`mongoStepSpanPx`).
@@ -242,8 +247,3 @@ confidence: 0.95
     mouth on V.O. beats) and unique `idPrefix`-scoped SVG IDs
     (`${idPrefix}_vignette`, `${idPrefix}_hatch_light`) in
     `renderGraphicAtmosphere` helpers.
-
-- completed Chapter 6 (Gilderoy Lockhart, scenes 31–36).
-
-- Floor 3 (dcc-floor-3): completed Part 1 of 13 (The Over City & Race Selection,
-6 scenes added).

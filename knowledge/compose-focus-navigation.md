@@ -2,7 +2,7 @@
 topic: compose-focus-navigation
 category: knowledge
 tags: [knowledge, compose-focus-navigation]
-updated_at: 2026-12-07T07:38:23.954011+00:00
+updated_at: 2026-12-08T07:03:31.022651+00:00
 compacted_at: 2026-12-07T07:38:23.954011+00:00
 compacted_bullets: 42
 confidence: 0.95
@@ -168,3 +168,11 @@ InputMode.Touch`
   - When animating a `Slider` thumb's visual size on focus, place the indicator
     inside a fixed-size thumb container matching its maximum focused dimension
     so resizing does not shift track bounds.
+
+- When requesting initial TV focus on a pre-selected item in a
+LazyColumn/LazyRow, initialize
+rememberLazyListState(initialFirstVisibleItemIndex = ...) so the target item is
+composed on frame 1 and avoids focus request races.
+- For solid white or high-contrast controls on Android TV, render an exterior
+focus outline with an outset margin rather than an interior sheen so focus state
+remains clearly distinguishable.

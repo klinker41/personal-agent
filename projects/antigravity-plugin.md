@@ -2,7 +2,7 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-06T07:37:02.704408+00:00
+updated_at: 2026-12-08T07:03:39.767768+00:00
 compacted_at: 2026-12-06T07:37:02.704408+00:00
 compacted_bullets: 32
 confidence: 1.0
@@ -197,3 +197,11 @@ lifecycle hooks (`hooks.json`), `sidecars/*/sidecar.json`, plugin-root
     temporary sidecar dir and any `config.json` entry in a `finally` block.
   - `ollama-chat`: queries Gemma models at
     `https://ollama.klinker-cabin.computer` using `$OLLAMA_API_KEY`.
+
+- The memory-daemon sidecar (sidecars/memory-daemon/sidecar.json) runs on the
+'flash' model tier (changed from 'pro') to conserve Gemini quota; changing the
+model requires restarting the running sidecar from the /sidecars UI to pick up
+ANTIGRAVITY_MODEL=flash.
+- Gate 2 prompts in dcc-movie-generator and harry-potter-movie-generator
+sidecars specify reusing the flash auditor subagent via send_message across fix
+retries rather than spawning fresh subagents.

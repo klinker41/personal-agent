@@ -2,7 +2,7 @@
 topic: jenkins-job-provisioning
 category: knowledge
 tags: [knowledge, jenkins-job-provisioning]
-updated_at: 2026-11-22T07:22:02.076198+00:00
+updated_at: 2026-12-08T07:01:42.838745+00:00
 confidence: 0.95
 ---
 
@@ -35,3 +35,10 @@ job configurations.
 to fail immediately before running build steps; omit credential bindings until
 the credentials exist in Jenkins and guard optional deployment steps in shell
 scripts (`if [ -n "${SECRET_VAR:-}" ]`).
+
+- The Jenkins container on `unraid-nas` (`192.168.1.95`) runs as
+`jenkins:jenkins` (`1000:1000`, matching host `jklinker:1000`) backed by
+`/mnt/user/docker/jenkins/home` (`/var/jenkins_home`);
+`java.nio.file.AccessDeniedException` during artifact archiving/fingerprinting
+(e.g., `/var/jenkins_home/fingerprints/<prefix>`) indicates `root:root`
+ownership on host subdirectories and is fixed with `chown -R 1000:1000`.
