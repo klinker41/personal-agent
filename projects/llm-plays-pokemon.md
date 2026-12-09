@@ -2,7 +2,7 @@
 topic: llm-plays-pokemon
 category: project
 tags: [project, llm-plays-pokemon]
-updated_at: 2026-10-18T06:43:21.878919+00:00
+updated_at: 2026-12-09T07:01:19.995289+00:00
 ---
 
 # Project: LLM-Plays-Pokemon
@@ -33,3 +33,6 @@ updated_at: 2026-10-18T06:43:21.878919+00:00
   to prevent credential leaks, narrator failure resets, and form input
   overrides (`api_key`, `endpoint_url`, `model_name`) to test credentials
   prior to saving.
+
+- Project has been retired and deleted from /workspace/llm-plays-pokemon,
+homelab-stacks, Jenkins, unraid-nas, and antigravity-plugin.

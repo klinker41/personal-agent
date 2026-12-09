@@ -2,7 +2,7 @@
 topic: jenkins-job-provisioning
 category: knowledge
 tags: [knowledge, jenkins-job-provisioning]
-updated_at: 2026-12-08T07:01:42.838745+00:00
+updated_at: 2026-12-09T07:01:33.177222+00:00
 confidence: 0.95
 ---
 
@@ -42,3 +42,23 @@ scripts (`if [ -n "${SECRET_VAR:-}" ]`).
 `java.nio.file.AccessDeniedException` during artifact archiving/fingerprinting
 (e.g., `/var/jenkins_home/fingerprints/<prefix>`) indicates `root:root`
 ownership on host subdirectories and is fixed with `chown -R 1000:1000`.
+
+- In Jenkins job `config.xml` files, Git SCM must use
+`<scm class="hudson.plugins.git.GitSCM" ...>` rather than `hudson.scm.GitSCM`;
+an unresolved SCM class causes Jenkins to silently fall back to `NullSCM`
+(`hudson.scm.NullChangeLogParser` in `build.xml`), skipping Git checkout and
+running build steps in an empty workspace.
+- After modifying a Jenkins job's `config.xml` directly on disk
+(`/mnt/user/docker/jenkins/home/jobs/<job>/config.xml` on `unraid-nas`), restart
+the `jenkins` container (e.g., via `komodo_restart_container`) to reload the
+configuration and verify that JNLP agents (`unraid-server-docker-agent`,
+`unraid-server-android-agent`) reconnect.
+
+- When provisioning Jenkins job config.xml files on disk, the Git SCM class must
+be `hudson.plugins.git.GitSCM` (not `hudson.scm.GitSCM`); an invalid class name
+causes Jenkins to silently fall back to `NullSCM` (`NullChangeLogParser`),
+skipping Git checkout and running build steps in an empty workspace.
+- Direct edits to Jenkins job `config.xml` files under
+`/mnt/user/docker/jenkins/home/jobs/<job>/config.xml` on `unraid-nas` require
+restarting the `jenkins` container (or reloading config from disk) so Jenkins
+reloads the updated job definition.

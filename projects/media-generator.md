@@ -2,7 +2,7 @@
 topic: media-generator
 category: projects
 tags: [project, media-generator, movie-generator, podcast-generator, bun, hono]
-updated_at: 2026-12-08T07:04:01.404701+00:00
+updated_at: 2026-12-09T07:02:07.311285+00:00
 compacted_at: 2026-12-07T07:37:01.508230+00:00
 compacted_bullets: 16
 confidence: 0.95
@@ -132,3 +132,7 @@ confidence: 0.95
 
 - Workspace Dependency CVE Sweeper patched 6 advisories (including ws and
 cross-spawn) in commit acd084a on main.
+
+- DEFAULT_IMAGE_MODEL is configured in shared/models.ts (and mirrored in
+.env.example, docker-compose.yml, and README.md) and now uses the
+gemini-nano-banana-* model family (gemini-nano-banana-3).

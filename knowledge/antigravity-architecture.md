@@ -2,9 +2,9 @@
 topic: antigravity-architecture
 category: knowledge
 tags: [knowledge, antigravity, architecture, hooks, plugins, subagents]
-updated_at: 2026-12-08T07:03:39.772068+00:00
-compacted_at: 2026-12-07T07:37:33.672797+00:00
-compacted_bullets: 21
+updated_at: 2026-12-09T07:34:30.835619+00:00
+compacted_at: 2026-12-09T07:34:30.835619+00:00
+compacted_bullets: 22
 confidence: 0.95
 ---
 
@@ -13,42 +13,51 @@ confidence: 0.95
 ## Daemon IPC, Cloud Code Protocol & Proxy
 
 - **Daemon IPC & Hub State**: The Web UI communicates with `agy` via
-  Connect-RPC and WebSockets. `StreamAgentStateUpdates` emits plain JSON
-  step snapshots with incremental thinking text, avoiding binary protobuf
-  diff decoding.
-- **`SetCloudCodeURL` Parameter**: RPC `SetCloudCodeURL` strictly requires
-  `url` (not `cloudCodeUrl`); mismatches leave it empty, crashing the
-  session with `Post "/v1internal:loadCodeAssist": unsupported protocol
-  scheme ""` and requiring a container restart.
-- **Cloud Code Protocol & Translation Proxy**: `agy` calls internal Cloud
-  Code endpoints (`/v1internal:streamGenerateContent`,
-  `/v1internal:fetchAvailableModels`) over HTTP/2 Protobuf (`JetskiService`
-  / `GetChatMessageRequest`). External LLM integration requires a
-  bidirectional proxy that translates streaming SSE chunks into
-  `{"response": {"candidates": [...]}}` (not Gemini AI Studio schemas) and
-  injects missing required tool parameters (e.g., `Overwrite: true` and
-  `ArtifactMetadata.UserFacing` for `write_to_file`).
+  Connect-RPC and WebSockets. `StreamAgentStateUpdates` emits plain JSON step
+  snapshots with incremental thinking text, avoiding binary protobuf diff
+  decoding.
+- **`SetCloudCodeURL` Parameter**: Strictly requires `url` (not
+  `cloudCodeUrl`); mismatches leave it empty, crashing the session with
+  `Post "/v1internal:loadCodeAssist": unsupported protocol scheme ""` and
+  requiring a container restart.
+- **Cloud Code Protocol & Translation Proxy**: `agy` calls internal Cloud Code
+  endpoints (`/v1internal:streamGenerateContent`,
+  `/v1internal:fetchAvailableModels`) over HTTP/2 Protobuf (`JetskiService` /
+  `GetChatMessageRequest`). External LLM proxies must translate streaming SSE
+  chunks into `{"response": {"candidates": [...]}}` (not Gemini AI Studio
+  schemas) and inject missing required tool parameters (e.g.,
+  `Overwrite: true`, `ArtifactMetadata.UserFacing` for `write_to_file`).
+- **Streaming `usageMetadata` Transcoding**: OpenAI Chat streams require
+  `stream_options: { include_usage: true }` (with a 400/422 retry fallback if
+  unsupported) and deferring `done` emission until `[DONE]` or stream end so
+  trailing `choices: []` usage chunks are captured. Anthropic reports usage
+  across `message_start` and `message_delta`, and OpenAI Responses reports it
+  on `response.completed`.
 
-## Model Routing, Tiers & Thinking Effort
+## Model Routing, Tiers & Quotas
 
 - **Built-in Model IDs**: IDs `M500`–`M649` (e.g., `M599`, `M605`) are
-  built-in; proxies must route unregistered IDs in this range directly to
-  Cloud Code.
+  built-in; proxies must route unregistered IDs in this range directly to Cloud
+  Code.
 - **Tiered Model Overrides**: `fetchAvailableModels` / `GetAvailableModels`
   defines `tieredModelIds` (`pro`, `flash`, `flashLite`; e.g.,
   `gemini-3.8-flash-tiered`, `gemini-3.5-flash-lite`). When
   `translation-proxy.js` rewrites `tieredModelIds`, in-container
-  `GetAvailableModels` returns active proxy overrides rather than raw
-  upstream defaults unless no candidate ID matches the catalog.
-- **Thinking Effort Picker**: The UI collapses Low, Medium, and High
-  variants into a second-tier "Thinking effort" picker when
-  `fetchAvailableModels` includes `groupedModels` metadata (`displayName`,
-  `supportedThinkingLevels` for `low`, `medium`, `high`) alongside
-  consistent per-variant `modelId`s in `data.models` and `agentModelSorts`.
+  `GetAvailableModels` returns active proxy overrides rather than raw upstream
+  defaults unless no candidate matches the catalog.
+- **Thinking Effort Picker**: The UI collapses Low, Medium, and High variants
+  into a second-tier "Thinking effort" picker when `fetchAvailableModels`
+  includes `groupedModels` (`displayName`, `supportedThinkingLevels` for `low`,
+  `medium`, `high`) alongside consistent per-variant `modelId`s in
+  `data.models` and `agentModelSorts`.
 - **Unified Stream Execution**: `agy` enforces a single unified stream
-  (`thought -> text -> functionCall`) with tools attached nearly every
-  turn; split-model routing or fallback delegation bypasses reasoning and
-  adds severe latency.
+  (`thought -> text -> functionCall`) with tools attached nearly every turn;
+  split-model routing or fallback delegation bypasses reasoning and adds severe
+  latency.
+- **Quota Pools (`GetUserStatus`)**: Querying `GetUserStatus` on the local
+  Language Server reports remaining quota pools and reset times. All Gemini 4
+  models share one 5-hour quota pool, Claude models use a separate pool, and
+  local models (e.g., `qwen4-35b`) consume no cloud quota.
 
 ## OAuth Scopes & Telemetry Blocking
 
@@ -59,27 +68,25 @@ confidence: 0.95
   `calendar.readonly`) are excluded; Gmail or Calendar API calls return
   `403 Insufficient Permission`.
 - **Telemetry Blocking**: Inference (`cloudaicompanion.googleapis.com`,
-  `cloudcode-pa.googleapis.com`, `generativelanguage.googleapis.com`) and
-  auth (`accounts.google.com`, `oauth2.googleapis.com`) are isolated from
-  telemetry domains (`firebaselogging-pa.googleapis.com`,
-  `feedback-pa.googleapis.com`, `cloudtrace.googleapis.com`,
-  `clouderrorreporting.googleapis.com`), which can be sinkholed to
-  `0.0.0.0` in `/etc/hosts` alongside `DO_NOT_TRACK=1` and
+  `cloudcode-pa.googleapis.com`, `generativelanguage.googleapis.com`) and auth
+  (`accounts.google.com`, `oauth2.googleapis.com`) are isolated from telemetry
+  domains (`firebaselogging-pa.googleapis.com`, `feedback-pa.googleapis.com`,
+  `cloudtrace.googleapis.com`, `clouderrorreporting.googleapis.com`), which can
+  be sinkholed to `0.0.0.0` in `/etc/hosts` alongside `DO_NOT_TRACK=1` and
   `OTEL_SDK_DISABLED=true`.
 
 ## State & Conversation Persistence
 
-- **CLI State**: Antigravity CLI stores state in
-  `~/.gemini/antigravity-cli/antigravity_state.pbtxt` and runtime logs in
-  `cli.log`. Overwriting `antigravity_state.pbtxt` resets
+- **CLI State**: Stored in `~/.gemini/antigravity-cli/antigravity_state.pbtxt`
+  with runtime logs in `cli.log`. Overwriting `antigravity_state.pbtxt` resets
   `installation_uuid` and schema migration markers, breaking trajectory
   loading.
-- **Conversation Storage**: Conversations persist across three paths under
-  `~/.gemini/antigravity-cli/`: transcripts/artifacts in `brain/<id>/`,
-  SQLite files (`.db`, `-wal`, `-shm`) in `conversations/<id>.db`, and
-  sidebar titles in `annotations/<id>.pbtxt` (plus summaries in
-  `conversation_summaries.db` and `cache/conversation_metadata.json`). Full
-  deletion requires purging all three.
+- **Conversation Storage**: Persists under `~/.gemini/antigravity-cli/` across
+  three paths: transcripts/artifacts in `brain/<id>/`, SQLite files (`.db`,
+  `-wal`, `-shm`) in `conversations/<id>.db`, and sidebar titles in
+  `annotations/<id>.pbtxt` (plus summaries in `conversation_summaries.db` and
+  `cache/conversation_metadata.json`). Full deletion requires purging all
+  three.
 
 ## Customizations, Hooks, Subagents & Security
 
@@ -87,13 +94,14 @@ confidence: 0.95
   `entries` array of `{ "path": ... }` objects, with MCP server configs at
   `mcp_config.json` in the plugin root.
 - **`PreInvocation` Hooks**: `USER_INPUT` is already recorded at
-  `step_index: 0` when the hook fires (`initialNumSteps` is `1` or `2` on
-  Turn 1). Checking `invocationNum == 1`, `initialNumSteps <= 2`, and at
-  most 1 user input step in `transcript.jsonl` restricts context injection
-  to Turn 1.
-- **Subagents**: `invoke_subagent` supports `Model` tiers (`pro`, `flash`,
-  `flash_lite`, `inherit`); subagent rules should condition model selection
-  on subagent invocation rather than mandating delegation.
+  `step_index: 0` when the hook fires (`initialNumSteps` is `1` or `2` on Turn
+  1). Checking `invocationNum == 1`, `initialNumSteps <= 2`, and at most 1 user
+  input step in `transcript.jsonl` restricts context injection to Turn 1.
+- **Subagents & Workflows**: `invoke_subagent` and `run_workflow`'s `agent()`
+  only accept the four tier aliases (`inherit`, `flash_lite`, `flash`, `pro`),
+  not custom model IDs; target arbitrary custom models directly via the
+  `ConversationService` HTTP+JSON API. Subagent rules should condition model
+  selection on subagent invocation rather than mandating delegation.
 - **Sandbox & Security Settings**: Includes `enableTerminalSandbox`,
   `autoExecutionPolicy`
   (`CASCADE_COMMANDS_AUTO_EXECUTION_PROCEED_IN_SANDBOX`),
@@ -106,14 +114,13 @@ confidence: 0.95
 ## Web UI, Sidebar DOM & Mobile Multiplexing
 
 - **Project Scope**: Active project selection is stored in browser
-  `localStorage` per client and must be selected on new devices before
-  scoped conversations appear.
-- **WebSocket RPC Multiplexing**: Appending `useWebSocket=true` multiplexes
-  RPCs over `/connect-websocket`, avoiding browser HTTP/1.1 6-connection
-  per-origin stalls from 5+ concurrent streaming RPCs.
-- **Mobile Gateway**: Multiplexes conversation streams and list updates
-  over a single device WebSocket using per-topic sequence numbers and a
-  replay buffer.
+  `localStorage` per client and must be selected on new devices before scoped
+  conversations appear.
+- **WebSocket & Mobile Multiplexing**: Appending `useWebSocket=true`
+  multiplexes RPCs over `/connect-websocket`, avoiding browser HTTP/1.1
+  6-connection per-origin stalls from 5+ concurrent streaming RPCs. The mobile
+  gateway multiplexes conversation streams and list updates over a single
+  device WebSocket using per-topic sequence numbers and a replay buffer.
 - **Foldable Split-Pane Workaround**: When spoofing a desktop
   `navigator.userAgent` on foldables to force split-pane layout, overriding
   `shiftKey = true` during capture-phase `keydown` restores mobile newline
@@ -124,11 +131,5 @@ confidence: 0.95
   optional `<div class="contents" data-testid="plugin-nav-items">` inside
   `<div class="group/plugin-row relative flex w-full items-center">`. The
   split-pane DOM uses `[data-testid="sidebar-split"]`,
-  `[data-testid="sidebar-sash"]`, and an inner `<div data-split-sized>`
-  wrapper that must be styled for sidebar sizing instead of
-  `<div class="contents">`.
-
-- Querying GetUserStatus on the local Language Server reports remaining quota
-pools and reset times; all Gemini 4 models share a single 5-hour quota pool,
-Claude models sit on a separate quota pool, and local models (e.g., qwen4-35b)
-consume no cloud quota.
+  `[data-testid="sidebar-sash"]`, and an inner `<div data-split-sized>` wrapper
+  that must be styled for sidebar sizing instead of `<div class="contents">`.

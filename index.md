@@ -31,6 +31,7 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Gemini-Image-Generation](file:///workspace/personal-agent/knowledge/gemini-image-generation.md)
 - [Qbittorrent-Mmap-Memory](file:///workspace/personal-agent/knowledge/qbittorrent-mmap-memory.md)
 - [Glances-Api-V5](file:///workspace/personal-agent/knowledge/glances-api-v5.md)
 - [Jellyfin-Chapter-Extraction](file:///workspace/personal-agent/knowledge/jellyfin-chapter-extraction.md)

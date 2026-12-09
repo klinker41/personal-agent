@@ -2,7 +2,7 @@
 topic: animation-generator
 category: project
 tags: [project, animation-generator]
-updated_at: 2026-12-08T07:30:51.620756+00:00
+updated_at: 2026-12-09T07:02:50.344445+00:00
 compacted_at: 2026-12-08T07:30:51.620756+00:00
 compacted_bullets: 42
 confidence: 0.95
@@ -247,3 +247,8 @@ confidence: 0.95
     mouth on V.O. beats) and unique `idPrefix`-scoped SVG IDs
     (`${idPrefix}_vignette`, `${idPrefix}_hatch_light`) in
     `renderGraphicAtmosphere` helpers.
+
+- Completed Chapter 8 (The Deathday Party) with new scenes 43–48.
+
+- Generated and published Part 3 (Grimaldi's Traveling Circus, Book 2 Ch. 5–6)
+with 5 new scenes.

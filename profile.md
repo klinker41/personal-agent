@@ -2,8 +2,8 @@
 topic: profile
 category: identity
 tags: [user, preferences, conventions]
-updated_at: 2026-12-07T07:01:28.591964+00:00
-compacted_at: 2026-12-05T07:31:41.696188+00:00
+updated_at: 2026-12-09T07:30:26.844208+00:00
+compacted_at: 2026-12-09T07:30:26.844208+00:00
 compacted_bullets: 16
 confidence: 1.0
 ---
@@ -35,6 +35,9 @@ confidence: 1.0
   refine prompts/shots, then upscale the final output.
 - **Android & Mobile:** Uses a Pixel 11 Pro Fold for daily use and Android
   testing, prioritizing UI/scroll performance in folded and unfolded states.
+  Prefers distributing custom or forked Android apps via the Google Play Store
+  internal testing track rather than manually sideloading APKs or using
+  Obtainium.
 
 ## Communication & Operational Style
 - **Response Style:** Concise, direct, and action-oriented with transparent
@@ -56,8 +59,9 @@ confidence: 1.0
   (`nobody:users`), Docker Hub user `jklinker`, and workspaces under
   `/mnt/user/home/jklinker/Coding`. Strict Docker and Gradle memory caps are
   unnecessary on `unraid-nas`. Store persistent configs and init scripts in
-  `/mnt/user/docker/<service>` and large build caches, data, and logs in
-  `/mnt/user/build/<service>`.
+  `/mnt/user/docker/<service>`, large build caches, data, and logs in
+  `/mnt/user/build/<service>`, and gaming ROMs in
+  `/mnt/user/gaming/library/roms`.
 - **Orchestration:** Manages 34 stacks across the three Unraid servers,
   `pi-studio` (Boulder, hosting Uptime Kuma), and Estes Raspberry Pi Docker
   Swarm clusters (`pi-swarm`, `pi-lab`, including `pi-lab-nas` at
@@ -71,10 +75,12 @@ confidence: 1.0
   access over mounting host credentials or `/var/run/docker.sock` in
   containers.
 - **Media, Sensors & Display:** Runs Jellyfin 12, Sonarr, Radarr, qBittorrent,
-  and Tdarr; monitors Emporia Vue energy, Airthings air quality/radon (Estes
+  and Tdarr; prefers clean Jellyfin logs over preserving low-value MKV chapter
+  markers (approves stripping or clearing problematic chapter metadata
+  in-place). Monitors Emporia Vue energy, Airthings air quality/radon (Estes
   and Boulder), Tesla solar/Powerwall via Teslemetry, and a Growatt SPF 3500
   inverter (Lithium mode, connected to `unraid-nas` at `/dev/ttyUSB0` via USB
-  serial Modbus RTU); displays homelab status on a TRMNL 800x480 e-ink display
+  serial Modbus RTU). Displays homelab status on a TRMNL 800x480 e-ink display
   refreshed every 15 minutes.
 - **Google TV Streamer:** On the Boulder home network via Ethernet at
   `192.168.1.22` (ADB TCP port 5555), reachable remotely via ADB over the
@@ -84,7 +90,3 @@ confidence: 1.0
   launcher alongside YouTube (`com.google.android.youtube.tv`) and Netflix
   (`com.netflix.ninja`), preferring to disable unused stock TV bloatware
   packages for performance.
-
-- Prefers keeping Jellyfin logs clean over preserving MKV chapter markers;
-considers chapters low-value and approves stripping or clearing problematic
-chapter metadata in-place.

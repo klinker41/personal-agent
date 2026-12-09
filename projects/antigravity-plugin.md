@@ -2,9 +2,9 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-08T07:03:39.767768+00:00
-compacted_at: 2026-12-06T07:37:02.704408+00:00
-compacted_bullets: 32
+updated_at: 2026-12-09T07:31:24.545901+00:00
+compacted_at: 2026-12-09T07:31:24.545901+00:00
+compacted_bullets: 34
 confidence: 1.0
 ---
 
@@ -13,8 +13,8 @@ confidence: 1.0
 Repository at `/workspace/antigravity-plugin` (configured in
 `~/.gemini/config/plugins.json`, tracking `main` from
 `git@github.com:klinker41/antigravity-plugin.git`). Houses `rules/`, `skills/`,
-lifecycle hooks (`hooks.json`), `sidecars/*/sidecar.json`, plugin-root
-`mcp_config.json` (not global), and `vendor/agent-skills`.
+`evals/`, lifecycle hooks (`hooks.json`), `sidecars/*/sidecar.json`,
+plugin-root `mcp_config.json` (not global), and `vendor/agent-skills`.
 
 ## Development Rules & Invariants
 
@@ -31,7 +31,7 @@ lifecycle hooks (`hooks.json`), `sidecars/*/sidecar.json`, plugin-root
   `rules/non-verbose-tests.md`). Commits must be secret-free
   (`rules/no-secrets-in-commits.md`), vetted by `self-review-commit`
   (`rules/self-review-before-commit.md`), and never pushed without explicit
-  approval (`rules/git-push.md`). Always-on `rules/commit-co-author.md` appends
+  approval (`rules/git-push.md`). `rules/commit-co-author.md` appends
   `Co-authored-by: Antigravity`
   `<359595847+jklinker-antigravity-bot[bot]@users.noreply.github.com>` across
   rules, integrity tests, and sidecar prompts.
@@ -60,9 +60,9 @@ lifecycle hooks (`hooks.json`), `sidecars/*/sidecar.json`, plugin-root
     deltas to skip re-compaction when fewer than 3 new bullets were added.
   - 01:00 Git sync (`git_sync.py`): pushes memory repo with secret scrubbing.
 - **Agent API Bridge (`utils/memory_utils.py`):** Subprocess runner with auth
-  retries and fixed `ask_llm` timeout handling for long `pro`-model compaction
-  and dreaming runs. Resolves projects in `~/.gemini/config/projects/` by name,
-  UUID, or path (defaults to `personal-agent`, UUID
+  retries and fixed `ask_llm` timeout handling for long compaction/dreaming
+  runs. Resolves projects in `~/.gemini/config/projects/` by name, UUID, or
+  path (defaults to `personal-agent`, UUID
   `6b1d3dc5-a020-4710-94f5-79b34fc1b9fc` or `$ANTIGRAVITY_PROJECT_ID`). Strips
   `ANTIGRAVITY_SOURCE_METADATA`, `ANTIGRAVITY_CONVERSATION_ID`, and
   `ANTIGRAVITY_TRAJECTORY_ID`; extracts `ANTIGRAVITY_LS_ADDRESS` and CSRF
@@ -76,21 +76,25 @@ lifecycle hooks (`hooks.json`), `sidecars/*/sidecar.json`, plugin-root
   (`archived:true`). Continuous Python workers (`slack_daemon.py`,
   `memory_daemon.py`) managed by `sidecar-manager.js`
   (`restart_policy: "always"`) reload updated `utils/memory_utils.py` when
-  terminated individually, without restarting `antigravity-docker`.
+  terminated individually, without restarting `antigravity-docker`. Changing a
+  sidecar's model requires restarting it from the `/sidecars` UI to pick up the
+  updated `ANTIGRAVITY_MODEL`.
 - **Model Tiers:**
   - `pro`: `sidecar-auditor` (Fridays, no Python pre-filter; audits `brain/`
     transcripts, daemon logs, MCP calls, `slack-chat`, `memory-daemon`, and
     `jellyfin-upstream-sync`).
-  - `flash`: `slack-chat`, `github-watcher`, `aibox-updater`,
-    `jellyfin-log-checker` (`max_log_files: 2`), and `jellyfin-upstream-sync`.
+  - `flash`: `memory-daemon` (moved from `pro` to conserve Gemini quota),
+    `slack-chat`, `github-watcher`, `jellyfin-log-checker`
+    (`max_log_files: 2`), and `jellyfin-upstream-sync`.
   - `flash_lite`: routine maintenance (`podcast-organizer`,
     `sonarr-import-cleaner`, `pokemon-episode-namer`,
     `dangling-container-cleaner`, and the consolidated Radarr/Sonarr quality
     and series monitoring checker).
-- **Retirements:** Removed daily `service-auditor`
-  (`Workspace Service Log Auditor`) for low signal, and weekly
-  `growatt-time-sync` after automatic Growatt RTC sync (with DST handling) was
-  built into `inverter-dashboard`.
+- **Retirements:** Removed `aibox-updater` (`unraid-aibox` now stays online
+  permanently), daily `service-auditor` (low signal), weekly
+  `growatt-time-sync` (automatic Growatt RTC sync with DST moved into
+  `inverter-dashboard`), and `llm-plays-pokemon` references from
+  `utils/homelab_verifiers.py` and `sidecars/slack-chat/slack_daemon.py`.
 
 ## Daemons & Event Integrations
 
@@ -128,20 +132,16 @@ lifecycle hooks (`hooks.json`), `sidecars/*/sidecar.json`, plugin-root
 
 - **Updaters:** Daily `model-updater` (15:00 UTC, consolidated from
   `pro-model-updater` and `tts-model-updater`) uses thin fetch-only
-  `skills/model-updater/scripts/fetch_models.py` (no hardcoded Python ranking
-  tables); `skills/model-updater/SKILL.md` is the single source of truth for
-  tier preferences (`pro`: `gemini-4-neon-xhigh`, `flash`:
-  `gemini-4-neon-medium`, `flashLite`: `gemini-4-hydrogen-medium`) and codename
-  progressions, leaving repos untouched and alerting Slack on unrecognized
-  codenames. Weekly `submodule-updater` (Mondays 15:00 UTC) updates
-  `vendor/agent-skills`.
+  `skills/model-updater/scripts/fetch_models.py` (no hardcoded ranking tables).
+  `skills/model-updater/SKILL.md` is the single source of truth for tier
+  preferences (`pro`: `gemini-4-neon-xhigh`, `flash`: `gemini-4-neon-medium`,
+  `flashLite`: `gemini-4-hydrogen-medium`) and codename progressions, leaving
+  repos untouched and alerting Slack on unrecognized codenames; for the Image
+  category, it exempts `gemini-nano-banana-*` from the general `nano` exclusion
+  and tracks its highest version (preferring stable over preview) alongside
+  Pro-tier `-image` models. Weekly `submodule-updater` (Mondays 15:00 UTC)
+  updates `vendor/agent-skills`.
 - **Homelab & Maintenance:**
-  - `aibox-updater`: checks `unraid-aibox` reachability from `unraid-nas`
-    (`192.168.1.95`); no-ops if online, else wakes via WoL to update Unraid
-    plugins, Nvidia drivers/`nvidia-driver-vol`, and Komodo stacks, run Mover
-    and `rsync-backup`, run monthly Btrfs/ZFS scrubbing (tracked in
-    `aibox-updater/state.json`), and cleanly shut down unless OS updates or
-    unresolved alerts remain.
   - `dangling-container-cleaner` (`0 5,17 * * *`): runs
     `komodo_prune_containers` via `utils/sidecar_prefilter.py`
     deterministically with zero agent turns during normal operation.
@@ -174,7 +174,10 @@ lifecycle hooks (`hooks.json`), `sidecars/*/sidecar.json`, plugin-root
     promoting to 4K publish after quality gates and `self-review-commit`,
     exports a standalone 1080p MKV of each newly created chapter or part for
     manual auditing, and links the final movie into
-    `animation-generator/movies/` once the final part completes.
+    `animation-generator/movies/` once the final part completes. Gate 2 prompts
+    in `dcc-movie-generator` and `harry-potter-movie-generator` reuse the
+    `flash` auditor subagent via `send_message` across fix retries rather than
+    spawning fresh subagents.
   - `movie-chapter-generator` (`tests/test_movie_chapter_generator.py`):
     restricted to Harry Potter movies only (cel-animation pipeline, avoiding
     other `animation-generator` projects).
@@ -198,10 +201,18 @@ lifecycle hooks (`hooks.json`), `sidecars/*/sidecar.json`, plugin-root
   - `ollama-chat`: queries Gemma models at
     `https://ollama.klinker-cabin.computer` using `$OLLAMA_API_KEY`.
 
-- The memory-daemon sidecar (sidecars/memory-daemon/sidecar.json) runs on the
-'flash' model tier (changed from 'pro') to conserve Gemini quota; changing the
-model requires restarting the running sidecar from the /sidecars UI to pick up
-ANTIGRAVITY_MODEL=flash.
-- Gate 2 prompts in dcc-movie-generator and harry-potter-movie-generator
-sidecars specify reusing the flash auditor subagent via send_message across fix
-retries rather than spawning fresh subagents.
+## Model Evaluation Harness (`evals/`)
+
+- **Architecture:** Stdlib-only Python harness (`client.py`, `judge.py`,
+  `runner.py`, `thermals.py`, `models.json`, `suites/core.json`) benchmarking
+  custom local models (e.g., Qwen 4) against cloud models without attaching
+  content to system prompts.
+- **Runner & Judge:** `runner.py` executes an 8-task synthetic suite (sidecar
+  and codebase tasks) in isolated sandboxes, saves per-model JSON baselines for
+  `--compare`, and generates Markdown reports (latency, turns, token usage,
+  per-task thermal peaks). `judge.py` enforces deterministic guardrails
+  (`forbidden_tools`, Slack webhook leakage, `must_not_modify`, model-fallback
+  detection) alongside mandatory `pro` (`gemini-4-neon-xhigh`) rubric grading.
+- **Thermals:** `thermals.py` polls `unraid-aibox` (`root@192.168.1.57`) every
+  5s in a background thread (`nvidia-smi` + `x86_pkg_temp`) for CPU/GPU temps,
+  power draw, and utilization, auto-enabling for any `custom-*` model ID.

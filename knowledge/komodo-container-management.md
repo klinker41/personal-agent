@@ -2,9 +2,9 @@
 topic: komodo-container-management
 category: knowledge
 tags: [knowledge, komodo-container-management]
-updated_at: 2026-12-08T07:38:34.151182+00:00
-compacted_at: 2026-12-08T07:38:34.151182+00:00
-compacted_bullets: 20
+updated_at: 2026-12-09T07:35:09.031693+00:00
+compacted_at: 2026-12-09T07:35:09.031693+00:00
+compacted_bullets: 21
 confidence: 0.95
 ---
 
@@ -34,7 +34,7 @@ confidence: 0.95
   `num_lines`, or `line_count` alongside boolean `tail: true`; normalize these
   aliases to integer `tail` to avoid unexpected keyword argument errors.
 
-## Automation & Updates
+## Automation, Variables & Updates
 
 - **Core Features**: Komodo Core provides daily DB backups
   (`BackupCoreDatabase` procedure), declarative TOML sync (`ResourceSync`),
@@ -45,6 +45,11 @@ confidence: 0.95
 - **Scoped ResourceSyncs**: Resource Syncs using `match_tags` only reconcile
   and overwrite resources carrying matching tags, leaving untagged resources
   (e.g., standalone alerters) untouched in Komodo's database.
+- **Variables & Restarts**: Restarting a container preserves existing
+  environment variables and does not re-interpolate `[[VAR_NAME]]`
+  secrets/variables. After creating or updating a Komodo variable, run
+  `Deploy` on the stack or service to re-render `.env` and recreate the
+  container.
 - **Updating Komodo Itself**: Exclude `komodo-periphery` from
   `GlobalAutoUpdate` and `DeployStack` via the `komodo.skip` label; because it
   runs `docker compose up -d` itself, stopping its own container mid-command
@@ -68,13 +73,15 @@ confidence: 0.95
   `SwarmUnhealthy`, `AwsBuilderTerminationFailed`, `ContainerStateChange`,
   `StackStateChange`, `ProcedureFailed`, `ActionFailed`, `BuildFailed`,
   `RepoBuildFailed`, `Test`, and `Custom`.
-- **CPU Thresholds & Spike Sensitivity**: Komodo v2 lacks a built-in alert
-  duration threshold (`moghtech/komodo#1384`); `AlertBuffer::ready_to_open`
-  triggers `ServerCpu` alerts after 2 consecutive monitoring polls above
-  threshold, tying sensitivity directly to `KOMODO_MONITORING_INTERVAL` unless
-  debounced externally via a Custom Alerter webhook. Configure per-server CPU
-  alerts via `send_cpu_alerts`, `cpu_warning`, and `cpu_critical` percentages
-  under `[server.config]` in Resource Sync TOML or the `UpdateServer` API.
+- **Resource Thresholds & Spike Sensitivity**: Override per-server thresholds
+  under `[server.config]` in Resource Sync TOML (or `UpdateServer` API): CPU
+  via `send_cpu_alerts`, `cpu_warning`, and `cpu_critical`, and memory via
+  `mem_warning` and `mem_critical` (defaults: 80% warning, 95% critical).
+  Komodo v2 lacks a built-in alert duration threshold
+  (`moghtech/komodo#1384`); `AlertBuffer::ready_to_open` triggers `ServerCpu`
+  after 2 consecutive monitoring polls above threshold, tying sensitivity to
+  `KOMODO_MONITORING_INTERVAL` unless debounced externally via a Custom
+  Alerter webhook.
 
 ## Sync, Deploy & Procedure Failures
 
@@ -86,8 +93,11 @@ confidence: 0.95
   unhealthy, fires critical alerts, and fails the sync procedure even if
   online stacks deploy cleanly.
 - **Sync Convergence**: `RunSync` loops until pending changes converge;
-  persistent diffs or state mismatches fail with
-  `procedure sync loop exited after max iterations`.
+  persistent diffs, state mismatches, or a `RunSync` executed inside an active
+  Procedure attempting to update that same Procedure's definition abort with
+  `procedure sync loop exited after max iterations` (failing the stage and
+  skipping downstream stages). Run `RunSync` manually outside the procedure to
+  apply self-updates cleanly.
 - **Registry Rate Limits**: Transient `toomanyrequests` errors on `lscr.io` or
   GHCR during `DeployStack` cause `Compose Pull` to exit non-zero and skip
   `Compose Up`; re-running via `RunProcedure` resolves deployment once the
@@ -119,10 +129,15 @@ confidence: 0.95
   alerts around 03:01-03:04 MST (10:00 UTC) during ~2-minute Boulder
   WAN/router maintenance blips, self-recovering once tunnels, DNS, and routing
   restore.
-- **Health Checks & Crash Loops**: Containers in `(health: starting)` during
-  redeploy/restart (e.g., `homepage` in `nas-dashboard`) briefly flag a stack
-  `unhealthy`; ~15-second crash loops flap the parent stack between `Running`
-  and `unhealthy`.
+- **Health Checks, Crash Loops & Missing Services**: Containers in
+  `(health: starting)` during redeploy/restart (e.g., `homepage` in
+  `nas-dashboard`) briefly flag a stack `unhealthy`, and ~15-second crash
+  loops flap the parent stack between `Running` and `unhealthy`. A stack is
+  also marked `unhealthy` when a `compose.yaml` service is missing; if the
+  container, Docker image, and host data directory were all removed together,
+  treat it as an intentional teardown rather than a crash and clear the alert
+  by removing the service from `compose.yaml` (and `syncs/homelab.toml`) and
+  re-syncing/redeploying.
 - **Git Poll Resets**: Scheduled polls (`KOMODO_RESOURCE_POLL_INTERVAL`) run
   concurrent SSH `git pull` operations across stacks and ResourceSyncs;
   transient connection resets falsely flip stack state to `down` until the

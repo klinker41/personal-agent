@@ -2,7 +2,7 @@
 topic: nvidia-gpu-thermals
 category: knowledge
 tags: [knowledge, nvidia-gpu-thermals]
-updated_at: 2026-12-06T07:04:10.315403+00:00
+updated_at: 2026-12-09T07:01:04.942545+00:00
 confidence: 0.95
 ---
 
@@ -15,3 +15,7 @@ memory-bandwidth-bound LLM decode performance.
 - On Unraid hosts with NVIDIA GPUs (such as an RTX 2000 Ada supporting 30–70 W),
 enable persistence mode (nvidia-smi -pm 1) and set the power limit (nvidia-smi
 -pl 50) in /boot/config/go so thermal caps persist across reboots.
+
+- On `unraid-aibox` (`192.168.1.57`), CPU and GPU thermals during local LLM runs
+can be monitored remotely over SSH by polling `nvidia-smi` (GPU temperature,
+wattage, utilization) alongside `x86_pkg_temp` for CPU package temperature.

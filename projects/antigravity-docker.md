@@ -2,7 +2,7 @@
 topic: antigravity-docker
 category: project
 tags: [project, antigravity-docker]
-updated_at: 2026-12-07T07:30:58.543389+00:00
+updated_at: 2026-12-09T07:01:04.941669+00:00
 compacted_at: 2026-12-07T07:30:58.543389+00:00
 compacted_bullets: 21
 confidence: 0.95
@@ -139,3 +139,14 @@ confidence: 0.95
   `tests/test-custom-ui.js`, and isolates state by cleaning up mock env vars
   and filesystem fixtures in `finally` blocks (`tests/test-sidecar-manager.js`,
   `tests/test-security.js`) to prevent CSRF or auth leakage between suites.
+
+- In `proxy/translation-proxy.js`, `TIER_MODEL_CANDIDATES` tier rewriting runs
+before custom models are injected into `data.models`, so subagent tiers like
+`flashLite` cannot target custom models without reordering custom-model
+injection.
+- Updated `proxy/lib/transcoder.js` (`normalizeUsageMetadata`) and
+`proxy/translation-proxy.js` to capture and forward real token usage
+(`usageMetadata`, including `cachedContentTokenCount` and `thoughtsTokenCount`)
+for custom OpenAI Chat, OpenAI Responses, and Anthropic models on final SSE
+chunks (`translateAndStream`) and non-streaming responses
+(`translateAndGenerate`).

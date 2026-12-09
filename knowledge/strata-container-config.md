@@ -2,7 +2,7 @@
 topic: strata-container-config
 category: knowledge
 tags: [knowledge, strata-container-config]
-updated_at: 2026-12-07T07:02:52.084970+00:00
+updated_at: 2026-12-09T07:02:19.234843+00:00
 confidence: 0.95
 ---
 
@@ -42,3 +42,7 @@ MTP spec=3 while consuming ~21.9 GiB system RAM RSS.
 sm_120) fits 100% of Qwen4-35B-A3B UD-IQ4_XS experts in VRAM with zero PCIe
 spilling, lowering Strata system RAM RSS to ~2-4 GiB and yielding an estimated
 ~135-165 tok/s decode (MTP spec=3) and ~2,000-3,500 tok/s prefill.
+
+- Serving qwen4-35b-a3b/UD-IQ4_XS in strata (latest-cuda13) with --expert-cache
+auto --max-context 131072 --kv-resident 32768 uses ~22.85 GiB system RAM and
+~15.4 GiB VRAM at steady state.
