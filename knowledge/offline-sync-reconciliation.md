@@ -2,7 +2,7 @@
 topic: offline-sync-reconciliation
 category: knowledge
 tags: [knowledge, offline-sync-reconciliation]
-updated_at: 2026-11-26T07:04:11.674629+00:00
+updated_at: 2026-12-10T07:02:52.486693+00:00
 confidence: 0.95
 ---
 
@@ -17,3 +17,10 @@ writes or already cleared by a concurrent foreground sync.
 local pending table after awaiting parallel network requests rather than before
 to narrow the race window with in-flight playback updates or background sync
 completions.
+
+- When refreshing downloaded media metadata in the background while online,
+preserve local file:// asset URIs and skip overwriting Room userdata rows
+flagged as toBeSynced so unsynced offline progress is not lost.
+- Track and validate a session key before applying background refresh results in
+playback progress trackers so delayed network responses cannot overwrite state
+for a newer session.

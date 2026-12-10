@@ -2,7 +2,7 @@
 topic: plugin-sidecar-execution
 category: knowledge
 tags: [knowledge, sidecar, python, uv, pip, pep668]
-updated_at: 2026-12-06T07:59:45.302867+00:00
+updated_at: 2026-12-10T07:01:30.498195+00:00
 compacted_at: 2026-12-06T07:59:45.302867+00:00
 compacted_bullets: 14
 confidence: 0.95
@@ -88,3 +88,6 @@ confidence: 0.95
   rollback if post-merge checks fail.
 - Use multiple `-m` flags rather than `\n` escapes for multiline `git commit`
   commands in automated agent prompts or bash snippets.
+
+- After modifying a sidecar's sidecar.json, restart the sidecar in /sidecars so
+the scheduler reloads the updated configuration before the next scheduled run.

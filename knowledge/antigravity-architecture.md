@@ -2,9 +2,9 @@
 topic: antigravity-architecture
 category: knowledge
 tags: [knowledge, antigravity, architecture, hooks, plugins, subagents]
-updated_at: 2026-12-09T07:34:30.835619+00:00
-compacted_at: 2026-12-09T07:34:30.835619+00:00
-compacted_bullets: 22
+updated_at: 2026-12-10T07:40:13.985094+00:00
+compacted_at: 2026-12-10T07:40:13.985094+00:00
+compacted_bullets: 24
 confidence: 0.95
 ---
 
@@ -102,6 +102,13 @@ confidence: 0.95
   not custom model IDs; target arbitrary custom models directly via the
   `ConversationService` HTTP+JSON API. Subagent rules should condition model
   selection on subagent invocation rather than mandating delegation.
+- **Read-Only Agent Profiles**: For fail-closed read-only profiles (e.g.,
+  shadow evaluations), set `mainAgent: true, subagent: false` with a restricted
+  `tools` list (e.g., `tools: [read_file]`) instead of `subagent: true`; this
+  strips write/shell/MCP tools from the model schema while avoiding
+  `<subagents>` system-prompt bloat in normal conversations. Because
+  `call_mcp_tool` stripping is all-or-nothing, read-only profiles without MCP
+  access should rely on pre-captured state snapshots.
 - **Sandbox & Security Settings**: Includes `enableTerminalSandbox`,
   `autoExecutionPolicy`
   (`CASCADE_COMMANDS_AUTO_EXECUTION_PROCEED_IN_SANDBOX`),
@@ -111,7 +118,7 @@ confidence: 0.95
   `stateDiagram-v2`, `sequenceDiagram`, `classDiagram`, `erDiagram`, and
   `xychart-beta`, but not `gantt`.
 
-## Web UI, Sidebar DOM & Mobile Multiplexing
+## Web UI, Sidebar DOM & Remote Access
 
 - **Project Scope**: Active project selection is stored in browser
   `localStorage` per client and must be selected on new devices before scoped
@@ -133,3 +140,12 @@ confidence: 0.95
   split-pane DOM uses `[data-testid="sidebar-split"]`,
   `[data-testid="sidebar-sash"]`, and an inner `<div data-split-sized>` wrapper
   that must be styled for sidebar sizing instead of `<div class="contents">`.
+- **Remote Control, Cloud API & PWA**: `antigravity.google.com` (Remote Control
+  via `agy --remote-control` / `agy remote-control start` and Remote Agents via
+  `agy --remote-agent`) exposes no public REST/WebSocket API or OAuth scope for
+  third-party control of local Desktop App or `agy` sessions, though it can be
+  installed on Android as a PWA with push notifications when an agent finishes
+  or needs input. Google's official public cloud API for Antigravity is the
+  Gemini Interactions API (`antigravity-preview-09-2026`), which runs isolated
+  Google cloud sandboxes billed per `GEMINI_API_KEY` token rather than
+  mirroring or controlling existing local clients.

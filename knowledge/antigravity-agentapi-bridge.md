@@ -2,7 +2,7 @@
 topic: antigravity-agentapi-bridge
 category: knowledge
 tags: [knowledge, antigravity, agentapi, language-server, transcript-polling]
-updated_at: 2026-11-28T07:04:39.595964+00:00
+updated_at: 2026-12-10T07:01:49.946531+00:00
 compacted_at: 2026-10-30T18:59:00+00:00
 confidence: 0.95
 ---
@@ -51,3 +51,7 @@ confidence: 0.95
 insufficient for pro-model semantic compaction (observed at 167s-245s) and
 large-transcript dreaming synthesis (~128s+); timing out mid-stream prematurely
 deletes the ephemeral brain/ folder.
+
+- `ConversationService/CreateConversation` does not expose a `profile` field; to
+launch a conversation using a custom main-agent profile, invoke `agy agentapi
+new-conversation --profile=<name> --model=<model>` instead.

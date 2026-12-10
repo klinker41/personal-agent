@@ -2,9 +2,9 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-09T07:31:24.545901+00:00
-compacted_at: 2026-12-09T07:31:24.545901+00:00
-compacted_bullets: 34
+updated_at: 2026-12-10T07:34:17.242022+00:00
+compacted_at: 2026-12-10T07:34:17.242022+00:00
+compacted_bullets: 35
 confidence: 1.0
 ---
 
@@ -13,7 +13,7 @@ confidence: 1.0
 Repository at `/workspace/antigravity-plugin` (configured in
 `~/.gemini/config/plugins.json`, tracking `main` from
 `git@github.com:klinker41/antigravity-plugin.git`). Houses `rules/`, `skills/`,
-`evals/`, lifecycle hooks (`hooks.json`), `sidecars/*/sidecar.json`,
+`agents/`, `evals/`, lifecycle hooks (`hooks.json`), `sidecars/*/sidecar.json`,
 plugin-root `mcp_config.json` (not global), and `vendor/agent-skills`.
 
 ## Development Rules & Invariants
@@ -60,13 +60,14 @@ plugin-root `mcp_config.json` (not global), and `vendor/agent-skills`.
     deltas to skip re-compaction when fewer than 3 new bullets were added.
   - 01:00 Git sync (`git_sync.py`): pushes memory repo with secret scrubbing.
 - **Agent API Bridge (`utils/memory_utils.py`):** Subprocess runner with auth
-  retries and fixed `ask_llm` timeout handling for long compaction/dreaming
-  runs. Resolves projects in `~/.gemini/config/projects/` by name, UUID, or
-  path (defaults to `personal-agent`, UUID
-  `6b1d3dc5-a020-4710-94f5-79b34fc1b9fc` or `$ANTIGRAVITY_PROJECT_ID`). Strips
-  `ANTIGRAVITY_SOURCE_METADATA`, `ANTIGRAVITY_CONVERSATION_ID`, and
-  `ANTIGRAVITY_TRAJECTORY_ID`; extracts `ANTIGRAVITY_LS_ADDRESS` and CSRF
-  tokens (`window.__APP_CONFIG__.csrfToken`) from `cli.log` and runtime state.
+  retries, fixed `ask_llm` timeout handling, and an optional `profile`
+  parameter on `AgentApiBridge.new_conversation()`. Resolves projects in
+  `~/.gemini/config/projects/` by name, UUID, or path (defaults to
+  `personal-agent`, UUID `6b1d3dc5-a020-4710-94f5-79b34fc1b9fc` or
+  `$ANTIGRAVITY_PROJECT_ID`). Strips `ANTIGRAVITY_SOURCE_METADATA`,
+  `ANTIGRAVITY_CONVERSATION_ID`, and `ANTIGRAVITY_TRAJECTORY_ID`; extracts
+  `ANTIGRAVITY_LS_ADDRESS` and CSRF tokens
+  (`window.__APP_CONFIG__.csrfToken`) from `cli.log` and runtime state.
 
 ## Sidecar Architecture & Model Tiers
 
@@ -86,10 +87,11 @@ plugin-root `mcp_config.json` (not global), and `vendor/agent-skills`.
   - `flash`: `memory-daemon` (moved from `pro` to conserve Gemini quota),
     `slack-chat`, `github-watcher`, `jellyfin-log-checker`
     (`max_log_files: 2`), and `jellyfin-upstream-sync`.
-  - `flash_lite`: routine maintenance (`podcast-organizer`,
+  - `flash_lite`: 7 routine maintenance sidecars (`podcast-organizer`,
     `sonarr-import-cleaner`, `pokemon-episode-namer`,
-    `dangling-container-cleaner`, and the consolidated Radarr/Sonarr quality
-    and series monitoring checker).
+    `dangling-container-cleaner`, `backup-storage-verifier`,
+    `npm-cert-kuma-checker`, and the consolidated Radarr/Sonarr quality and
+    series monitoring checker).
 - **Retirements:** Removed `aibox-updater` (`unraid-aibox` now stays online
   permanently), daily `service-auditor` (low signal), weekly
   `growatt-time-sync` (automatic Growatt RTC sync with DST moved into
@@ -181,11 +183,17 @@ plugin-root `mcp_config.json` (not global), and `vendor/agent-skills`.
   - `movie-chapter-generator` (`tests/test_movie_chapter_generator.py`):
     restricted to Harry Potter movies only (cel-animation pipeline, avoiding
     other `animation-generator` projects).
-  - Daily DCC Movie Generator (initially disabled): targets
-    `animation-generator/projects/dcc-floor-1/parts.json` (next incomplete part
-    or `NOOP_ARCHIVE_ONLY`); `tests/test_dcc_movie_generator.py` derives the
-    expected target dynamically from live `parts.json` rather than hardcoding
-    `target_part == 1`.
+  - `dcc-movie-generator` (`sidecars/dcc-movie-generator/sidecar.json`,
+    initially disabled): targets next incomplete part in `parts.json` (e.g.,
+    `animation-generator/projects/dcc-floor-1/parts.json`, or
+    `NOOP_ARCHIVE_ONLY`), reads extracted `source/` chapters per part, and
+    orders floor progression by `(starting_floor, version)` so v2 floors run
+    before subsequent floors. v2 floors selectively reuse canon-compatible base
+    rigs, sets, props, `soundtrack.json` cues/ambiences, and `voice_id` entries
+    from v1 (never v1 `parts/` or `scenes/` scripts), requiring explicit canon
+    and Gate 1 (`render_asset.ts` + `*_sheet.png`) audits and fixes before
+    animating. `tests/test_dcc_movie_generator.py` derives the expected target
+    dynamically from live `parts.json`.
 - **Skills:**
   - `remind-me` (`skills/remind-me/SKILL.md`, `scripts/remind_me.py`):
     temporary one-shot reminders supporting `create` (`--in` relative delays or
@@ -216,3 +224,12 @@ plugin-root `mcp_config.json` (not global), and `vendor/agent-skills`.
 - **Thermals:** `thermals.py` polls `unraid-aibox` (`root@192.168.1.57`) every
   5s in a background thread (`nvidia-smi` + `x86_pkg_temp`) for CPU/GPU temps,
   power draw, and utilization, auto-enabling for any `custom-*` model ID.
+- **Shadow Mode (`evals/shadow.py`, `evals/shadow_config.json`):** Fail-closed
+  shadow evaluation paired with pre-mutation/failure snapshot capture in
+  `utils/sidecar_prefilter.py` across all 7 `flash_lite` sidecars. Whenever
+  prefilters escalate real work, `spawn_shadow_eval()` runs against
+  `custom-openai-qwen4-35b-a3b-ud-iq4_xs-medium` using the standalone read-only
+  main-agent profile (`agents/shadow-eval.md`: `mainAgent: true`,
+  `subagent: false`, `tools: [read_file]`) to enforce read-only execution at
+  the tool-schema level. Generate graded reports with
+  `python3 evals/shadow.py report --grade --days 7`.

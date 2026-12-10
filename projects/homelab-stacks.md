@@ -2,9 +2,9 @@
 topic: homelab-stacks
 category: projects
 tags: [komodo, gitops, docker, stacks, homelab]
-updated_at: 2026-12-09T07:34:01.174060+00:00
-compacted_at: 2026-12-09T07:34:01.174060+00:00
-compacted_bullets: 42
+updated_at: 2026-12-10T07:36:59.905044+00:00
+compacted_at: 2026-12-10T07:36:59.905044+00:00
+compacted_bullets: 41
 confidence: 1.0
 ---
 
@@ -18,14 +18,14 @@ confidence: 1.0
   `<prefix>-<subpath>` map to `stacks/<host>/<subpath>/compose.yaml` with
   `${VAR_NAME}` substitution. `syncs/homelab.toml` (`homelab-sync`,
   `match_tags = ["gitops"]`) declares servers, alert thresholds, and binds
-  `environment` entries to encrypted Komodo `Variable` resources via
+  `environment` entries to encrypted Komodo `Variable`s via
   `VAR_NAME=[[KOMODO_SECRET_NAME]]`. Commit UI/API edits on `gitops`-tagged
   resources to `syncs/homelab.toml` or sync reverts them.
 
 - **Deploy Procedure**: Pushing to `main` triggers `gitops-deploy`
   (`https://komodo.klinker-cabin.computer/listener/github/procedure/gitops-deploy`):
   Stage 1 runs `RunSync` (`homelab-sync`); Stage 2 runs
-  `BatchDeployStackIfChanged` (`Deploy Changed Stacks`, covering `nas-*`,
+  `BatchDeployStackIfChanged` (`Deploy Changed Stacks` for `nas-*`,
   `seedbox-*`, `aibox-*`, `pi-studio-*`). Because `gitops-deploy` self-locks
   while running, commits editing it in `syncs/homelab.toml` fail Stage 1 on
   webhook runs and require manual `km execute -y run-sync homelab-sync` on
@@ -45,16 +45,15 @@ confidence: 1.0
   UTC, in `syncs/homelab.toml`) pulls `:latest` images and recreates stacks
   with `poll_for_updates = true` and `auto_update = true` (e.g.,
   `pi-studio-files`). `komodo-core` and `komodo-periphery` are excluded
-  (`komodo.skip`, `PROTECTED_CONTAINERS`); dedicated Watchtower stacks
-  (`{nas,seedbox,aibox,pi-studio}-watchtower`) run
+  (`komodo.skip`, `PROTECTED_CONTAINERS`); dedicated
+  `{nas,seedbox,aibox,pi-studio}-watchtower` stacks run
   `nickfedor/watchtower:latest` (`WATCHTOWER_SCHEDULE=0 0 4 * * *`,
-  `WATCHTOWER_CLEANUP=true`) scoped strictly to `komodo-core` and
-  `komodo-periphery`.
+  `WATCHTOWER_CLEANUP=true`) scoped strictly to those two containers.
 
 - **Tests (`tests/test_stacks.py`)**: Validates `syncs/homelab.toml`,
-  Watchtower scoping, no Docker memory limits (`deploy`, `memory`, `mem_limit`,
-  `memswap_limit`) on `antigravity` (planned 96 GiB RAM upgrade) or `jellyfin`,
-  and `antigravity`'s persistent `.android` ADB keypair mount.
+  Watchtower scoping, absence of Docker memory limits (`deploy`, `memory`,
+  `mem_limit`, `memswap_limit`) on `antigravity` (planned 96 GiB RAM upgrade)
+  and `jellyfin`, and `antigravity`'s persistent `.android` ADB keypair mount.
 
 - **Alerting**: `slack-homelab` routes Komodo Slack alerts (`cpu_warning: 90%`,
   `cpu_critical: 99%` on `unraid-nas`, `unraid-seedbox`, `pi-studio`;
@@ -62,7 +61,7 @@ confidence: 1.0
   problem-only `alert_types` allowlist suppresses routine `Global Auto Update`,
   `ScheduleRun` (`Backup Core Database`, `Rotate Server Keys`), and
   `homelab-sync` updates; it omits the `gitops` tag and `[[alerter]]` entry in
-  `syncs/homelab.toml` so its failure-only config persists.
+  `syncs/homelab.toml` so this config persists.
 
 ## Site-to-Site WireGuard VPN (`gluetun`)
 
@@ -89,7 +88,7 @@ confidence: 1.0
   `/mnt/user/docker/ansible-{estes,boulder}/main/` (`install-docker.yml`,
   `remove-docker.yml`, `setup-docker.yml`, `configure-reboot-scripts.yml`,
   `setup-nas.yml`). `setup-nas.yml` probes I2C `0x5a` and configures the ATX
-  Power Management HAT with watchdog enabled (`i2cset -y 1 0x5a 0x35 0x80`) and
+  Power Management HAT with watchdog (`i2cset -y 1 0x5a 0x35 0x80`) and
   always-on auto power restore (`i2cset -y 1 0x5a 0x34 0x03`).
 
 - **Swarm Periphery**: `pi-swarm` (`pi-rack-1`,
@@ -135,8 +134,7 @@ confidence: 1.0
   scoped, and `nas-buildbox` deploys do not restart `antigravity` (pushing
   `nas-ai` `compose.yaml` edits recreates it and disconnects active sessions).
   Mounts: `/mnt/user/media/Reels:/reels`,
-`/mnt/user/docker/Instagram:/instagram`
-  (`cookies.txt`),
+  `/mnt/user/docker/Instagram:/instagram` (`cookies.txt`),
   `/mnt/user/docker/antigravity/android:/home/developer/.android` (ADB
   keypairs), `/mnt/user/build/antigravity/{gradle,m2}` ->
   `/home/developer/{.gradle,.m2}` (`GRADLE_USER_HOME=/home/developer/.gradle`),
@@ -211,9 +209,8 @@ confidence: 1.0
   `/mnt/user/{ai,docker,downloads,gaming,photos}` -> matching subdirs,
   `/mnt/user/home` -> `homes`, `/boot` -> `unraid`).
 
-### `unraid-seedbox` (`192.168.1.46`)
+### `unraid-seedbox` (`192.168.1.46`, 30.8 GiB RAM, 0 swap)
 
-- **Host**: 30.8 GiB RAM, 0 swap.
 - **`seedbox-torrent`**: `qbittorrent` (`binhex/arch-qbittorrentvpn`, WebUI
   `8081`, `https://qbittorrent.klinker-cabin.computer`,
   `/mnt/user/docker/qbittorrent/config/wireguard/wg0.conf`, `VPN_PROV=pia`,
@@ -226,35 +223,43 @@ confidence: 1.0
   leaving ~25 GiB for OS page cache), `qui`
   (`https://qui.klinker-cabin.computer`, healthcheck `localhost:7476`), and
   `mousetrap` (healthcheck `127.0.0.1:39842`). Retired: `upload-assistant`.
+
 - **`seedbox-files`**: `rsync-backup` (`tun0` `192.168.2.4/32` via
   `gluetun-home-backup`) doubles as an alternate hop to `pi-studio`
   (`192.168.1.72`) when `gluetun-home` is unhealthy.
 
 ### `unraid-aibox` (`192.168.1.57`, Komodo ID `22`)
 
-- **Hardware & Power**: Always-on (not scheduled wake); 32 GB RAM (~31.1 GiB
-  usable), RTX 2000 Ada GPU. Host Unraid Nvidia Driver plugin required by
+- **Hardware, Memory & Power**: Always-on (not scheduled wake); 32 GB RAM
+  (~31.1 GiB usable, 0 swap), RTX 2000 Ada GPU. Baseline RAM (~25 GiB:
+  `strata` ~20.7 GiB, Unraid OS/tmpfs ~3 GiB, ZFS ARC ~1 GiB at `c_min`)
+  leaves ~5.5 GiB headroom. Host Unraid Nvidia Driver plugin required by
   `strata`, `immich_machine_learning`, and `/boot/config/go`
   (`nvidia-smi -pm 1`, 50 W cap `nvidia-smi -pl 50`, down from 70 W). WoL MACs
   from `unraid-nas`: `1a:4b:24:c7:26:c5`, `bc:fc:e7:3b:d2:f0` (re-arm
   `eth0`/`eth1` after boot).
+
 - **Stacks & Monitoring**: 4 core stacks (`aibox-dashboard`, `aibox-files`,
-  `aibox-photos`, `aibox-ai`) plus `aibox-watchtower` on 50 GB
-  `/mnt/user/system/docker/docker.img`. Komodo alerts enabled
-  (`mem_warning = 90.0`, default `mem_critical = 95.0` for `strata`'s ~80% /
-  ~25 GiB RAM usage). Monitored in Homepage (notifications, `m2-pool`/`u2-pool`
-  storage, Glances), `trmnl-dashboard` (notifications), and Uptime Kuma
-  (`AIBox`, `AIbox Notifications`, `File Browser AIBox`, `Strata`). Retired:
-  `aibox-gaming` (`wolf`, `wolf-den`, `nvidia-driver-vol`), `ollama`, and their
-  NPM hosts.
+  `aibox-photos`, `aibox-ai`) on 50 GB `/mnt/user/system/docker/docker.img`.
+  Komodo alerts enabled (`mem_warning = 90.0`, default `mem_critical = 95.0`
+  given ~80% baseline RAM). Monitored in Homepage (notifications,
+  `m2-pool`/`u2-pool` storage, Glances), `trmnl-dashboard` (notifications), and
+  Uptime Kuma (`AIBox`, `AIbox Notifications`, `File Browser AIBox`, `Strata`).
+  Retired: `aibox-gaming` (`wolf`, `wolf-den`, `nvidia-driver-vol`), `ollama`,
+  and their NPM hosts.
+
 - **`aibox-ai`**: `ghcr.io/niko1221/strata:latest-cuda13` (sole local LLM
   backend) running Qwen4-35B-A3B (`FAMILY=qwen4-35b-a3b`, `MODEL=UD-IQ4_XS`,
   `VISION=off`, `CONTEXT=131072`, `KV=int8`, `API_KEY=${STRATA_API_KEY}`,
   `stop_grace_period: 120s`); weights/packs persist in
   `/mnt/user/ai/strata/{models,packs}/`.
+
 - **`aibox-photos`**: `immich-machine-learning:release-cuda`
   (`http://192.168.1.57:3003`, primary ML backend for `unraid-nas` Immich,
-  cache volume `photos_model-cache`).
+  cache volume `photos_model-cache`). Batches load 5 ONNX/TensorRT models at
+  once (~4.2-4.3 GiB), pushing host RAM to 92-96% (OOM risk); cached models
+  auto-unload after 300s idle (~231 MiB).
+
 - **`aibox-files`**: Weekly `rsync-backup` to
   `192.168.1.72:/mnt/external_hdd/backup/aibox/` as `jklinker`; needs
   `--omit-dir-times` (`-O`) if top-level target dir is `root:root`.
@@ -266,13 +271,16 @@ confidence: 1.0
   `komodo-periphery` connects outbound to `komodo-core` on `unraid-nas` (port
   `9120`, `KOMODO_RESOURCE_POLL_INTERVAL: 1-hr`) at
   `wss://komodo.klinker-cabin.computer/ws/periphery?server=pi-studio`.
+
 - **`pi-studio-dashboard`**: `glances` and `uptime-kuma`
   (`https://uptime.klinker.computer`, `/home/jklinker/uptime/kuma.db`).
   `Estes Battery` monitor (ID `80`, `Server` group, `all` status page) polls
   `https://home-api.klinker-cabin.computer/api/solar` every 120s (48s timeout,
   2 retries, `HTTP(s) - Json Query`), alerting Slack below 50%.
+
 - **`pi-studio-reverse-proxy`**: `nginx-proxy-manager` (`openresty`),
   `cloudflare-ddns`, `crowdsec`, `cs-unifi-bouncer`, `crowdsec-web-ui`.
+
 - **`pi-studio-files`**: `rsync-backup` and `filebrowser-quantum`
   (`https://files.klinker.computer`,
   `/home/jklinker/filebrowser-quantum/data/config.yaml`), exposing `/srv/home`

@@ -2,7 +2,7 @@
 topic: android-gradle-plugin
 category: knowledge
 tags: [knowledge, android-gradle-plugin]
-updated_at: 2026-12-03T07:03:02.904833+00:00
+updated_at: 2026-12-10T07:00:58.971777+00:00
 compacted_at: 2026-11-28T07:51:18.634857+00:00
 confidence: 0.95
 ---
@@ -73,3 +73,9 @@ confidence: 0.95
 install-time AOT compilation of hot paths rather than waiting for overnight
 bg-dexopt; verify rule expansion and binary profile compilation locally via
 `:app:mergeReleaseArtProfile :app:compileReleaseArtProfile`.
+
+- On modern `minSdk` (e.g., 34), AGP stores `.dex` and `.so` entries
+uncompressed (`Stored`) in APKs by default. Setting
+`dex { useLegacyPackaging = true }` and `jniLibs { useLegacyPackaging = true }`
+switches them to `Deflated` (compressed), which can cut APK size nearly in half
+(mostly from `.dex` compression) without changing uncompressed content.
