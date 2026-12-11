@@ -2,7 +2,7 @@
 topic: plugin-sidecar-execution
 category: knowledge
 tags: [knowledge, sidecar, python, uv, pip, pep668]
-updated_at: 2026-12-10T07:01:30.498195+00:00
+updated_at: 2026-12-11T07:01:19.337684+00:00
 compacted_at: 2026-12-06T07:59:45.302867+00:00
 compacted_bullets: 14
 confidence: 0.95
@@ -91,3 +91,8 @@ confidence: 0.95
 
 - After modifying a sidecar's sidecar.json, restart the sidecar in /sidecars so
 the scheduler reloads the updated configuration before the next scheduled run.
+
+- Strict read-only shadow evaluation for Antigravity agent profiles can be
+enforced at the runtime tool-schema level by configuring `mainAgent: true`,
+`subagent: false`, and `tools: [read_file]` in the profile markdown, which
+strips shell, file-mutation, MCP, and subagent/workflow tools.

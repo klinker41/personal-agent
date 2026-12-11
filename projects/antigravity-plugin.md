@@ -2,9 +2,9 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-10T07:34:17.242022+00:00
-compacted_at: 2026-12-10T07:34:17.242022+00:00
-compacted_bullets: 35
+updated_at: 2026-12-11T07:33:20.357645+00:00
+compacted_at: 2026-12-11T07:33:20.357645+00:00
+compacted_bullets: 37
 confidence: 1.0
 ---
 
@@ -86,9 +86,10 @@ plugin-root `mcp_config.json` (not global), and `vendor/agent-skills`.
     `jellyfin-upstream-sync`).
   - `flash`: `memory-daemon` (moved from `pro` to conserve Gemini quota),
     `slack-chat`, `github-watcher`, `jellyfin-log-checker`
-    (`max_log_files: 2`), and `jellyfin-upstream-sync`.
-  - `flash_lite`: 7 routine maintenance sidecars (`podcast-organizer`,
-    `sonarr-import-cleaner`, `pokemon-episode-namer`,
+    (`max_log_files: 2`), `jellyfin-upstream-sync`, `dependency-cve-sweeper`,
+    and `jellyfin-dependency-updater`.
+  - `flash_lite`: routine maintenance sidecars (`podcast-organizer`,
+    `sonarr-import-cleaner`, `media-import-cleaner`, `pokemon-episode-namer`,
     `dangling-container-cleaner`, `backup-storage-verifier`,
     `npm-cert-kuma-checker`, and the consolidated Radarr/Sonarr quality and
     series monitoring checker).
@@ -225,11 +226,19 @@ plugin-root `mcp_config.json` (not global), and `vendor/agent-skills`.
   5s in a background thread (`nvidia-smi` + `x86_pkg_temp`) for CPU/GPU temps,
   power draw, and utilization, auto-enabling for any `custom-*` model ID.
 - **Shadow Mode (`evals/shadow.py`, `evals/shadow_config.json`):** Fail-closed
-  shadow evaluation paired with pre-mutation/failure snapshot capture in
-  `utils/sidecar_prefilter.py` across all 7 `flash_lite` sidecars. Whenever
-  prefilters escalate real work, `spawn_shadow_eval()` runs against
-  `custom-openai-qwen4-35b-a3b-ud-iq4_xs-medium` using the standalone read-only
-  main-agent profile (`agents/shadow-eval.md`: `mainAgent: true`,
-  `subagent: false`, `tools: [read_file]`) to enforce read-only execution at
-  the tool-schema level. Generate graded reports with
-  `python3 evals/shadow.py report --grade --days 7`.
+  shadow evaluation mirroring `utils/sidecar_prefilter.py` escalations to
+  `custom-openai-qwen4-35b-a3b-ud-iq4_xs-medium` via `spawn_shadow_eval()`,
+  using the standalone read-only main-agent profile (`agents/shadow-eval.md`:
+  `mainAgent: true`, `subagent: false`, `tools: [read_file]`) and enforcing
+  `invoke_subagent` and `run_workflow` in `SHADOW_FORBIDDEN_TOOLS`.
+  - **Coverage:** Only pre-filtered sidecars trigger shadow runs: `flash_lite`
+    (`podcast-organizer`, `dangling-container-cleaner`, `media-import-cleaner`)
+    and `flash` (`jellyfin-log-checker`, `jellyfin-upstream-sync`,
+    `dependency-cve-sweeper`, `jellyfin-dependency-updater`). Always-on daemons
+    (`slack-chat`, `memory-daemon`) and `github-watcher`/`model-updater` bypass
+    `sidecar_prefilter.py`.
+  - **Snapshots & Reporting:** `utils/sidecar_prefilter.py` captures frozen
+    pre-mutation/failure snapshots on escalation (including for the four
+    `flash` pre-filters) so shadow runs evaluate pre-mutation state. Paired
+    runs are logged to `evals/results/shadow_runs.jsonl` and graded by the
+    `pro` judge via `python3 evals/shadow.py report --grade --days 7`.
