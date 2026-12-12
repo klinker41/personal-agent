@@ -2,7 +2,7 @@
 topic: uptime-kuma-diagnostics
 category: knowledge
 tags: [knowledge, uptime-kuma-diagnostics, uptime-kuma, komodo, pi-studio]
-updated_at: 2026-12-08T07:39:11.332773+00:00
+updated_at: 2026-12-12T07:01:16.044186+00:00
 compacted_at: 2026-12-08T07:39:11.332773+00:00
 compacted_bullets: 12
 confidence: 0.95
@@ -96,3 +96,8 @@ confidence: 0.95
   retained rows in `/dev/shm`, run an unconditional `DELETE FROM heartbeat`
   (`O(1)` table truncation), and compact in RAM via
   `VACUUM INTO '/dev/shm/kuma_compact.db'` without saturating SD card I/O.
+
+- During WAN/WireGuard timeout outages (e.g., `timeout of 48000ms exceeded`),
+slower-polling Uptime Kuma monitors can fire 6–8 minutes after the initial
+burst, bypassing 120s–180s deduplication windows; coalescing unrecovered timeout
+alerts over a 15-minute window prevents duplicate incident threads.

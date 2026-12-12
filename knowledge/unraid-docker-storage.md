@@ -2,7 +2,7 @@
 topic: unraid-docker-storage
 category: knowledge
 tags: [knowledge, unraid-docker-storage]
-updated_at: 2026-12-06T07:02:59.711360+00:00
+updated_at: 2026-12-12T07:01:05.444495+00:00
 confidence: 0.95
 ---
 
@@ -32,3 +32,8 @@ alerts.
 (~3-7 GB each) combined with named volumes stored in /var/lib/docker/volumes
 inside the vdisk (rather than host bind mounts) can fill a 50 GB vdisk even when
 container logs and writable layers are minimal.
+
+- Replacing Syncthing between Unraid hosts with a private NFSv4 export mounted
+via Unassigned Devices (nfs4, matching UID/GID, automount=yes) eliminates double
+writes and SSD wear for *arr media pickup; when exposing remote mounts in
+filebrowser-quantum, disable indexing on remote mounts.
