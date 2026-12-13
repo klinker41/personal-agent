@@ -2,8 +2,8 @@
 topic: antigravity-docker
 category: project
 tags: [project, antigravity-docker]
-updated_at: 2026-12-09T07:01:04.941669+00:00
-compacted_at: 2026-12-07T07:30:58.543389+00:00
+updated_at: 2026-12-13T07:33:26.794905+00:00
+compacted_at: 2026-12-13T07:33:26.794905+00:00
 compacted_bullets: 21
 confidence: 0.95
 ---
@@ -33,10 +33,9 @@ confidence: 0.95
   `ttyd`) default to `true` with UI shortcuts.
 - **Privacy & Telemetry:** `BLOCK_TELEMETRY=true` (default) sinkholes Google
   telemetry to `0.0.0.0` via `/etc/hosts` and sets OpenTelemetry opt-out flags.
-- **Storage & Sandboxing:** Auth is initialized via the `setup` subcommand with
-  mounted `~/.gemini`. `entrypoint.sh` initializes
-`$GEMINI_DIR/config/projects/`
-  and purges stale CSRF tokens. Runtime state (`antigravity_state.pbtxt`,
+- **Storage & Sandboxing:** Auth is initialized via `setup` with mounted
+  `~/.gemini`. `entrypoint.sh` creates `$GEMINI_DIR/config/projects/` and
+  purges stale CSRF tokens. Runtime state (`antigravity_state.pbtxt`,
   `installation_uuid`, migrations) and `cli.log` live in
   `$GEMINI_DIR/antigravity-cli/`. Sandbox defaults:
   `enableTerminalSandbox: true`, `nonWorkspaceFiles: ALLOW`, and
@@ -79,13 +78,17 @@ confidence: 0.95
     preserving normal `Enter` in typeahead menus (`aria-expanded="true"` or
     `[aria-label="Typeahead menu"]`) and single-line `<input>` elements.
   - *Shimmer Override:* Temporary `@keyframes agy-shimmer-text-sweep`
-    workaround for an upstream regression causing Working/Thinking status text
+    workaround (`proxy/custom.css` section 6, `tests/test-custom-ui.js`, commit
+    `59ee2cf`) for an upstream regression causing Working/Thinking status text
     to slide: neutralizes `.shimmer-text-mask`, `.shimmer-text-track`, and
     `.shimmer-text-content` (`display: contents !important`,
     `animation: none !important`, `transform: none !important`), sweeps
     `-webkit-mask-position` / `mask-position` on `.animate-shimmer-text`
     (`100% 0` to `0% 0` over 68% of a 1.9s loop), and preserves
-    `prefers-reduced-motion: reduce` and `.no-animations` fallbacks.
+    `prefers-reduced-motion: reduce` and `.no-animations` fallbacks. Still
+    needed as of `agy` 1.5.30 (upstream still ships counter-translating
+    mask/track keyframes; verify via `compiled_tailwind.css`/`main.js` on port
+    4402 or the `agy` binary when checking if removable).
 
 ## Translation Proxy & Transcoding
 - **Activation & Routing (`proxy/translation-proxy.js`):** Native streaming
@@ -99,6 +102,9 @@ confidence: 0.95
   `gemini-4-hydrogen-medium`. Single source of truth for `fetchAvailableModels`
   rewriting and `/sidecars` UI (`proxy/lib/pages.js`: Active Model Tiers header
   bar, resolved model chips on cards, and resolved labels in modal dropdowns).
+  Tier rewriting runs before custom models are injected into `data.models`, so
+  subagent tiers (e.g., `flashLite`) cannot target custom models without
+  reordering injection.
 - **Custom & Grouped Thinking Models:** Collapses multi-variant thinking models
   (e.g., Strata's Qwen 4 35B) into Antigravity's second-tier Thinking effort
   picker using `custom-<type>-<id>-<level>` IDs. In
@@ -111,12 +117,16 @@ confidence: 0.95
   upgrade legacy `MODEL_PLACEHOLDER_M*` IDs in-place, and track non-custom
   `existingEnums` via `isExistingCustomModel` to prevent enum collisions or
   duplication.
-- **Argument Transcoding (`proxy/lib/transcoder.js`):** `sanitizeToolCallArgs`
+- **Transcoding (`proxy/lib/transcoder.js`):** `sanitizeToolCallArgs`
   normalizes streaming and unary tool arguments, coercing stringified booleans
   and integers to native types, stripping `ArtifactMetadata` outside
   `.gemini/antigravity-cli/brain/` (forcing `UserFacing: false`), and
   defaulting `Overwrite: true` on non-artifact `write_to_file` calls when
-  omitted.
+  omitted. `normalizeUsageMetadata` (with `proxy/translation-proxy.js`)
+  captures and forwards real token usage (`usageMetadata`, including
+  `cachedContentTokenCount` and `thoughtsTokenCount`) for custom OpenAI Chat,
+  OpenAI Responses, and Anthropic models on final SSE chunks
+  (`translateAndStream`) and non-streaming responses (`translateAndGenerate`).
 
 ## Sidecar Management (`proxy/sidecar-manager.js`)
 - **Supervisor Engine:** Custom supervisor replacing the disabled native Go
@@ -139,14 +149,3 @@ confidence: 0.95
   `tests/test-custom-ui.js`, and isolates state by cleaning up mock env vars
   and filesystem fixtures in `finally` blocks (`tests/test-sidecar-manager.js`,
   `tests/test-security.js`) to prevent CSRF or auth leakage between suites.
-
-- In `proxy/translation-proxy.js`, `TIER_MODEL_CANDIDATES` tier rewriting runs
-before custom models are injected into `data.models`, so subagent tiers like
-`flashLite` cannot target custom models without reordering custom-model
-injection.
-- Updated `proxy/lib/transcoder.js` (`normalizeUsageMetadata`) and
-`proxy/translation-proxy.js` to capture and forward real token usage
-(`usageMetadata`, including `cachedContentTokenCount` and `thoughtsTokenCount`)
-for custom OpenAI Chat, OpenAI Responses, and Anthropic models on final SSE
-chunks (`translateAndStream`) and non-streaming responses
-(`translateAndGenerate`).

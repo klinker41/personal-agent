@@ -2,9 +2,9 @@
 topic: homelab-stacks
 category: projects
 tags: [komodo, gitops, docker, stacks, homelab]
-updated_at: 2026-12-12T07:01:05.440282+00:00
-compacted_at: 2026-12-10T07:36:59.905044+00:00
-compacted_bullets: 41
+updated_at: 2026-12-13T07:36:00.431779+00:00
+compacted_at: 2026-12-13T07:36:00.431779+00:00
+compacted_bullets: 48
 confidence: 1.0
 ---
 
@@ -17,24 +17,24 @@ confidence: 1.0
   `unraid-seedbox`, `unraid-aibox`, `pi-studio`, `pi-lab`, `pi-swarm`). Stacks
   `<prefix>-<subpath>` map to `stacks/<host>/<subpath>/compose.yaml` with
   `${VAR_NAME}` substitution. `syncs/homelab.toml` (`homelab-sync`,
-  `match_tags = ["gitops"]`) declares servers, alert thresholds, and binds
-  `environment` entries to encrypted Komodo `Variable`s via
-  `VAR_NAME=[[KOMODO_SECRET_NAME]]`. Commit UI/API edits on `gitops`-tagged
-  resources to `syncs/homelab.toml` or sync reverts them.
+  `match_tags = ["gitops"]`) declares servers, alert thresholds, and encrypted
+  `Variable` bindings (`VAR_NAME=[[KOMODO_SECRET_NAME]]`). Commit UI/API edits
+  on `gitops`-tagged resources to `syncs/homelab.toml` or sync reverts them.
 
 - **Deploy Procedure**: Pushing to `main` triggers `gitops-deploy`
   (`https://komodo.klinker-cabin.computer/listener/github/procedure/gitops-deploy`):
   Stage 1 runs `RunSync` (`homelab-sync`); Stage 2 runs
   `BatchDeployStackIfChanged` (`Deploy Changed Stacks` for `nas-*`,
   `seedbox-*`, `aibox-*`, `pi-studio-*`). Because `gitops-deploy` self-locks
-  while running, commits editing it in `syncs/homelab.toml` fail Stage 1 on
-  webhook runs and require manual `km execute -y run-sync homelab-sync` on
-  `komodo-core`.
+  while running, edits to it in `syncs/homelab.toml` fail Stage 1 on webhooks
+  and require manual `km execute -y run-sync homelab-sync` on `komodo-core`.
 
-- **Core & Periphery**: `komodo-core`, `komodo-mongo`, and `komodo-periphery`
-  (UI `https://komodo.klinker-cabin.computer`) run on `unraid-nas`
+- **Core & Periphery**: `komodo-core` (port `9120`, mounts `/config/keys`,
+  `/backups`, `/syncs`, `komodo_default` network alias `core`),
+  `komodo-mongo`, and `komodo-periphery` run on `unraid-nas`
   (`stacks/unraid-nas/komodo/compose.yaml`, host
-  `/mnt/user/docker/komodo/compose.yaml`), polling every 15s
+  `/mnt/user/docker/komodo/compose.yaml`, UI
+  `https://komodo.klinker-cabin.computer`), polling every 15s
   (`KOMODO_MONITORING_INTERVAL: 15-sec`). Periphery clones stacks to
   `/mnt/user/docker/komodo/periphery/stacks/<stack>/stacks/unraid-nas/<subpath>`.
   After power outages or `nas` reboots, remote Periphery agents (e.g.,
@@ -42,12 +42,11 @@ confidence: 1.0
   reconnecting.
 
 - **Auto-Updates & Watchtower**: Daily `Global Auto Update` (03:00 MT / 10:00
-  UTC, in `syncs/homelab.toml`) pulls `:latest` images and recreates stacks
-  with `poll_for_updates = true` and `auto_update = true` (e.g.,
-  `pi-studio-files`). `komodo-core` and `komodo-periphery` are excluded
-  (`komodo.skip`, `PROTECTED_CONTAINERS`); dedicated
-  `{nas,seedbox,aibox,pi-studio}-watchtower` stacks run
-  `nickfedor/watchtower:latest` (`WATCHTOWER_SCHEDULE=0 0 4 * * *`,
+  UTC in `syncs/homelab.toml`) pulls `:latest` images and recreates stacks with
+  `poll_for_updates = true` and `auto_update = true` (e.g., `pi-studio-files`).
+  `komodo-core` and `komodo-periphery` are excluded (`komodo.skip`,
+  `PROTECTED_CONTAINERS`); `{nas,seedbox,aibox,pi-studio}-watchtower` stacks
+  run `nickfedor/watchtower:latest` (`WATCHTOWER_SCHEDULE=0 0 4 * * *`,
   `WATCHTOWER_CLEANUP=true`) scoped strictly to those two containers.
 
 - **Tests (`tests/test_stacks.py`)**: Validates `syncs/homelab.toml`,
@@ -67,17 +66,17 @@ confidence: 1.0
 
 - **Tunnel & DDNS**: Boulder connectivity (`klinker.computer` UDP `51820`,
   updated by `cloudflare-ddns`) uses 2 Gluetun WireGuard services on
-  `unraid-nas` (`gluetun-home` and `gluetun-home-backup`; `seedbox` and `aibox`
-  `gluetun-home-backup` tunnels were retired). Because Gluetun requires a raw
-  IPv4 `Endpoint`, both mount `/tmp/wg0.conf:ro` and run an inline `/bin/sh`
-  entrypoint resolving `klinker.computer` into `/gluetun/wireguard/wg0.conf` at
-  startup and every 5 minutes, restarting `/gluetun-entrypoint` in-place without
-  dropping the network namespace.
+  `unraid-nas` (`gluetun-home`, `gluetun-home-backup`; `seedbox` and `aibox`
+  tunnels retired). Because Gluetun requires a raw IPv4 `Endpoint`, both mount
+  `/tmp/wg0.conf:ro` and run an inline `/bin/sh` entrypoint resolving
+  `klinker.computer` into `/gluetun/wireguard/wg0.conf` at startup and every
+  5m, restarting `/gluetun-entrypoint` in-place without dropping the network
+  namespace.
 
 - **Shared-Namespace Dependents**: Recreate via Compose whenever upstream
   Gluetun is recreated/updated:
   - `semaphore-boulder` (`nas-management`, Uptime Kuma ID `68`, port
-    `3008:3000` at `https://ansible-boulder.klinker-cabin.computer` via
+    `3008:3000`, `https://ansible-boulder.klinker-cabin.computer` via
     `service:gluetun-home`, reaching `pi-studio` `192.168.1.72`).
   - `rsync-backup` (`nas-files` via `service:gluetun-home-backup`).
 
@@ -201,59 +200,70 @@ confidence: 1.0
   `Pi Studio`, `Seedbox Storage`, `Backup Storage`, and `unraid-aibox` poll
   Glances).
 
-- **`nas-files`**: `filebrowser-quantum` (includes `/srv/torrents` from
-  `/mnt/remotes/seedbox_torrent:rslave` with `viewable: true` on-demand
-  browsing), `rsync-backup-pull` (LAN SSH pull Sunday `00:30` `America/Denver`
-  using `/mnt/user/docker/rsync-backup/ssh/id_ed25519` into
-  `/mnt/user/appdata/rsync-backup/remotes/{seedbox/docker,seedbox/unraid,aibox/unraid}`),
-  `gluetun-home-backup`, and `rsync-backup` (Sunday `01:00` `America/Denver`,
-  `CRON_SCHEDULE=0 1 * * 0` to `192.168.1.72:/mnt/external_hdd/backup/` with
-  non-empty source guards before `--delete` for `server`, `seedbox`, and
-  `aibox` using `-rtvO` for `aibox`). `syncthing` was retired; `radarr`,
-  `sonarr`, `lidarr`, and `rename` (`USE_POLLING=yes`) mount
-  `/mnt/remotes/seedbox_torrent/completed` with `:rslave`.
+- **`nas-files`**:
+  - `filebrowser-quantum`: mounts `/mnt/remotes/seedbox_torrent:rslave` at
+    `/srv/torrents` with `viewable: true` on-demand browsing.
+  - `rsync-backup-pull`: LAN passwordless SSH pull (Sunday `00:30`
+    `America/Denver`, key `/mnt/user/docker/rsync-backup/ssh/id_ed25519`) into
+    `/mnt/docker-pool/appdata/rsync-backup/remotes/{seedbox/docker,seedbox/unraid,aibox/unraid}`
+    (also `/mnt/user/appdata/...`), writing UTC `.last_pull` markers at
+    `/backups/{seedbox,aibox}/.last_pull` on rsync exit `0` or `24`.
+  - `gluetun-home-backup` & `rsync-backup` (`alpine:latest`): Sunday `01:00`
+    `America/Denver` (`CRON_SCHEDULE=0 1 * * 0`) to
+    `192.168.1.72:/mnt/external_hdd/backup/`, storing env vars in
+    `/etc/backup.env` and the `pi-studio` SSH password in `/run/ssh_pass`
+    (`sshpass -f /run/ssh_pass`, not `/etc/environment` / `SSH_PASS`). Uses
+    non-empty source guards before `--delete` for `server`, `seedbox`, and
+    `aibox` (with `-rtvO` for `aibox`).
+  - `syncthing` retired; `radarr`, `sonarr`, `lidarr`, and `rename`
+    (`USE_POLLING=yes`) mount `/mnt/remotes/seedbox_torrent/completed:rslave`.
 
 ### `unraid-seedbox` (`192.168.1.46`, 30.8 GiB RAM, 0 swap)
 
-- **NFS Export**: Privately exports `/mnt/nvme-pool/torrent` to `192.168.1.95`
-  (`all_squash,anonuid=1000,anongid=1000`), mounted on `unraid-nas` via
-  Unassigned Devices at `/mnt/remotes/seedbox_torrent` (`remote_share_wait=30`).
-- **`seedbox-torrent`**: `qbittorrent` (`binhex/arch-qbittorrentvpn`, WebUI
-  `8081`, `https://qbittorrent.klinker-cabin.computer`,
-  `/mnt/user/docker/qbittorrent/config/wireguard/wg0.conf`, `VPN_PROV=pia`,
-  `VPN_CLIENT=wireguard`, `STRICT_PORT_FORWARD=yes`,
-  `netherlands.pvt.site:1337`), `qbittorrent-private`
-  (`lscr.io/linuxserver/qbittorrent`, `http://192.168.1.46:8086`,
-  `/mnt/user/docker/qbittorrent-private/config/qBittorrent/qBittorrent.conf`
-  with `Session\DiskIOType=Posix`, `FilePoolSize=5000`,
-  `AsyncIOThreadsCount=50`, cutting page tables 19.27 GiB -> 1.3 MiB and
-  leaving ~25 GiB for OS page cache), `qui`
-  (`https://qui.klinker-cabin.computer`, healthcheck `localhost:7476`), and
-  `mousetrap` (healthcheck `127.0.0.1:39842`). Retired: `upload-assistant`,
-  `seedbox-files` (`filebrowser-quantum`, `syncthing`, `gluetun-home-backup`,
-  `rsync-backup`).
+- **NFS Export**: Privately exports `/mnt/nvme-pool/torrent` to `unraid-nas`
+  (`192.168.1.95`, `all_squash,anonuid=1000,anongid=1000`), mounted via
+  Unassigned Devices at `/mnt/remotes/seedbox_torrent` (`nfs4`, `automount=yes`,
+  `remote_share_wait=30`) for `*arr` pickup and `nas` `filebrowser-quantum`
+  visibility.
+
+- **`seedbox-torrent`**:
+  - `qbittorrent` (`binhex/arch-qbittorrentvpn`, WebUI `8081`,
+    `https://qbittorrent.klinker-cabin.computer`,
+    `/mnt/user/docker/qbittorrent/config/wireguard/wg0.conf`, `VPN_PROV=pia`,
+    `VPN_CLIENT=wireguard`, `STRICT_PORT_FORWARD=yes`,
+    `netherlands.pvt.site:1337`).
+  - `qbittorrent-private` (`lscr.io/linuxserver/qbittorrent`,
+    `http://192.168.1.46:8086`,
+    `/mnt/user/docker/qbittorrent-private/config/qBittorrent/qBittorrent.conf`
+    with `Session\DiskIOType=Posix`, `FilePoolSize=5000`,
+    `AsyncIOThreadsCount=50`, cutting page tables 19.27 GiB -> 1.3 MiB and
+    leaving ~25 GiB for OS page cache).
+  - `qui` (`https://qui.klinker-cabin.computer`, healthcheck `localhost:7476`)
+    and `mousetrap` (healthcheck `127.0.0.1:39842`).
+  - Retired: `upload-assistant`, `seedbox-files` (`filebrowser-quantum`,
+    `syncthing`, `gluetun-home-backup`, `rsync-backup`).
 
 ### `unraid-aibox` (`192.168.1.57`, Komodo ID `22`)
 
 - **Hardware, Memory & Power**: Always-on (not scheduled wake); 32 GB RAM
-  (~31.1 GiB usable, 0 swap), RTX 2000 Ada GPU. Baseline RAM (~25 GiB:
-  `strata` ~20.7 GiB, Unraid OS/tmpfs ~3 GiB, ZFS ARC ~1 GiB at `c_min`)
-  leaves ~5.5 GiB headroom. Host Unraid Nvidia Driver plugin required by
-  `strata`, `immich_machine_learning`, and `/boot/config/go`
-  (`nvidia-smi -pm 1`, 50 W cap `nvidia-smi -pl 50`, down from 70 W). WoL MACs
-  from `unraid-nas`: `1a:4b:24:c7:26:c5`, `bc:fc:e7:3b:d2:f0` (re-arm
-  `eth0`/`eth1` after boot).
+  (~31.1 GiB usable, 0 swap), RTX 2000 Ada GPU. Baseline RAM ~25 GiB (`strata`
+  ~20.7 GiB, Unraid OS/tmpfs ~3 GiB, ZFS ARC ~1 GiB at `c_min`), leaving
+  ~5.5 GiB headroom. Host Unraid Nvidia Driver plugin required by `strata`,
+  `immich_machine_learning`, and `/boot/config/go` (`nvidia-smi -pm 1`, 50 W
+  cap `nvidia-smi -pl 50`, down from 70 W). WoL MACs from `unraid-nas`:
+  `1a:4b:24:c7:26:c5`, `bc:fc:e7:3b:d2:f0` (re-arm `eth0`/`eth1` after boot).
 
 - **Stacks & Monitoring**: 3 core stacks (`aibox-dashboard`, `aibox-photos`,
   `aibox-ai`) plus `aibox-watchtower` on 50 GB
-  `/mnt/user/system/docker/docker.img`.
-  Komodo alerts enabled (`mem_warning = 90.0`, default `mem_critical = 95.0`
-  given ~80% baseline RAM). Monitored in Homepage (notifications,
-  `m2-pool`/`u2-pool` storage, Glances), `trmnl-dashboard` (notifications), and
-  Uptime Kuma (`AIBox`, `AIbox Notifications`, `Strata`).
-  Retired: `aibox-gaming` (`wolf`, `wolf-den`, `nvidia-driver-vol`), `ollama`,
-  `aibox-files` (`filebrowser-quantum`, `gluetun-home-backup`, `rsync-backup`),
-  and their NPM hosts.
+  `/mnt/user/system/docker/docker.img`. Komodo alerts enabled
+  (`mem_warning = 90.0`, default `mem_critical = 95.0` given ~80% baseline
+  RAM). Monitored in Homepage (notifications, `m2-pool`/`u2-pool` storage,
+  Glances), `trmnl-dashboard` (notifications), and Uptime Kuma (`AIBox`,
+  `AIbox Notifications`, `Strata`). Retired: `aibox-gaming` (`wolf`,
+  `wolf-den`, `nvidia-driver-vol`), `ollama`, `aibox-files`
+  (`filebrowser-quantum`, `gluetun-home-backup`, `rsync-backup`); NPM routes,
+  Uptime Kuma monitors, and host directories removed for all retired `*-files`
+  and `aibox-gaming` services.
 
 - **`aibox-ai`**: `ghcr.io/niko1221/strata:latest-cuda13` (sole local LLM
   backend) running Qwen4-35B-A3B (`FAMILY=qwen4-35b-a3b`, `MODEL=UD-IQ4_XS`,
@@ -267,16 +277,12 @@ confidence: 1.0
   once (~4.2-4.3 GiB), pushing host RAM to 92-96% (OOM risk); cached models
   auto-unload after 300s idle (~231 MiB).
 
-- **`aibox-boot-backup`**: Backed up weekly by `nas-files` (`rsync-backup-pull`
-  -> `rsync-backup` to `192.168.1.72:/mnt/external_hdd/backup/aibox/` with
-  `-rtvO`).
-
 ### `pi-studio` (`192.168.1.72`, Boulder)
 
 - **Host & Komodo**: 13.8 GiB SD rootfs + `/mnt/external_hdd`; no WireGuard
   route to Estes LAN. Uses Komodo inbound WebSocket (`address: ""`):
-  `komodo-periphery` connects outbound to `komodo-core` on `unraid-nas` (port
-  `9120`, `KOMODO_RESOURCE_POLL_INTERVAL: 1-hr`) at
+  `komodo-periphery` connects outbound to `komodo-core` on `unraid-nas`
+  (`KOMODO_RESOURCE_POLL_INTERVAL: 1-hr`) at
   `wss://komodo.klinker-cabin.computer/ws/periphery?server=pi-studio`.
 
 - **`pi-studio-dashboard`**: `glances` and `uptime-kuma`
@@ -296,21 +302,3 @@ confidence: 1.0
   `rules: [{ folderPath: "/", viewable: true }]` for on-demand browsing
   (`GetFsInfoViewableOnly`), avoiding SQLite indexing
   (`/home/filebrowser/tmp/sql/index_all.db`) and waking spun-down HDDs.
-
-- Consolidated containers across unraid-nas, unraid-seedbox, and unraid-aibox:
-retired syncthing on nas/seedbox, retired filebrowser-quantum (seedbox-files,
-aibox-files) and gluetun-home-backup/rsync-backup on seedbox and aibox, and
-removed their Nginx Proxy Manager routes, Uptime Kuma monitors, and old host
-directories.
-- Exported /mnt/nvme-pool/torrent from unraid-seedbox (192.168.1.46) via private
-NFS to unraid-nas (192.168.1.95), mounted via Unassigned Devices at
-/mnt/remotes/seedbox_torrent (nfs4, UID/GID 1000:1000, automount=yes) for *arr
-pickup and nas filebrowser-quantum visibility.
-- Consolidated weekly backups onto unraid-nas (nas-files stack):
-rsync-backup-pull pulls seedbox and aibox backups over passwordless SSH into
-local staging (/mnt/docker-pool/appdata/rsync-backup/remotes) and writes UTC
-.last_pull markers (/backups/seedbox/.last_pull, /backups/aibox/.last_pull) on
-rsync exit code 0 or 24.
-- The alpine:latest rsync-backup container on unraid-nas stores environment
-variables in /etc/backup.env and the pi-studio SSH password in /run/ssh_pass
-(used via sshpass -f /run/ssh_pass) rather than /etc/environment and SSH_PASS.

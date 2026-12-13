@@ -2,7 +2,7 @@
 topic: antigravity-container-setup
 category: knowledge
 tags: [knowledge, antigravity-container-setup]
-updated_at: 2026-12-03T07:03:02.904139+00:00
+updated_at: 2026-12-13T07:00:37.356739+00:00
 confidence: 0.95
 ---
 
@@ -44,3 +44,9 @@ space inside `docker.img`.
 - Bind-mounting /home/developer/.android to persistent host storage preserves
 the generated adbkey keypair across container rebuilds, preventing repeated ADB
 unauthorized prompts on Android devices.
+
+- Passing `/dev/dri/renderD128` into `jklinker/antigravity:slim` alone does not
+enable Intel iGPU acceleration for headless Chromium because `/dev/dri` only
+exposes the kernel DRM interface; userspace Mesa/Vulkan drivers
+(`libvulkan_intel.so`, `iris_dri.so`, `libEGL_mesa`) are also required inside
+the container.

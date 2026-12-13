@@ -2,7 +2,7 @@
 topic: komodo-container-management
 category: knowledge
 tags: [knowledge, komodo-container-management]
-updated_at: 2026-12-09T07:35:09.031693+00:00
+updated_at: 2026-12-13T07:01:04.983483+00:00
 compacted_at: 2026-12-09T07:35:09.031693+00:00
 compacted_bullets: 21
 confidence: 0.95
@@ -149,3 +149,15 @@ confidence: 0.95
   ephemeral random-named `sha256:...` containers (`--log-driver=none`)
   indicate active `docker build` jobs from `jenkins-docker-agent` via the
   mounted host Docker socket.
+
+- Komodo Core v2.4.0 (`ghcr.io/moghtech/komodo-core:2`) strictly enforces a
+minimum length of 32 bytes for `KOMODO_JWT_SECRET` (e.g., 64 hex characters);
+shorter secrets cause `komodo-core` to crash-loop on startup with
+`Invalid 'jwt_secret'`, returning HTTP 502 and causing `komodo-periphery` agents
+to go unhealthy.
+
+- Komodo Core's `GlobalAutoUpdate` runs at 10:00 UTC (03:00 MST) while its
+automatic image prune runs daily at 00:00 UTC (17:00 MST), leaving replaced
+dangling images on disk for ~14 hours; on constrained root filesystems (like
+`pi-studio`'s 13.8 GiB disk), this window can trigger transient disk usage
+warnings that self-resolve after the scheduled prune.

@@ -2,8 +2,8 @@
 topic: jellyfin-client
 category: project
 tags: [project, jellyfin-client]
-updated_at: 2026-12-10T07:39:46.331639+00:00
-compacted_at: 2026-12-10T07:39:46.331639+00:00
+updated_at: 2026-12-13T07:38:29.012114+00:00
+compacted_at: 2026-12-13T07:38:29.012114+00:00
 compacted_bullets: 28
 confidence: 0.95
 ---
@@ -17,27 +17,27 @@ confidence: 0.95
   `master`, Antigravity ID `1b308a30-734d-4f96-9d7c-ebcc3699d0da`), forked from
   `MakD/AFinity` (`upstream/master`) to replace Symphonium. App ID is
   `xyz.klinker.jellyfin` (`.debug`, `.nightly`, macrobenchmarks); upstream
-  namespace remains `com.makd.afinity`. Fork strings (`@string/launcher_name` =
+  namespace stays `com.makd.afinity`. Fork strings (`@string/launcher_name` =
   `Jellyfin`, `resValue` `Jellyfin Nightly`) live in
   `app/src/main/res/values/fork_strings.xml` to avoid upstream/Weblate
   conflicts; `BrandingRobolectricTest` fails if `AFinity` leaks into English
   strings or paths (e.g., `Pictures/Jellyfin`).
 
 - **Mergeability rules** (`AGENTS.md` removal manifest,
-  `jellyfin-upstream-sync`): Keep upstream edits and indentation surgical;
-  avoid broad refactors, repo-wide formatting on upstream files, and
-  multi-module/KMP restructures (heavy `R.*`, Hilt, `Timber`, `Context`,
-  `java.*` coupling). Isolate custom logic and unit tests (`app/src/test/`) in
-  standalone files.
+  `jellyfin-upstream-sync`): Keep upstream edits/indentation surgical; avoid
+  broad refactors, repo-wide formatting on upstream files, and multi-module/KMP
+  restructures (heavy `R.*`, Hilt, `Timber`, `Context`, `java.*` coupling).
+  Isolate custom logic and unit tests (`app/src/test/`) in standalone files.
 
-- **Merge removals & preserved hooks**: Keep `libmpv`/MPV
-  (`MpvDeviceCheckItem`, `MpvConfigEditorDialog`) and GitHub self-updater
-  (`UpdateAvailableDialog`, `REQUEST_INSTALL_PACKAGES`) removed, strip new
-  MPV/self-update strings on merges, drop upstream `coil-gif` animation params
-  (`animationRepeatCount` on `AsyncImage`/`UserAvatar`), and cancel legacy
-  `update_check_worker` jobs in `AfinityApplication.kt`. Preserve custom hooks
-  across merges: `MainNavigation.kt` (`onPodcastEpisodeClick`),
-  `ItemDetailScreen.kt` (`localTrailers`, `versionPositions`, `widthSizeClass`,
+- **Merge removals & preserved hooks**: Keep removed on upstream syncs:
+  `libmpv`/MPV (`MpvDeviceCheckItem`, `MpvConfigEditorDialog`), GitHub
+  self-updater (`UpdateAvailableDialog`, `REQUEST_INSTALL_PACKAGES`), Watch
+  Paths franchise additions (keep core Jellyfin improvements), new
+  MPV/self-update strings, and upstream `coil-gif` animation params
+  (`animationRepeatCount` on `AsyncImage`/`UserAvatar`). Cancel legacy
+  `update_check_worker` jobs in `AfinityApplication.kt`. Preserve custom hooks:
+  `MainNavigation.kt` (`onPodcastEpisodeClick`), `ItemDetailScreen.kt`
+  (`localTrailers`, `versionPositions`, `widthSizeClass`,
   `rememberDetailTopBarBlurState`, `ReportDrawnAfterFirstFrame`),
   `AfinityTopAppBar.kt` (TV focus modifiers, pinned-drawer insets),
   `LoginScreen.kt` (TV launcher), `AudioMiniPlayerOverlay.kt` (isolated
@@ -87,16 +87,16 @@ confidence: 0.95
 - **Packaging, native libs & tuning (`app/build.gradle.kts`,
   `gradle.properties`)**: `arm64-v8a`/`armeabi-v7a` ABI-split APKs named
   `jellyfin-client-v<versionName>` (`base.archivesName`). `isBundleBuild`
-  toggles `splits.abi` globally when any `bundle*` task runs, so invoke
+  toggles `splits.abi` globally on any `bundle*` task, so run
   `:app:bundleRelease`/`:app:bundleNightly` separately from `assembleDebug`,
-  lint, or tests. Keep AGP's default uncompressed (`Stored`) packaging (do not
+  lint, or tests. Keep AGP default uncompressed (`Stored`) packaging (never
   enable `useLegacyPackaging = true` for `dex`/`jniLibs`, reverted upstream
-  commit `e9d8db66`), retaining only `excludes += "/DebugProbesKt.bin"` and
-  `jniLibs { pickFirsts += "**/libc++_shared.so" }`; the APK packages only
-  three `.so` files (`libffmpegJNI.so` from
-  `org.jellyfin.media3:media3-ffmpeg-decoder`,
+  `e9d8db66`), retaining only `excludes += "/DebugProbesKt.bin"` and
+  `jniLibs { pickFirsts += "**/libc++_shared.so" }`; APK packages only three
+  `.so` libs (`libffmpegJNI.so` from
+`org.jellyfin.media3:media3-ffmpeg-decoder`,
   `libdatastore_shared_counter.so` from `androidx.datastore:datastore-core`,
-  and `libandroidx.graphics.path.so` from `androidx.graphics:graphics-path`).
+  `libandroidx.graphics.path.so` from `androidx.graphics:graphics-path`).
   Heap/workers: `-Xmx12g`, `kotlin.daemon.jvm.options=-Xmx6g`,
   `org.gradle.workers.max=10`, `org.gradle.caching=true` (GitHub Actions:
   `-Xmx4096m`/`-Xmx2g`/`max=4`). Nightly enables `<profileable>`,
@@ -136,21 +136,25 @@ confidence: 0.95
   `internal,alpha`; `PLAY_RELEASE_STATUS` default `completed`; version code
   `app.versionCode * 10000 + BUILD_NUMBER`) and `publish_nightly` when
   credentials exist, and alerts Slack on failure. `publish_release` uploads to
-  Google Play before post-build archiving/fingerprinting, so do not re-trigger
+  Google Play before post-build archiving/fingerprinting—never re-trigger
   builds failing only in post-build steps (avoids duplicate releases). Sidecars
   sync `upstream/master` every 12h and update dependencies weekly.
 
 ## Architecture, Persistence & Networking
 
-- **Stack & data layer**: Jetpack Compose, Dagger/Hilt, Coil, DataStore, Media3
-  ExoPlayer, Google Cast, and Room + KSP DAOs (`UserDataDao`, `ServerDao`,
-  `MusicQueueDao`). `AfinityDatabase` schema exports live under
+- **Stack, data layer & `ItemStore` invariant**: Jetpack Compose, Dagger/Hilt,
+  Coil, DataStore, Media3 ExoPlayer, Google Cast, and Room + KSP DAOs
+  (`UserDataDao`, `ServerDao`, `MusicQueueDao`). `AfinityDatabase` schema
+  exports live under
   `app/schemas/com.makd.afinity.data.database.AfinityDatabase/` (v96;
   migrations in `DatabaseMigrations.kt`, incl. `MIGRATION_95_96` indexing
   `sources.itemId` and `mediastreams.sourceId`, verified by
   `DatabaseMigrationsRobolectricTest`). Core repos (`JellyfinMediaRepository`,
-  `AppDataRepository`, `HomeSectionsRepository`) use `ItemStore` caching and
-  `ApiClient`, alongside music repos.
+  `AppDataRepository`, `HomeSectionsRepository`) and music repos use
+  `ItemStore` caching and `ApiClient`. `ItemStore` uses revision-based
+  projection tracking: any method inserting or updating cached items (e.g.,
+  `ItemStore.putCached` for disk-cache staleness tracking) must call
+  `recordChanges(added)` to keep projections in sync.
 
 - **Startup & Cast offloading**: `SessionManager` restores sessions
   optimistically at startup (skipping initial `refreshUserPolicy`) with async
@@ -166,7 +170,7 @@ confidence: 0.95
   `FOREGROUND_SERVICE_DATA_SYNC` (`MediaDownloadWorker`,
   `AbsMediaDownloadWorker`).
 
-## Responsive Layout, Navigation & Visual Design
+## Responsive Layout, Navigation & Rendering
 
 - **Responsive & visual baseline**: All UI changes must support phones,
   foldables (folded/unfolded), and tablets across compact, medium, and expanded
@@ -193,12 +197,12 @@ confidence: 0.95
   `LocalDetailEdgePadding`, `PortraitDetailLayout(edgeToEdgeItems = true)`).
   `dispatchLibraryGridClick` and `dispatchGalleryItemClick`
   (`LibraryItemClick.kt`, `LibraryContentScreen.kt`) route `AfinityVideo` items
-  through `onItemClick` to `ItemDetailScreen`/`VideoDetailContent` in both
-  grid/folder and gallery views (exposing offline downloads and media options
-  instead of immediate playback), while `NavController.navigateToItem`
-  (`MainNavigation.kt`) passes explicit item-type lookup hints (`"Video"` for
-  `AfinityVideo`, `"MusicVideo"` for `AfinityMusicVideo`) for direct offline
-  lookup.
+  through `onItemClick` to `ItemDetailScreen`/`VideoDetailContent` in
+grid/folder
+  and gallery views (exposing offline downloads and media options instead of
+  immediate playback); `NavController.navigateToItem` (`MainNavigation.kt`)
+  passes explicit item-type lookup hints (`"Video"` for `AfinityVideo`,
+  `"MusicVideo"` for `AfinityMusicVideo`) for direct offline lookup.
 
 - **Top-bar blur & scroll performance (`120Hz` unfolded & TV)**:
   `TopBarProgressiveBlur.kt` (`Modifier.topBarBlurBackdrop`, extending `16.dp`
@@ -219,16 +223,16 @@ confidence: 0.95
   `PlayerRemoteKeyHandler`). In TV mode, `AfinityTopAppBar` uses `60.dp`
   height, a `40.dp` back button, and
   `LocalMinimumInteractiveComponentSize = Dp.Unspecified` wrapping
-  `AfinityTopBar` and `AfinityTopBarButton` (preserving `Focusability`
-  touch-mode gating without unconditional `canFocus = true`). `HomeScreen` caps
+  `AfinityTopBar`/`AfinityTopBarButton` (preserving `Focusability` touch-mode
+  gating without unconditional `canFocus = true`). `HomeScreen` caps
   `HeroCarousel` height at `2/3` (`HeroTvHeightFraction`), adds D-pad
   `HeroTvPagerControls`, pins hero `BringIntoView` to `(0, 0)`
   (`tvHeroPinBringIntoViewToTop`), focuses the first content row below the hero
   (`HomeTvFocus.kt`, `LocalCardRowInitialFocusRequester`), hides the
   scroll-to-top FAB (`shouldShowHomeScrollToTop`), gates top-bar focus to the
   top row, and resets via `HomeTvResetToInitialEffect` /
-  `CardRowInitialTargetHandle`. Detail screens and playback side sheets
-  immediately focus the primary Play button.
+  `CardRowInitialTargetHandle`. Detail screens and playback side sheets focus
+  the primary Play button immediately.
 
 - **Focus & click indication**
   (`app/src/main/java/com/makd/afinity/ui/theme/FocusIndication.kt`): Covers
@@ -237,9 +241,9 @@ confidence: 0.95
   (`FocusScaleIndication`/`FocusScaleIndicationNode`).
   `FocusOutlinePulseController` (`ValueAnimator`) draws a pulsing `3.dp`
   high-contrast border, dark halo, and top-down sheen in the draw phase
-  (suppressed during `InputMode.Touch` on non-TV); `drawFocusHighlight`,
+  (suppressed in `InputMode.Touch` on non-TV); `drawFocusHighlight`,
   `Modifier.focusOutline`, `FocusScaleElement`, and `FocusScaleNode` support
-  `outset: Dp` for an exterior-margin ring around solid white controls (e.g.,
+  `outset: Dp` for an exterior ring around solid white controls (e.g.,
   Play/Pause) without interior sheen. `FocusPressFeedbackController` runs a
   `75ms` press-in, `80ms` hold (`ClickFeedbackHoldMs`), and `StiffnessMedium`
   non-bouncing release rebound (`PressInteraction` in
@@ -321,8 +325,8 @@ confidence: 0.95
 - **External touch scrubbing policy**
   (`app/src/main/java/com/makd/afinity/player/NotificationScrubPolicy.kt`):
   Unconditionally disables SystemUI notification, lock screen, Wear OS, and
-  Android Auto scrubbing (no user setting) when `ActiveEngine.ABS` is active or
-  `ActiveEngine.MUSIC` plays a Jellyfin podcast; in-app seeking
+  Android Auto scrubbing (no user setting) when `ActiveEngine.ABS` is active
+  or `ActiveEngine.MUSIC` plays a Jellyfin podcast; in-app seeking
   (`AudiobookshelfPlayer`, `MusicPlaybackManager`) and music notification
   scrubbing stay enabled. `AudioService.kt` tracks `isPlayingJellyfinPodcast`
   and `lastNotificationScrubDisabled` across engine/lifecycle transitions,
@@ -360,13 +364,13 @@ confidence: 0.95
   (`JellyfinAudiobookStarter`, `JellyfinAudiobookLoader`) starts and resumes
   downloaded books immediately without blocking on network requests
   (`preferDownloaded = true`) using bulk
-  `AudiobookDownloadStore.localFiles(partIds)` lookups. Downloaded podcast
-  episodes cache their parent `MusicAlbum` alongside `music_tracks` for instant
-  offline playback with show names in the player, mini bar, and notification:
+  `AudiobookDownloadStore.localFiles(partIds)` lookups. For
+  `BaseItemKind.AUDIO` podcast downloads,
   `JellyfinDownloadRepository.startDownload()` (via `ensureCachedMusicAlbum()`)
-  and `MediaDownloadWorker.ensureItemInDatabase()` fetch and cache the parent
-  `MusicAlbum` for `BaseItemKind.AUDIO` downloads without overwriting existing
-  rows (populating `track.album` and `DownloadDto.seriesName`),
+  and `MediaDownloadWorker.ensureItemInDatabase()` cache the parent
+  `MusicAlbum` alongside `music_tracks` without overwriting existing rows
+  (populating `track.album` and `DownloadDto.seriesName`) for instant offline
+  playback with show names in the player, mini bar, and notification;
   `LocalPodcastTrack.loadLocalPodcastTrack()` falls back to
   `databaseRepository.getMusicAlbum()` when `track.album` is blank, and
   `mergeLocalPodcastTrackAssets()` centralizes local asset merging, preserves
