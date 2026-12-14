@@ -2,7 +2,7 @@
 topic: antigravity-container-setup
 category: knowledge
 tags: [knowledge, antigravity-container-setup]
-updated_at: 2026-12-13T07:00:37.356739+00:00
+updated_at: 2026-12-14T07:00:47.804301+00:00
 confidence: 0.95
 ---
 
@@ -50,3 +50,8 @@ enable Intel iGPU acceleration for headless Chromium because `/dev/dri` only
 exposes the kernel DRM interface; userspace Mesa/Vulkan drivers
 (`libvulkan_intel.so`, `iris_dri.so`, `libEGL_mesa`) are also required inside
 the container.
+
+- entrypoint.sh runs the image-baked /usr/local/bin/auth-proxy.js by default;
+set DEV_MODE=true or AGY_DEV_PROXY=true to load
+/workspace/antigravity-docker/proxy/auth-proxy.js directly on restart without
+rebuilding the image.

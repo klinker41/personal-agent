@@ -2,9 +2,10 @@
 topic: komodo-container-management
 category: knowledge
 tags: [knowledge, komodo-container-management]
-updated_at: 2026-12-13T07:01:04.983483+00:00
-compacted_at: 2026-12-09T07:35:09.031693+00:00
-compacted_bullets: 21
+updated_at: 2026-12-14T07:38:28.467703+00:00
+compacted_at: 2026-12-14T07:38:28.467703+00:00
+compacted_bullets: 22
+compacted_chars: 9092
 confidence: 0.95
 ---
 
@@ -19,11 +20,14 @@ confidence: 0.95
   key auth). Swarm stacks set `swarm = "<swarm_name>"` (via Swarm manager
   `Server` nodes running `komodo-periphery`) instead of
   `server = "<server_name>"`.
-- **Core Hosting & MongoDB**: `komodo-core` (`komodo.klinker-cabin.computer`)
-  runs on `unraid-nas` alongside `komodo-mongo`, `gluetun-home`, and
-  `nginx-proxy-manager`. On resource-constrained hosts, pass
-  `--quiet --wiredTigerCacheSizeGB 0.25` to `mongo` to cap WiredTiger cache
-  around 250 MB.
+- **Core Hosting, Auth & MongoDB**: `komodo-core`
+  (`komodo.klinker-cabin.computer`) runs on `unraid-nas` alongside
+  `komodo-mongo`, `gluetun-home`, and `nginx-proxy-manager`. Core v2.4.0+
+  strictly enforces a 32-byte minimum for `KOMODO_JWT_SECRET` (e.g., 64 hex
+  chars); shorter values cause startup crash-loops (`Invalid 'jwt_secret'`),
+  HTTP 502s, and unhealthy periphery agents. On resource-constrained hosts,
+  pass `--quiet --wiredTigerCacheSizeGB 0.25` to `mongo` to cap WiredTiger
+  cache at ~250 MB.
 
 ## API & MCP Tooling
 
@@ -98,6 +102,14 @@ confidence: 0.95
   `procedure sync loop exited after max iterations` (failing the stage and
   skipping downstream stages). Run `RunSync` manually outside the procedure to
   apply self-updates cleanly.
+- **Private GitHub Pulls (`unraid-nas`)**: Both `komodo-core` and
+  `komodo-periphery` must mount `/mnt/user/docker/komodo/ssh:/root/.ssh` and
+  `/mnt/user/docker/komodo/gitconfig:/root/.gitconfig` (which rewrites
+  `https://github.com/` to `git@github.com:`). Missing mounts cause
+  `DeployStack`/`PullStack` to fail with
+  `fatal: could not read Username for https://github.com: No such device or
+address`
+  and leave a 0-byte `FETCH_HEAD` before `docker compose up` runs.
 - **Registry Rate Limits**: Transient `toomanyrequests` errors on `lscr.io` or
   GHCR during `DeployStack` cause `Compose Pull` to exit non-zero and skip
   `Compose Up`; re-running via `RunProcedure` resolves deployment once the
@@ -142,22 +154,14 @@ confidence: 0.95
   concurrent SSH `git pull` operations across stacks and ResourceSyncs;
   transient connection resets falsely flip stack state to `down` until the
   next poll cycle while containers stay healthy.
-- **Nightly Auto-Updates (03:00)**: Stacks with `auto_update = true` emit
-  transient `running -> Down` alerts at 03:00 local time when Global Auto
-  Update pulls images and recreates containers.
+- **Nightly Auto-Updates & Image Prune Window**: `GlobalAutoUpdate` runs at
+  10:00 UTC (03:00 MST), emitting transient `running -> Down` alerts as
+  `auto_update = true` stacks pull images and recreate containers. Because
+  automatic image pruning runs daily at 00:00 UTC (17:00 MST), replaced
+  dangling images stay on disk for ~14 hours, which can trigger transient disk
+  warnings on constrained root filesystems (e.g., `pi-studio`'s 13.8 GiB disk)
+  that self-resolve after pruning.
 - **Jenkins Builds on `unraid-nas`**: Transient 100% CPU alerts alongside
   ephemeral random-named `sha256:...` containers (`--log-driver=none`)
   indicate active `docker build` jobs from `jenkins-docker-agent` via the
   mounted host Docker socket.
-
-- Komodo Core v2.4.0 (`ghcr.io/moghtech/komodo-core:2`) strictly enforces a
-minimum length of 32 bytes for `KOMODO_JWT_SECRET` (e.g., 64 hex characters);
-shorter secrets cause `komodo-core` to crash-loop on startup with
-`Invalid 'jwt_secret'`, returning HTTP 502 and causing `komodo-periphery` agents
-to go unhealthy.
-
-- Komodo Core's `GlobalAutoUpdate` runs at 10:00 UTC (03:00 MST) while its
-automatic image prune runs daily at 00:00 UTC (17:00 MST), leaving replaced
-dangling images on disk for ~14 hours; on constrained root filesystems (like
-`pi-studio`'s 13.8 GiB disk), this window can trigger transient disk usage
-warnings that self-resolve after the scheduled prune.

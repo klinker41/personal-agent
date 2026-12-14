@@ -2,7 +2,7 @@
 topic: antigravity-architecture
 category: knowledge
 tags: [knowledge, antigravity, architecture, hooks, plugins, subagents]
-updated_at: 2026-12-10T07:40:13.985094+00:00
+updated_at: 2026-12-14T07:00:47.803623+00:00
 compacted_at: 2026-12-10T07:40:13.985094+00:00
 compacted_bullets: 24
 confidence: 0.95
@@ -149,3 +149,11 @@ confidence: 0.95
   Gemini Interactions API (`antigravity-preview-09-2026`), which runs isolated
   Google cloud sandboxes billed per `GEMINI_API_KEY` token rather than
   mirroring or controlling existing local clients.
+
+- Antigravity's Orchestrator Settings UI and per-turn model resolution filter
+candidate models against the orchestrator-model-roles Mendel flag (JSON with
+orchestrators and executors arrays returned by GetMendelFlags).
+- When matching orchestrator/executor candidates, the UI strips trailing effort
+suffixes (-(low|medium|high|xhigh|max)) from each modelId; manually setting
+orchestratorExecutorModel in ~/.gemini/config/config.json is ignored by the Web
+UI if the base ID is absent from the Mendel allowlist.

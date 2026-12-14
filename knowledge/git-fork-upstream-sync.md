@@ -2,7 +2,7 @@
 topic: git-fork-upstream-sync
 category: knowledge
 tags: [knowledge, git-fork-upstream-sync]
-updated_at: 2026-12-05T07:03:57.521088+00:00
+updated_at: 2026-12-14T07:00:32.520144+00:00
 confidence: 0.95
 ---
 
@@ -16,3 +16,14 @@ files under deleted feature paths.
 - When auto-stripping non-English Android res/values-* locale directories during
 upstream merges, explicitly exclude `res/values-night/` so dark-mode resource
 qualifiers are not accidentally removed.
+
+- When generating upstream sync snapshots for automated triage or LLMs, avoid
+ambiguous labels like `ahead_count`; report `upstream_commits_count` alongside
+`local_unpushed_count` (`git rev-list --count
+origin/<branch>..<branch>`) and use three-dot merge-base diff syntax (`<branch>...upstream/<branch>
+`) so diff stats reflect only upstream changes since divergence.
+
+- When running automated upstream syncs with long verification suites (e.g.,
+full Gradle builds/tests), re-check the working tree before committing or
+pushing in case another session or user introduces concurrent edits; abort
+cleanly without resetting or mixing changes if unrelated modifications appear.

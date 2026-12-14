@@ -2,7 +2,7 @@
 topic: antigravity-docker
 category: project
 tags: [project, antigravity-docker]
-updated_at: 2026-12-13T07:33:26.794905+00:00
+updated_at: 2026-12-14T07:00:47.800162+00:00
 compacted_at: 2026-12-13T07:33:26.794905+00:00
 compacted_bullets: 21
 confidence: 0.95
@@ -149,3 +149,12 @@ confidence: 0.95
   `tests/test-custom-ui.js`, and isolates state by cleaning up mock env vars
   and filesystem fixtures in `finally` blocks (`tests/test-sidecar-manager.js`,
   `tests/test-security.js`) to prevent CSRF or auth leakage between suites.
+
+- ModelsManager.getOrchestratorRoleIds() in proxy/lib/models-manager.js strips
+effort suffixes (-(low|medium|high|xhigh|max)) via EFFORT_SUFFIX_REGEX to return
+deduplicated base model IDs for enabled custom providers/models.
+- proxy/lib/proxy.js intercepts GetMendelFlags over both HTTP (proxyWebRequest)
+and /connect-websocket (handleWebSocketUpstreamMessage) via
+injectOrchestratorModelRoles(), appending enabled custom model base IDs to both
+orchestrators and executors in the orchestrator-model-roles flag while
+preserving built-in defaults first.

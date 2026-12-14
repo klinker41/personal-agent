@@ -2,7 +2,7 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-12T07:32:17.911795+00:00
+updated_at: 2026-12-14T07:00:18.047217+00:00
 compacted_at: 2026-12-12T07:32:17.911795+00:00
 compacted_bullets: 42
 confidence: 1.0
@@ -245,3 +245,9 @@ tracking `main` from `git@github.com:klinker41/antigravity-plugin.git`). Houses
     pre-filters) so shadow runs evaluate pre-mutation state. Paired runs log to
     `evals/results/shadow_runs.jsonl` and are graded by the `pro` judge via
     `python3 evals/shadow.py report --grade --days 7`.
+
+- `run_jellyfin_upstream_sync_prefilter()` in `utils/sidecar_prefilter.py` emits
+explicit `upstream_commits_count`, `local_unpushed_count` (from `git rev-list
+--count
+origin/<branch>..<branch>`, parsed to `int` with raw output/error fallback), `upstream_commits`, and `upstream_diff_stat` (using three-dot `<branch>...upstream/<branch>` merge-base syntax) instead of ambiguous `ahead_count` / `commits` / `diff_stat
+` keys.

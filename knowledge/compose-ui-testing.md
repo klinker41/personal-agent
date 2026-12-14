@@ -2,7 +2,7 @@
 topic: compose-ui-testing
 category: knowledge
 tags: [knowledge, compose-ui-testing]
-updated_at: 2026-12-08T07:37:56.486538+00:00
+updated_at: 2026-12-14T07:00:32.521119+00:00
 compacted_at: 2026-12-08T07:37:56.486538+00:00
 compacted_bullets: 15
 confidence: 0.95
@@ -84,3 +84,7 @@ confidence: 0.95
 - **Sibling Alignment**: When asserting horizontal layout bounds alignment
   between sibling composables and a Material 3 `Slider`, account for the
   thumb's touch-target overhang extending beyond the visual track bounds.
+
+- Compose screenshot test runners can occasionally fail with a transient
+EOFException on a single preview; re-running the verification suite typically
+clears it.

@@ -2,7 +2,7 @@
 topic: offline-sync-reconciliation
 category: knowledge
 tags: [knowledge, offline-sync-reconciliation]
-updated_at: 2026-12-10T07:02:52.486693+00:00
+updated_at: 2026-12-14T07:01:14.892431+00:00
 confidence: 0.95
 ---
 
@@ -24,3 +24,10 @@ flagged as toBeSynced so unsynced offline progress is not lost.
 - Track and validate a session key before applying background refresh results in
 playback progress trackers so delayed network responses cannot overwrite state
 for a newer session.
+
+- When server-side metadata (such as podcast titles) can be renamed after an
+item is downloaded for instant offline playback, overlay non-stale in-memory
+store metadata onto the local database record at playback start (preserving
+local file URIs and pending unsynced progress), then perform a non-blocking
+background fetch to apply targeted metadata-only DB updates and push live
+metadata updates to the active player.
