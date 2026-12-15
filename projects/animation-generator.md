@@ -2,7 +2,7 @@
 topic: animation-generator
 category: project
 tags: [project, animation-generator]
-updated_at: 2026-12-14T07:32:59.851565+00:00
+updated_at: 2026-12-15T07:02:39.357049+00:00
 compacted_at: 2026-12-14T07:32:59.851565+00:00
 compacted_bullets: 42
 compacted_chars: 16671
@@ -272,3 +272,8 @@ confidence: 0.95
   `SphereGeometry`, `CylinderGeometry`, and `CapsuleGeometry` looked toy-like;
   stylized 2D Canvas + WebGL2 2.5D compositing (`canvas-webgl-2d`) is preferred
   for character-driven narrative scenes.
+
+- Completed Chapter 14 (Cornelius Fudge) with 7 scenes added.
+
+- Completed Part 06 (Rage Elemental & Ceiling Rescue, Book 1 Ch. 38-39) with 6
+scenes added.

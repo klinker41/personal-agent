@@ -2,9 +2,10 @@
 topic: antigravity-docker
 category: project
 tags: [project, antigravity-docker]
-updated_at: 2026-12-14T07:00:47.800162+00:00
-compacted_at: 2026-12-13T07:33:26.794905+00:00
-compacted_bullets: 21
+updated_at: 2026-12-15T07:31:33.088273+00:00
+compacted_at: 2026-12-15T07:31:33.088273+00:00
+compacted_bullets: 23
+compacted_chars: 10402
 confidence: 0.95
 ---
 
@@ -55,6 +56,18 @@ confidence: 0.95
   (`/gateway/v1`) uses bearer token auth decoupled from browser cookies, hybrid
   polling (60s passive, 2s burst for 10s), and immediate turn-completion pushes
   to clear UI spinners.
+- **OpenAI-Compatible API & Key Management:** Hashed API keys managed via
+  `proxy/lib/api-keys-manager.js`, `/api-keys` UI (`proxy/lib/pages.js`:
+  generate, label, revoke), and a sidebar shortcut (`ui-injection.js`).
+  `proxy/lib/openai-api.js` exposes `GET /v1/models` and
+  `/v1/chat/completions`, routing via `antigravity/<workspace-slug>/<model-id>`
+  (with `X-Antigravity-Project` header fallback), with SSE `: keepalive`
+  streaming, `transcript_full.jsonl` extraction, and auto-archiving.
+  `waitForConversationIdle` uses descendant-aware polling (recursively checking
+  `ListConversations` across children/grandchildren plus an 8000ms
+  `DEFAULT_SUBAGENT_SETTLE_MS` handoff window) so parent turns pausing for
+  subagents do not return prematurely, and `DEFAULT_TIMEOUT_MS` is 2,400,000 ms
+  (40 minutes) for long multi-stage agentic runs.
 - **UI Injection & Styling (`proxy/lib/ui-injection.js`, `proxy/custom.css`):**
   - *Assets:* Passes upstream assets (`/compiled_tailwind.css`, `/jetbox.css`,
     `/main.js`) unmodified; serves `proxy/custom.css` at `/custom.css`, inlines
@@ -86,9 +99,8 @@ confidence: 0.95
     `-webkit-mask-position` / `mask-position` on `.animate-shimmer-text`
     (`100% 0` to `0% 0` over 68% of a 1.9s loop), and preserves
     `prefers-reduced-motion: reduce` and `.no-animations` fallbacks. Still
-    needed as of `agy` 1.5.30 (upstream still ships counter-translating
-    mask/track keyframes; verify via `compiled_tailwind.css`/`main.js` on port
-    4402 or the `agy` binary when checking if removable).
+    needed as of `agy` 1.5.30 (verify via `compiled_tailwind.css`/`main.js` on
+    port 4402 or the `agy` binary before removing).
 
 ## Translation Proxy & Transcoding
 - **Activation & Routing (`proxy/translation-proxy.js`):** Native streaming
@@ -117,6 +129,15 @@ confidence: 0.95
   upgrade legacy `MODEL_PLACEHOLDER_M*` IDs in-place, and track non-custom
   `existingEnums` via `isExistingCustomModel` to prevent enum collisions or
   duplication.
+- **Orchestrator Model Roles:** `ModelsManager.getOrchestratorRoleIds()`
+  (`proxy/lib/models-manager.js`) strips effort suffixes
+  (`-(low|medium|high|xhigh|max)`) via `EFFORT_SUFFIX_REGEX` to return
+  deduplicated base model IDs for enabled custom providers/models.
+  `proxy/lib/proxy.js` intercepts `GetMendelFlags` over both HTTP
+  (`proxyWebRequest`) and `/connect-websocket`
+  (`handleWebSocketUpstreamMessage`) via `injectOrchestratorModelRoles()`,
+  appending enabled custom base IDs to `orchestrators` and `executors` in the
+  `orchestrator-model-roles` flag while preserving built-in defaults first.
 - **Transcoding (`proxy/lib/transcoder.js`):** `sanitizeToolCallArgs`
   normalizes streaming and unary tool arguments, coercing stringified booleans
   and integers to native types, stripping `ArtifactMetadata` outside
@@ -149,12 +170,3 @@ confidence: 0.95
   `tests/test-custom-ui.js`, and isolates state by cleaning up mock env vars
   and filesystem fixtures in `finally` blocks (`tests/test-sidecar-manager.js`,
   `tests/test-security.js`) to prevent CSRF or auth leakage between suites.
-
-- ModelsManager.getOrchestratorRoleIds() in proxy/lib/models-manager.js strips
-effort suffixes (-(low|medium|high|xhigh|max)) via EFFORT_SUFFIX_REGEX to return
-deduplicated base model IDs for enabled custom providers/models.
-- proxy/lib/proxy.js intercepts GetMendelFlags over both HTTP (proxyWebRequest)
-and /connect-websocket (handleWebSocketUpstreamMessage) via
-injectOrchestratorModelRoles(), appending enabled custom model base IDs to both
-orchestrators and executors in the orchestrator-model-roles flag while
-preserving built-in defaults first.

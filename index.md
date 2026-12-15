@@ -15,6 +15,7 @@ Top-level catalog mapping memory topics to structured notes.
   habits, conventions, and global guidelines.
 
 ## Projects
+- [Knowledge-Base](file:///workspace/personal-agent/projects/knowledge-base.md)
 - [Jellyfin-Client-Workspace-Jellyfin-Clien](file:///workspace/personal-agent/projects/jellyfin-client-workspace-jellyfin-clien.md)
 - [Inverter-Dashboard](file:///workspace/personal-agent/projects/inverter-dashboard.md)
 - [Jellyfin-Client](file:///workspace/personal-agent/projects/jellyfin-client.md)
@@ -32,6 +33,7 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Agentic-Kb-Design](file:///workspace/personal-agent/knowledge/agentic-kb-design.md)
 - [Crowdsec-Unifi-Bouncer](file:///workspace/personal-agent/knowledge/crowdsec-unifi-bouncer.md)
 - [Webgl-Swiftshader-Optimization](file:///workspace/personal-agent/knowledge/webgl-swiftshader-optimization.md)
 - [Rsync-Ssh-Backups](file:///workspace/personal-agent/knowledge/rsync-ssh-backups.md)

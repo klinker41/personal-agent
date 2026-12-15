@@ -2,9 +2,10 @@
 topic: media-generator
 category: projects
 tags: [project, media-generator, movie-generator, podcast-generator, bun, hono]
-updated_at: 2026-12-09T07:02:07.311285+00:00
-compacted_at: 2026-12-07T07:37:01.508230+00:00
-compacted_bullets: 16
+updated_at: 2026-12-15T07:32:16.268867+00:00
+compacted_at: 2026-12-15T07:32:16.268867+00:00
+compacted_bullets: 17
+compacted_chars: 8863
 confidence: 0.95
 ---
 
@@ -12,35 +13,36 @@ confidence: 0.95
 
 ## Model Configuration & Selection
 - **Centralized Model IDs:** Default generative model IDs are exported
-  constants in `shared/models.ts`, `backend/src/config/models.ts`, and
-  `.env.example` (plus `docker-compose.yml` for `TEXT_MODEL`) without
-  `models/` prefixes: `DEFAULT_TEXT_MODEL` (`gemini-4-neon`, overridable via
-  `TEXT_MODEL`; base model ID without a thinking-level suffix per Gemini REST
-  API), `DEFAULT_IMAGE_MODEL` (`gemini-3-pro-image`), `DEFAULT_AUDIO_MODEL`
+  constants in `shared/models.ts` and `backend/src/config/models.ts` (mirrored
+  in `.env.example`, `docker-compose.yml`, and `README.md`) without `models/`
+  prefixes: `DEFAULT_TEXT_MODEL` (`gemini-4-neon`, overridable via
+  `TEXT_MODEL`; base ID without a thinking-level suffix per Gemini REST API),
+  `DEFAULT_IMAGE_MODEL` (`gemini-nano-banana-3`, from the
+  `gemini-nano-banana-*` family), `DEFAULT_AUDIO_MODEL`
   (`gemini-3.8-flash-tts`), `DEFAULT_VIDEO_MODEL` (`gemini-omni-1.1-flash`),
   and `DEFAULT_MUSIC_MODEL` (`lyria-3-clip-preview`).
 - **Thinking & Output Formats:** Text generation (`GeminiService.generateText`
   in `backend/src/services/gemini.ts`, `audiobookGenerator.ts`,
-  `bookGenerator.ts`, `movieGemini.ts`) omits `thinkingConfig` so requests use
-  `gemini-4-neon`'s default `'high'` thinking level. Podcast scripts
-  (`gemini.ts`) parse raw text split on `'---'`; JSON calls (speaker profiles
-  in `gemini.ts`, book bibles/outlines in `bookGenerator.ts`, screenplays in
-  `movieGemini.ts`) set `responseMimeType: 'application/json'` without
-  `responseJsonSchema`.
+  `bookGenerator.ts`, `movieGemini.ts`) omits `thinkingConfig` to use
+  `gemini-4-neon`'s default `'high'` thinking level. JSON calls (speaker
+  profiles in `gemini.ts`, book bibles/outlines in `bookGenerator.ts`,
+  screenplays in `movieGemini.ts`) set `responseMimeType: 'application/json'`
+  without `responseJsonSchema`.
 - **Selection Policy:** Permits stable or preview `gemini-*` and `lyria-*`
   releases; strictly excludes experimental (`exp`, `experimental`) and alias
   (`latest`) models.
 
 ## Architecture, Deployment & Storage
 - **Runtime Stack & Deployment:** Deployed in the `nas-ai` Komodo stack on
-  `unraid-nas` (`jklinker/media-generator:latest`, port `4401`, tracked by
-  Uptime Kuma's `Media Generator` monitor) on `oven/bun:alpine` (Bun, Hono,
-  CLI `ffmpeg`). Serves a React SPA, REST APIs, audio streaming, and movie
-  pipelines (`movieGemini.ts`, `moviePipeline.ts`, `MovieStore`). Minimizes
-  dependencies (`jsonwebtoken`, `cron-parser@4.9.0`), using `hono/cors`,
-  `Bun.password`, and `bun test` (`app.request()`). `/assets/*` guards against
-  directory traversal, serving `generated_assets/` with fallback to
-  `frontend/dist/assets/`.
+  `unraid-nas` (`192.168.1.95`) as `jklinker/media-generator:latest` on port
+  `4401`, served at `https://media-generator.klinker-cabin.computer` and
+  tracked by Uptime Kuma's `Media Generator` monitor. Runs on `oven/bun:alpine`
+  (Bun, Hono, CLI `ffmpeg`), serving a React SPA, REST APIs, audio streaming,
+  and movie pipelines (`movieGemini.ts`, `moviePipeline.ts`, `MovieStore`).
+  Minimizes dependencies (`jsonwebtoken`, `cron-parser@4.9.0`), using
+  `hono/cors`, `Bun.password`, and `bun test` (`app.request()`). `/assets/*`
+  guards against directory traversal, serving `generated_assets/` with fallback
+  to `frontend/dist/assets/`.
 - **Task Queues & Crash Recovery:** `JobQueue`, `AudiobookQueue`, and
   `BookQueue` extend `BaseTaskQueue` with FIFO re-entrancy guards alongside
   `PodcastScheduler`. Startup runs `BookStore.recoverStuckM4bBuilds()` for
@@ -80,21 +82,37 @@ confidence: 0.95
   `[object Object]` serialization.
 
 ## Podcast Pipeline & Integrations
-- **Generation & Ad Insertion:** Gemini (`TEXT_MODEL`, `IMAGE_MODEL`,
+- **Generation, Prompts & Ad Insertion:** Gemini (`TEXT_MODEL`, `IMAGE_MODEL`,
   `AUDIO_MODEL`) produces scripts, 1:1 cover art, and multi-speaker TTS with
-  FFmpeg ID3v2 tags. `formatAdReads()` (`generator.ts`) evenly spaces
+  FFmpeg ID3v2 tags. Script parsing expects 3 raw text sections delimited by
+  `'---'`; missing-delimiter errors are isolated LLM formatting glitches (not
+  outages when health checks pass) resolved by retrying the episode.
+  `formatAdReads()` (`generator.ts`) evenly spaces
   `ad_reads?: string[] | null` (`PodcastForm.tsx` / `podcasts.ts`) at
-  `k / (N + 1)` intervals.
-- **Script Accuracy Audit:** Always-on, Google Search-grounded audit pass
-  (`backend/src/services/scriptAuditor.ts`) runs in `PodcastGenerator.run()`
-  after `generateText()` and before `generateCoverImage()`/`generateAudio()`.
-  Targets book/chapter boundary bleed, canon/character attribution, factual
-  accuracy, and summary consistency (ignoring host banter, opinions, `Music:`
-  cues, and ad reads), applying surgical patches only for high/medium issues
-  with an 80% word-count truncation guard and preserving
-  `script_draft.txt`/`summary_draft.txt` when revised. Logs `step_id: 'audit'`,
-  emits `audit_completed` SSE events, and renders as `podcast_audit` in
-  `PodcastPipelineFlowchart.tsx`, `StepInspector.tsx`, and
+  `k / (N + 1)` intervals. In `PodcastPipelineFlowchart.tsx`, `PENDING`
+  episodes display raw `podcast.base_prompt` until script generation starts and
+  `generator.ts` persists the assembled `episode.prompt_used` via
+  `buildPrompt`.
+- **Custom OpenAI-Compatible Script Provider:**
+  `backend/src/services/openaiScriptClient.ts` supports delegating script
+  generation to custom OpenAI-compatible endpoints (e.g., Antigravity's
+  `/v1/chat/completions`) with SSE streaming, keepalive handling, JSON
+  fallback, fence stripping, and masked API key storage.
+  `DEFAULT_OPENAI_SCRIPT_TIMEOUT_MS` is `2,400,000` ms (2400s), leaving
+  Gemini's `DEFAULT_TEXT_TIMEOUT_MS` unchanged.
+- **Script Accuracy Audit:** Google Search-grounded audit pass
+  (`backend/src/services/scriptAuditor.ts`) runs by default in
+  `PodcastGenerator.run()` after `generateText()` and before
+  `generateCoverImage()`/`generateAudio()`, unless disabled via the per-podcast
+  `disable_script_audit` toggle. Targets book/chapter boundary bleed,
+  canon/character attribution, factual accuracy, and summary consistency
+  (ignoring host banter, opinions, `Music:` cues, and ad reads; the >5
+  consecutive verbatim words rule was removed from `generator.ts` and
+  `scriptAuditor.ts` in favor of natural paraphrasing). Applies surgical
+  patches only for high/medium issues with an 80% word-count truncation guard,
+  preserving `script_draft.txt`/`summary_draft.txt` when revised. Logs
+  `step_id: 'audit'`, emits `audit_completed` SSE events, and renders as
+  `podcast_audit` in `PodcastPipelineFlowchart.tsx`, `StepInspector.tsx`, and
   `EpisodePipelinePage.tsx`.
 - **Deduplication & Matching:** `EpisodeStore.deduplicate()`
   (`backend/src/index.ts`) drops duplicate paths and titles, favoring longer
@@ -129,10 +147,3 @@ confidence: 0.95
   `SLACK_WEBHOOK_URL`, sender `podcast-generator`) build canonical RSS URLs
   from `BASE_URL` or fallback port. Notification and generation tests must mock
   `NotificationManager.prototype.notify` to prevent live dispatches.
-
-- Workspace Dependency CVE Sweeper patched 6 advisories (including ws and
-cross-spawn) in commit acd084a on main.
-
-- DEFAULT_IMAGE_MODEL is configured in shared/models.ts (and mirrored in
-.env.example, docker-compose.yml, and README.md) and now uses the
-gemini-nano-banana-* model family (gemini-nano-banana-3).

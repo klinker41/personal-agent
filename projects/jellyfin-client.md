@@ -2,7 +2,7 @@
 topic: jellyfin-client
 category: project
 tags: [project, jellyfin-client]
-updated_at: 2026-12-14T07:37:54.790612+00:00
+updated_at: 2026-12-15T07:00:59.221067+00:00
 compacted_at: 2026-12-14T07:37:54.790612+00:00
 compacted_bullets: 28
 compacted_chars: 23506
@@ -373,3 +373,14 @@ confidence: 0.95
   IDs separately from manual downloads, deletes completed items via
   `PlayedItemEventBus`, and checks cross-user references before deleting shared
   `shows/` or `music/` directories.
+
+- Full Gradle verification suite includes `ktfmtCheck`,
+`checkCancellationRethrow`, `checkItemProjection`, `compileDebugKotlin`,
+`testDebugUnitTest`, `:app:lintDebug`, and
+`:app:testDebugScreenshotTestDefaultTestSuite`.
+- Fork intentionally omits upstream features and locales
+(`HomeSectionsRepository.kt`, `LastFmRepository.kt`,
+`WikidataAwardsRepository.kt`, `AbsRewindViewModel.kt`, `LicensesScreen.kt`,
+`values-ru`, `values-sv`) while preserving fork-specific offline, download, and
+speed-store support in `JellyfinAudiobookLoader.kt` and
+`JellyfinAudiobookStarter.kt`.
