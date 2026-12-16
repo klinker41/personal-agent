@@ -2,7 +2,7 @@
 topic: gradle-build-cache
 category: knowledge
 tags: [knowledge, gradle-build-cache]
-updated_at: 2026-11-26T07:01:49.073325+00:00
+updated_at: 2026-12-16T07:00:54.194949+00:00
 confidence: 0.95
 ---
 
@@ -17,3 +17,9 @@ confidence: 0.95
 Debian) and JDK patch versions (matching on major JDK version such as Temurin
 21), allowing cross-container cache hits for KSP, Kotlin compilation, Lint, and
 unit tests whenever `compileSdk` and `build-tools` versions match.
+
+- Maven Central (`repo.maven.apache.org`) rate-limits by IP
+(`429 Too Many Requests`), which can cause uncached Gradle dependency fetches on
+GitHub-hosted `ubuntu-latest` runners (shared egress IP pools) to fail after
+dependency bumps; dedicated self-hosted runners with a persistent local Gradle
+cache avoid this.

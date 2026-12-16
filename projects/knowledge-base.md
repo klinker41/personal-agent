@@ -2,7 +2,7 @@
 topic: knowledge-base
 category: project
 tags: [project, knowledge-base]
-updated_at: 2026-12-15T07:01:55.394263+00:00
+updated_at: 2026-12-16T07:02:07.070210+00:00
 confidence: 0.95
 ---
 
@@ -37,3 +37,14 @@ rounds.
 - Removed the >5 consecutive verbatim words restriction from kb-research and
 podcast-script-writer skills to avoid wasted n-gram checks and full script
 rewrites on harmless titles/phrases.
+
+- Enhanced scripts/extract_epub.py (plus src/types.ts and src/corpus.ts) with
+corpus-agnostic support for NBSP-normalized headings, spelled-out/dash-wrapped
+English chapter numbers, play/screenplay scene headers (Act N, Scene M / Scene
+N), Foreword/Introduction front-story items, --start-pattern/start_patterns, and
+trailing next-book preview cutoffs—keeping zero series-specific logic in src/ or
+scripts/.
+- Added the harry-potter corpus (corpora/harry-potter/corpus.json) covering 14
+Wizarding World EPUBs from Unraid /mnt/user/media/Books/J.K. Rowling (7 core
+novels, companion books, Wizarding Archive, Cursed Child, and Fantastic Beasts
+screenplays; 397 entries).

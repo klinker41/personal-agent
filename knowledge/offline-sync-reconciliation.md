@@ -2,7 +2,7 @@
 topic: offline-sync-reconciliation
 category: knowledge
 tags: [knowledge, offline-sync-reconciliation]
-updated_at: 2026-12-14T07:01:14.892431+00:00
+updated_at: 2026-12-16T07:00:26.275509+00:00
 confidence: 0.95
 ---
 
@@ -31,3 +31,10 @@ store metadata onto the local database record at playback start (preserving
 local file URIs and pending unsynced progress), then perform a non-blocking
 background fetch to apply targeted metadata-only DB updates and push live
 metadata updates to the active player.
+
+- When real-time WebSocket event streams are lifecycle-scoped to the foreground
+(e.g., repeatOnLifecycle(Lifecycle.State.STARTED)), background change events are
+missed; downstream sync managers should subscribe to reconnect/resync bus events
+and foreground resume with a minimum away duration plus deduplication against
+recent/in-flight syncs to prevent WorkManager ExistingWorkPolicy.REPLACE
+thrashing.

@@ -2,7 +2,7 @@
 topic: lyria-music-generation
 category: knowledge
 tags: [knowledge, lyria-music-generation]
-updated_at: 2026-10-21T06:02:50.019846+00:00
+updated_at: 2026-12-16T07:01:41.241872+00:00
 confidence: 0.95
 ---
 
@@ -27,3 +27,11 @@ confidence: 0.95
 
 - Lyria music models (e.g., `models/lyria-3-clip-preview`) are cataloged under
 the Gemini REST API `v1beta/models` endpoint alongside Gemini models.
+
+- lyria-4 is API-compatible with the Gemini Interactions API
+(client.interactions.create) and returns 48 kHz 192 kbps stereo MP3 by default
+(up from 44.1 kHz on lyria-3-clip-preview).
+- Unlike lyria-3-clip-preview (fixed 30-second clips), lyria-4 has no short-clip
+mode; it generates full-length tracks (~45 seconds up to 5 minutes) using a
+compositional song plan ("thinking": true) and costs ~2.5x more for short
+intro/outro bumper use cases.

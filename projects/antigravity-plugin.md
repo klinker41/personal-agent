@@ -2,9 +2,10 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-14T07:00:18.047217+00:00
-compacted_at: 2026-12-12T07:32:17.911795+00:00
+updated_at: 2026-12-16T07:33:53.860599+00:00
+compacted_at: 2026-12-16T07:33:53.860599+00:00
 compacted_bullets: 42
+compacted_chars: 15078
 confidence: 1.0
 ---
 
@@ -143,6 +144,9 @@ tracking `main` from `git@github.com:klinker41/antigravity-plugin.git`). Houses
     repos untouched and alerting Slack on unknown codenames. Image category
     exempts `gemini-nano-banana-*` from `nano` exclusion, tracking highest
     version (preferring stable over preview) alongside Pro `-image` models.
+    Scopes `DEFAULT_MUSIC_MODEL` upgrades to `lyria-*-clip` variants (not
+    full-length Lyria models); `DEFAULT_DECISION_MODEL` in
+    `utils/decisions_client.py` is `gemini-decision-2`.
   - `submodule-updater` (Mondays 15:00 UTC): updates `vendor/agent-skills`.
 - **Homelab & Maintenance:**
   - `dangling-container-cleaner` (`0 5,17 * * *`): runs
@@ -156,10 +160,15 @@ tracking `main` from `git@github.com:klinker41/antigravity-plugin.git`). Houses
     drops retired `rsync-backup` container checks on `unraid-seedbox` and
     `unraid-aibox` while retaining disk usage checks.
   - `jellyfin-upstream-sync` (`0 */12 * * *`): pre-filters via
-    `utils/sidecar_prefilter.py` (`jellyfin-upstream-sync` mode) to merge
-    `MakD/AFinity` into `jellyfin-client` (zero tokens if no upstream commits).
-    Auto-discards modify/delete conflicts and non-English Weblate locales
-    (except `values-night/`) via `git rm -f`, and checks
+    `run_jellyfin_upstream_sync_prefilter()` in `utils/sidecar_prefilter.py`
+    (zero tokens if no upstream commits), emitting explicit
+    `upstream_commits_count`, `local_unpushed_count` (`git rev-list --count
+    origin/<branch>..<branch>`, parsed to `int` with raw/error fallback),
+    `upstream_commits`, and `upstream_diff_stat`
+    (`<branch>...upstream/<branch>` three-dot merge-base diff). Merges
+    `MakD/AFinity` into `jellyfin-client`, auto-discards modify/delete
+    conflicts and non-English Weblate locales (except `values-night/`) via
+    `git rm -f`, and checks
     `git diff --diff-filter=A --name-only "$PRE_MERGE_HEAD"` post-merge to
     remove new upstream files in deleted feature paths. Runs full Gradle suite
     (`ktfmtCheck`, `checkCancellationRethrow`, `checkItemProjection`,
@@ -245,9 +254,3 @@ tracking `main` from `git@github.com:klinker41/antigravity-plugin.git`). Houses
     pre-filters) so shadow runs evaluate pre-mutation state. Paired runs log to
     `evals/results/shadow_runs.jsonl` and are graded by the `pro` judge via
     `python3 evals/shadow.py report --grade --days 7`.
-
-- `run_jellyfin_upstream_sync_prefilter()` in `utils/sidecar_prefilter.py` emits
-explicit `upstream_commits_count`, `local_unpushed_count` (from `git rev-list
---count
-origin/<branch>..<branch>`, parsed to `int` with raw output/error fallback), `upstream_commits`, and `upstream_diff_stat` (using three-dot `<branch>...upstream/<branch>` merge-base syntax) instead of ambiguous `ahead_count` / `commits` / `diff_stat
-` keys.

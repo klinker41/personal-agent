@@ -2,10 +2,10 @@
 topic: animation-generator
 category: project
 tags: [project, animation-generator]
-updated_at: 2026-12-15T07:02:39.357049+00:00
-compacted_at: 2026-12-14T07:32:59.851565+00:00
-compacted_bullets: 42
-compacted_chars: 16671
+updated_at: 2026-12-16T07:33:14.644047+00:00
+compacted_at: 2026-12-16T07:33:14.644047+00:00
+compacted_bullets: 41
+compacted_chars: 16680
 confidence: 0.95
 ---
 
@@ -13,18 +13,20 @@ confidence: 0.95
 
 ## Architecture & Repo Layout
 
-- Repo on `unraid-nas` (`/mnt/user/ai/animation-generator`), bind-mounted via
-  `stacks/unraid-nas/ai/compose.yaml` to `/workspace/animation-generator`.
-- Multi-style layout: style-agnostic pipeline (rendering, audio, subtitles,
+- **Repo & mount**: `unraid-nas` (`/mnt/user/ai/animation-generator`),
+  bind-mounted via `stacks/unraid-nas/ai/compose.yaml` to
+  `/workspace/animation-generator`. Headless sidecars skip
+  `update_steps`/`update_focus`.
+- **Multi-style layout**: style-agnostic pipeline (rendering, audio, subtitles,
   stitching, kinematics, auditing) at repo root; art-style primitives/rules in
   `.agents/skills/`. Register new styles in
   `.agents/skills/scene-audit/SKILL.md`, `AGENTS.md`, and `README.md`.
-- Assets are programmatic TypeScript SVG modules rasterized via
+- **Assets & fonts**: programmatic TypeScript SVG modules rasterized via
   `@resvg/resvg-js` (no image models). Static TTFs in `resources/fonts/`
   (`Cinzel{,-Bold}.ttf` 400/700; `Outfit{,-SemiBold,-Bold,-ExtraBold}.ttf`
   400/600/700/800) replace variable fonts for popups, HUDs,
   `title-card-stage.ts`, and Canvas 2D.
-- Project layout (`projects/<slug>/`): `project.json`, `chapters/` or
+- **Project layout (`projects/<slug>/`)**: `project.json`, `chapters/` or
   `parts.json` + `parts/<NN>-<slug>.md`, `voices.json`, `soundtrack.json`
   (ambience + Lyria cues), `assets/{characters,props,sets}/*.ts`,
   `scenes/<slug>/` (`script.json`, `scene.ts`, `timeline.json`,
@@ -36,32 +38,32 @@ confidence: 0.95
   Skipped for HP; DCC Books 1–8 (NAS `Books/Matt Dinniman` -> `source/epubs/`)
   ground v2+ blueprints, script regeneration, and part audits.
 - **Movie symlinking (`scripts/link_movies.ts`, `tests/link-movies.test.ts`)**:
-  manages top-level `movies/` (`.gitkeep`, Jellyfin import) with sanitized
-  titles (`:` -> ` - `, e.g., `Dungeon Crawler Carl - Floor 1.mkv`).
-  In-progress projects link `output/{parts,chapters}/` MKVs to
-  `movies/<Title>/{Part,Chapter} <NN> - <Title>.mkv` (highest resolution:
+  manages `movies/` (`.gitkeep`, Jellyfin import) with sanitized titles
+  (`:` -> ` - `, e.g., `Dungeon Crawler Carl - Floor 1.mkv`). In-progress
+  projects link `output/{parts,chapters}/` MKVs to
+  `movies/<Title>/{Part,Chapter} <NN> - <Title>.mkv` (highest res:
   `4k` > `1440p` > `1080p` > `720p`, pruning stale links); completed projects
   (all parts/chapters `completed` with non-empty `scenes` and
   `output/movie.mkv`) link `../projects/<slug>/output/movie.mkv` to
-  `movies/<Title>.mkv` and clean part links and empty `movies/<Title>/` dirs
-  without overwriting non-symlinks, foreign links, or real `.mkv` files.
-- Headless sidecars skip `update_steps`/`update_focus`.
+  `movies/<Title>.mkv` and clean part links/empty dirs without overwriting
+  non-symlinks, foreign links, or real `.mkv` files.
 
 ## Active Projects
 
 - `philosophers-stone`: complete (17/17 chapters, 103 scenes).
-- `chamber-of-secrets`: 13/18 UK chapters complete (through Ch. 13 *The Very
-  Secret Diary*); advances 7-book HP lineup via committed `chapters.json` and
-  `auditBackgroundContinuity` in `tests/<movie-slug>.test.ts`.
+- `chamber-of-secrets`: 15/18 UK chapters complete (through Ch. 15 *Aragog*,
+  after Ch. 14 *Cornelius Fudge*); advances 7-book HP lineup via committed
+  `chapters.json` and `auditBackgroundContinuity` in
+  `tests/<movie-slug>.test.ts`.
 - DCC v1: `dcc-floor-1` complete (11/11 parts, 60 scenes; Book 1 Ch. 1–27);
   `dcc-floor-2` complete (11/11 parts; Book 1 Ch. 28–47 + Epilogue);
-  `dcc-floor-3` 4/13 parts complete (22 scenes, through Part 04 *The Medium
-  Skyfowl Murders*, Book 2 Ch. 7–8; incl. Part 03 *Grimaldi's Traveling
-  Circus*, Ch. 5–6).
+  `dcc-floor-3` 4/13 parts (22 scenes, through Part 04 *The Medium Skyfowl
+  Murders*, Book 2 Ch. 7–8; Part 03 *Grimaldi's Traveling Circus*, Ch. 5–6).
 - DCC v2: `dcc-floor-1-v2` complete (12/12 parts, through Book 1 Ch. 26–27 /
-  scene 66); `dcc-floor-2-v2` 3/11 parts complete (Part 01 *After Hours with
-  Odette*, Part 02 *Floor Two & Boss Loot*, Part 03 *Rev-Up Moonshine &
-  Laminaks*).
+  scene 66); `dcc-floor-2-v2` 7/11 parts complete (through Part 07 *The MOAB &
+  Stairwell Pit*, Book 1 Ch. 40; earlier parts incl. *After Hours with Odette*,
+  *Floor Two & Boss Loot*, *Rev-Up Moonshine & Laminaks*, and Part 06 *Rage
+  Elemental & Ceiling Rescue*, Ch. 38–39).
 - `neutron-star-demo`: 4K `kurzgesagt-animation` reference ("Inside a Neutron
   Star") defining `kurzgesagt-bird.ts` (`scientist`, `astronaut`, `citizen`)
   and `cosmic-stage.ts`.
@@ -72,13 +74,13 @@ confidence: 0.95
 - **720p-first workflow**: iterate, run Gate 2 QA, `bun test`, and
   `self-review-commit` at `720p` (`1280x720`, matching
   `DEFAULT_STAGE_WIDTH`/`DEFAULT_STAGE_HEIGHT`), deferring `4K` (`3840x2160`
-  HEVC) until gates and review pass. Cuts pixels 9x, keeps `SvgWorkerPool`
-  active (`width > 640`), outputs identical `640x360` `qa_sheet.png` and
+  HEVC) until gates/review pass. Cuts pixels 9x, keeps `SvgWorkerPool` active
+  (`width > 640`), outputs identical `640x360` `qa_sheet.png` and
   `640x360 @ 12fps` `qa_proxy.mp4`, and speeds renders (~9.07s vs.
   ~10.67–18.47s/video-sec).
 - **Skipping & render lock**: `scripts/render_scene.ts --skip-existing` checks
   dimensions via `probeMedia()`, auto re-rendering `720p` drafts on
-  `--resolution 4k`. A shared container render lock serializes 4K batches,
+  `--resolution 4k`. Shared container render lock serializes 4K batches,
   4K/1080p stitching, Gate 3 audits, `tests/pipeline.test.ts`, and
   `tests/<project>.test.ts`.
 - **Stitching (`scripts/stitch_movie.ts`)**: builds 4K HEVC `output/movie.mkv`
@@ -87,12 +89,12 @@ confidence: 0.95
   `stitchSingleTarget`; recognizes `scene.canvas.ts`). Reuses
   `.stitch-cache/movie` to stream-copy video on 4K audio re-mixes;
   `--chapter`/`--part` default to `1080p` HEVC at
-  `output/{chapters,parts}/<NN>-<slug>-1080p.mkv` with temp cache cleaned in
-  `finally` and 4 decode threads for `norm_*`.
-- **Rebuild & publish checks**: after rigging/primitive edits, refresh
-  turnaround sheets, re-render all scenes, re-stitch `output/movie.mkv`, then
-  run `audit_project.ts --check-movie --resolution 4k`, spot-check
-  `qa_sheet.png`, run `link_movies.ts`, and run `bun test`.
+  `output/{chapters,parts}/<NN>-<slug>-1080p.mkv` (temp cache cleaned in
+  `finally`, 4 decode threads for `norm_*`).
+- **Rebuild & publish**: after rigging/primitive edits, refresh turnaround
+  sheets, re-render all scenes, re-stitch `output/movie.mkv`, run
+  `audit_project.ts --check-movie --resolution 4k`, spot-check `qa_sheet.png`,
+  run `link_movies.ts`, and run `bun test`.
 
 ## Art Styles, Engines & Scene APIs
 
@@ -107,11 +109,11 @@ confidence: 0.95
   full-color, scene-driven adult comic style (not noir-only) with sculpted
   cubic-Bézier anatomy (`primitives.ts`), 2-point perspective, ink hatching,
   scene color scripts, `buildBarefootPath` merged into `renderGraphicLeg` (no
-  barefoot ankle seams), `frontBarefootBounds`, and enlarged
-  `renderSystemHudPanel` (explicit `height` required). Staging: 60–110s scenes
-  (~120–220 words, 6–12+ beats incl. reaction/breathing), 5–10s multi-shot cuts
-  (no static wide >10s), dense FG/MG/BG sets, `angle: 'side'` rigs for
-  horizontal walks, and signed `worldX` stride.
+  ankle seams), `frontBarefootBounds`, and enlarged `renderSystemHudPanel`
+  (explicit `height` required). Staging: 60–110s scenes (~120–220 words,
+  6–12+ beats incl. reaction/breathing), 5–10s multi-shot cuts (no static wide
+  >10s), dense FG/MG/BG sets, `angle: 'side'` rigs for horizontal walks, signed
+  `worldX` stride.
 - **`kurzgesagt-animation`** (`.agents/skills/kurzgesagt-animation/SKILL.md`):
   lineless flat-vector SVG; `primitives.ts` exports `KURZ_PALETTES`,
   `KURZ_BIRD_COLORWAYS`, and `renderKurz{Defs,Bird,Sphere,Cloud,Starfield,`
@@ -123,8 +125,8 @@ confidence: 0.95
   `render_canvas_scene}.ts`), previewed with `scripts/preview_canvas.ts`.
   Supports `screenSpace` HUD planes, bounded 2.5D camera helpers
   (`stagePointToScreen`, `buildBoundedCamera25D`), bundled fonts, `--qa-only`
-  contact sheets, `--concurrency 1..4`, and multi-scene `--ref-qa`. Defaults
-  final renders to `1080p` (`DEFAULT_CANVAS_RESOLUTION = '1080p'` in
+  contact sheets, `--concurrency 1..4`, multi-scene `--ref-qa`. Defaults final
+  renders to `1080p` (`DEFAULT_CANVAS_RESOLUTION = '1080p'` in
   `scripts/common.ts`, overridable via `--resolution`/`--res`); SVG skills
   default to `4k` (`DEFAULT_RESOLUTION = '4k'`).
 - **Humanoid arm/hand primitives** (`tests/graphic-novel.test.ts`):
@@ -141,8 +143,8 @@ confidence: 0.95
   locomotion telemetry (`worldX`, `facing`, `walkPhase`, `walkAmount`,
   `stepSpanPx`) and cutaway metadata; anchor `scene.ts` cutoffs/cutaways to
   `beatStart`/`beatEnd` (not hardcoded timestamps) to survive TTS re-synthesis;
-  `parabolicArc(...)` requires 6 args and returns `{ x, y, tangentDeg }`
-  (fewer args yield `NaN`—assert mid-flight timestamps in scene tests);
+  `parabolicArc(...)` requires 6 args and returns `{ x, y, tangentDeg }` (fewer
+  args yield `NaN`—assert mid-flight timestamps in scene tests);
   `visibleWorldIndexRange` returns `{ firstIndex, lastIndex }`; `GraphicShaft`
   takes `xTop`, `widthTop`, `xBot`, `widthBot`.
 
@@ -199,44 +201,43 @@ confidence: 0.95
 - **Pre-review audit (`scripts/audit_project.ts`,
   `tests/audit-project.test.ts`)**: validates `script.json` against
   `voices.json`, `soundtrack.json`, beat IDs, `dissolve` overlaps, and
-  `audio_synth.py`-compatible specs (`music: false`, inline music `prompt`,
-  stinger SFX `{ type: "stinger", prompt }`, `ambience: "synth:<name>"`,
-  library paths, object ambience forms). Probes `scene.mkv`/`output/movie.mkv`
-  streams, subtitles, durations, and on-disk
-  `qa_sheet.png`/`qa_proxy.mp4`/`sound_manifest.json` stem paths; uses FFmpeg
-  `volumedetect` (`parseVolumedetect`, `measureAudioVolume`) to flag silent
-  tracks, clipping, resolution mismatches, stale `movie.mkv`, and `>6 dB`
-  loudness jumps.
+  `audio_synth.py` specs (`music: false`, inline music `prompt`, stinger SFX
+  `{ type: "stinger", prompt }`, `ambience: "synth:<name>"`, library paths,
+  object ambience forms). Probes `scene.mkv`/`output/movie.mkv` streams,
+  subtitles, durations, and `qa_sheet.png`/`qa_proxy.mp4`/`sound_manifest.json`
+  stem paths; runs FFmpeg `volumedetect` (`parseVolumedetect`,
+  `measureAudioVolume`) to flag silent tracks, clipping, resolution mismatches,
+  stale `movie.mkv`, and `>6 dB` loudness jumps.
 
 ## Dungeon Crawler Carl (DCC) Series
 
 - **Scope, discovery & blueprints**: per-floor 4K `graphic-novel-animation`
-  movies (60–120 min) under `projects/dcc-floor-*`, sorted numerically by
-  `(starting_floor, version)` (unsuffixed = v1; `-v2` sorts right after v1):
+  movies (60–120 min) under `projects/dcc-floor-*`, sorted by
+  `(starting_floor, version)` (unsuffixed = v1; `-v2` sorts after v1):
   `dcc-floor-1` (ex `dungeon-crawler-carl`), `dcc-floor-2`–`dcc-floor-5`,
   `dcc-floor-6-7`, `dcc-floor-8`, `dcc-floor-9` (through *This Inevitable
   Ruin*), and Book 8's `dcc-floor-10-11` (short companion floors stay combined;
-  potentially `dcc-floor-4-5`). v1 blueprints for Floors 1–2 (and initial Floor
-  3 parts) had model-memory canon/chronology errors; versioned remakes
-  (`dcc-floor-1-v2`, `dcc-floor-2-v2`, alongside untouched v1) and later floors
-  use extracted Book 1–8 EPUBs. Uses incremental `parts.json` manifests
-  (conserving quota vs. 1-chapter-per-part HP) and
-  `proposal/{overview,part-XX}.md` blueprints (show-don't-tell visuals,
-  selective Carl V.O., comedic System AI/HUD panels, floor canon boundaries,
-  biome/gear/voice/soundtrack continuity, and paraphrased R-rated dialogue to
-  avoid copyright recitation blocks).
+  potentially `dcc-floor-4-5`). v1 Floor 1–2 (and early Floor 3) blueprints had
+  model-memory canon/chronology errors; versioned remakes (`dcc-floor-1-v2`,
+  `dcc-floor-2-v2`, alongside untouched v1) and later floors are grounded in
+  extracted EPUBs. Uses incremental `parts.json` manifests (conserving quota
+  vs. 1-chapter-per-part HP) and `proposal/{overview,part-XX}.md` blueprints
+  (show-don't-tell visuals, selective Carl V.O., comedic System AI/HUD panels,
+  floor canon boundaries, biome/gear/voice/soundtrack continuity, paraphrased
+  R-rated dialogue to avoid copyright recitation blocks).
 - **Daily `dcc-movie-generator` sidecar**: advances the active floor one part
   per run via `parts.json` (auto-advancing floors on completion); configures
-  `voices.json`/`soundtrack.json`; runs the 720p Gate 1/2, `audit_project.ts`,
-  `bun test`, and `self-review-commit` (LGTM) flow before promoting new scenes
-  to 4K, stitching cumulative 4K `output/movie.mkv` and standalone 1080p part
-  MKV, running Gate 3, pushing to `main`, and notifying Slack.
+  `voices.json`/`soundtrack.json`; executes the 720p-first Gate 1/2,
+  `audit_project.ts`, `bun test`, and `self-review-commit` (LGTM) cycle before
+  promoting new scenes to 4K, stitching cumulative 4K `output/movie.mkv` and
+  standalone 1080p part MKV, running Gate 3, pushing to `main`, and notifying
+  Slack.
 - **Tests**: `tests/dcc-floor-1.test.ts` (ex `dungeon-crawler-carl.test.ts`;
   includes `renderPreview()` smoke tests; 32+ scene suites need extended
   timeouts), `tests/dcc-proposals.test.ts` (Floors 2–9
   structure/continuity/formatting), and `test_dcc_movie_generator.py`.
 - **Assets, canon & scene conventions**:
-  - `dcc-floor-1` opens with `carl.ts`, `princess-donut.ts`,
+  - `dcc-floor-1` starts with `carl.ts`, `princess-donut.ts`,
     `seattle-collapse.ts`, `title-card-stage.ts`, and scenes `01-the-collapse`,
     `02-title-card`; `dungeon-corridor.ts` uses fixed flagstone perspective, so
     corridor locomotion must use grounded horizontal floor translation (not
@@ -262,18 +263,13 @@ confidence: 0.95
   SDK, relies on browser-only CSS `@keyframes` (~4–5s single-shot clips, losing
   reusable rigs, procedural kinematics, audio-driven lip sync, and headless
   `@resvg/resvg-js` 4K rendering), and its CodeAudio quantized MDCT format is
-  inferior to Gemini TTS + Lyria + stem-mix. Follow-up prototypes on
-  `harry-potter-test` (same-topology Bézier morphing, stepped cel pose swaps,
-  `<defs>`/`<use>` instancing, semantic SVG group tagging) cut SVG payload size
-  by up to 57.7% and element count by 45.7% via `<defs>`/`<use>`, but
-  stepped/morphed motion looked jumpy vs. smooth procedural animation, so all
-  prototype changes were reverted.
+  inferior to Gemini TTS + Lyria + stem-mix. Prototypes on `harry-potter-test`
+  (same-topology Bézier morphing, stepped cel pose swaps, `<defs>`/`<use>`
+  instancing, semantic SVG group tagging) cut SVG payload size up to 57.7% and
+  element count 45.7% via `<defs>`/`<use>`, but stepped/morphed motion looked
+  jumpy vs. smooth procedural animation, so all prototype changes were
+  reverted.
 - **Procedural Three.js primitive characters rejected**: characters built from
   `SphereGeometry`, `CylinderGeometry`, and `CapsuleGeometry` looked toy-like;
   stylized 2D Canvas + WebGL2 2.5D compositing (`canvas-webgl-2d`) is preferred
   for character-driven narrative scenes.
-
-- Completed Chapter 14 (Cornelius Fudge) with 7 scenes added.
-
-- Completed Part 06 (Rage Elemental & Ceiling Rescue, Book 1 Ch. 38-39) with 6
-scenes added.

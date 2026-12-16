@@ -2,10 +2,10 @@
 topic: media-generator
 category: projects
 tags: [project, media-generator, movie-generator, podcast-generator, bun, hono]
-updated_at: 2026-12-15T07:32:16.268867+00:00
-compacted_at: 2026-12-15T07:32:16.268867+00:00
-compacted_bullets: 17
-compacted_chars: 8863
+updated_at: 2026-12-16T07:37:02.060529+00:00
+compacted_at: 2026-12-16T07:37:02.060529+00:00
+compacted_bullets: 19
+compacted_chars: 10108
 confidence: 0.95
 ---
 
@@ -20,7 +20,14 @@ confidence: 0.95
   `DEFAULT_IMAGE_MODEL` (`gemini-nano-banana-3`, from the
   `gemini-nano-banana-*` family), `DEFAULT_AUDIO_MODEL`
   (`gemini-3.8-flash-tts`), `DEFAULT_VIDEO_MODEL` (`gemini-omni-1.1-flash`),
-  and `DEFAULT_MUSIC_MODEL` (`lyria-3-clip-preview`).
+  `DEFAULT_DECISION_MODEL` (`gemini-decision-2`), and `DEFAULT_MUSIC_MODEL`
+  (`lyria-3-clip-preview`).
+- **Music Model Constraint:** `DEFAULT_MUSIC_MODEL` stays on
+  `lyria-3-clip-preview` rather than `lyria-4` because
+  `backend/src/utils/ffmpeg.ts` hard-trims podcast intros/outros to 15s/30s and
+  `createAudiobookIntro` computes `Math.max(3.0, musicDur - speechDur)` without
+  capping `musicDur`, making full-length tracks incompatible without code
+  changes.
 - **Thinking & Output Formats:** Text generation (`GeminiService.generateText`
   in `backend/src/services/gemini.ts`, `audiobookGenerator.ts`,
   `bookGenerator.ts`, `movieGemini.ts`) omits `thinkingConfig` to use
@@ -93,11 +100,22 @@ confidence: 0.95
   episodes display raw `podcast.base_prompt` until script generation starts and
   `generator.ts` persists the assembled `episode.prompt_used` via
   `buildPrompt`.
+- **Debut Episode Banter:** In `backend/src/services/generator.ts`,
+  `hasPreviousEpisodes` checks `EpisodeStore.list` for other `COMPLETED`
+  episodes and falls back to date-prefixed subdirectories in `outputDir`
+  containing an `.mp3` (ignoring `PENDING`, `GENERATING`, `FAILED`, or partial
+  folders without audio). On a debut multi-speaker episode (`isFirstEpisode`)
+  with friendly banter enabled, `formatSpeakerGuidelines` and `buildPrompt`
+  instruct hosts to introduce the podcast and each other (weaving in
+  personas/backstories, skipping `previousBanterSummary` and prior-episode
+  references) and emit a host intro & banter summary in the 4th section for
+  Episode 2 continuity.
 - **Custom OpenAI-Compatible Script Provider:**
-  `backend/src/services/openaiScriptClient.ts` supports delegating script
-  generation to custom OpenAI-compatible endpoints (e.g., Antigravity's
-  `/v1/chat/completions`) with SSE streaming, keepalive handling, JSON
-  fallback, fence stripping, and masked API key storage.
+  `backend/src/services/openaiScriptClient.ts` delegates script generation to
+  custom OpenAI-compatible endpoints (used by *Notes from the Cookbook* and
+  *The Pensieve Perspective* via Antigravity's `/v1/chat/completions` instead
+  of one-shotting with an internal LLM) with SSE streaming, keepalive handling,
+  JSON fallback, fence stripping, and masked API key storage.
   `DEFAULT_OPENAI_SCRIPT_TIMEOUT_MS` is `2,400,000` ms (2400s), leaving
   Gemini's `DEFAULT_TEXT_TIMEOUT_MS` unchanged.
 - **Script Accuracy Audit:** Google Search-grounded audit pass
@@ -106,13 +124,14 @@ confidence: 0.95
   `generateCoverImage()`/`generateAudio()`, unless disabled via the per-podcast
   `disable_script_audit` toggle. Targets book/chapter boundary bleed,
   canon/character attribution, factual accuracy, and summary consistency
-  (ignoring host banter, opinions, `Music:` cues, and ad reads; the >5
-  consecutive verbatim words rule was removed from `generator.ts` and
-  `scriptAuditor.ts` in favor of natural paraphrasing). Applies surgical
-  patches only for high/medium issues with an 80% word-count truncation guard,
-  preserving `script_draft.txt`/`summary_draft.txt` when revised. Logs
-  `step_id: 'audit'`, emits `audit_completed` SSE events, and renders as
-  `podcast_audit` in `PodcastPipelineFlowchart.tsx`, `StepInspector.tsx`, and
+  (ignoring host banter, fictional host introductions/personas, opinions,
+  `Music:` cues, and ad reads; the >5 consecutive verbatim words rule was
+  removed from `generator.ts` and `scriptAuditor.ts` in favor of natural
+  paraphrasing). Applies surgical patches only for high/medium issues with an
+  80% word-count truncation guard, preserving `script_draft.txt` /
+  `summary_draft.txt` when revised. Logs `step_id: 'audit'`, emits
+  `audit_completed` SSE events, and renders as `podcast_audit` in
+  `PodcastPipelineFlowchart.tsx`, `StepInspector.tsx`, and
   `EpisodePipelinePage.tsx`.
 - **Deduplication & Matching:** `EpisodeStore.deduplicate()`
   (`backend/src/index.ts`) drops duplicate paths and titles, favoring longer
