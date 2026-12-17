@@ -2,7 +2,7 @@
 topic: kotlin-flow-testing
 category: knowledge
 tags: [knowledge, kotlin-flow-testing]
-updated_at: 2026-11-28T07:04:58.676673+00:00
+updated_at: 2026-12-17T07:01:45.621211+00:00
 confidence: 0.95
 ---
 
@@ -22,3 +22,10 @@ deterministically.
 upstream source StateFlow.value synchronously rather than a derived
 StateFlow.value so state is immediately consistent without waiting for coroutine
 collection, eliminating redundant advanceUntilIdle() calls in unit tests.
+
+- In Robolectric tests using `MainDispatcherRule` with
+`UnconfinedTestDispatcher()` (default), continuations after
+`withContext(Dispatchers.Default)` resume on the background worker thread rather
+than Robolectric's main thread, triggering ExoPlayer's main-thread check;
+switching to `StandardTestDispatcher()` with `runCurrent()` keeps resumption on
+the main thread.

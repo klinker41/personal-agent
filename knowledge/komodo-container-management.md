@@ -2,7 +2,7 @@
 topic: komodo-container-management
 category: knowledge
 tags: [knowledge, komodo-container-management]
-updated_at: 2026-12-14T07:38:28.467703+00:00
+updated_at: 2026-12-17T07:02:03.949637+00:00
 compacted_at: 2026-12-14T07:38:28.467703+00:00
 compacted_bullets: 22
 compacted_chars: 9092
@@ -102,14 +102,16 @@ confidence: 0.95
   `procedure sync loop exited after max iterations` (failing the stage and
   skipping downstream stages). Run `RunSync` manually outside the procedure to
   apply self-updates cleanly.
-- **Private GitHub Pulls (`unraid-nas`)**: Both `komodo-core` and
-  `komodo-periphery` must mount `/mnt/user/docker/komodo/ssh:/root/.ssh` and
-  `/mnt/user/docker/komodo/gitconfig:/root/.gitconfig` (which rewrites
-  `https://github.com/` to `git@github.com:`). Missing mounts cause
-  `DeployStack`/`PullStack` to fail with
-  `fatal: could not read Username for https://github.com: No such device or
-address`
-  and leave a 0-byte `FETCH_HEAD` before `docker compose up` runs.
+- **Private GitHub Pulls (Compose Hosts)**: `komodo-core` on `unraid-nas` and
+  `komodo-periphery` across all compose hosts (`unraid-nas`, `unraid-seedbox`,
+  `unraid-aibox`, `pi-studio`) must bind-mount `ssh:/root/.ssh` and
+  `gitconfig:/root/.gitconfig` (which rewrites `https://github.com/` to
+  `git@github.com:`), stored under `/mnt/user/docker/komodo/` on Unraid hosts
+  (`unraid-aibox` migrated off RAM `/etc/komodo` to `/mnt/user/docker/komodo/`
+  for `{keys,periphery,ssh,gitconfig}`) and `/home/jklinker/komodo/` on
+  `pi-studio`. Missing mounts cause `DeployStack`/`PullStack` to fail with
+  `fatal: could not read Username for 'https://github.com': terminal prompts
+  disabled` (or `No such device or address`) and `Missing files: compose.yaml`.
 - **Registry Rate Limits**: Transient `toomanyrequests` errors on `lscr.io` or
   GHCR during `DeployStack` cause `Compose Pull` to exit non-zero and skip
   `Compose Up`; re-running via `RunProcedure` resolves deployment once the
@@ -165,3 +167,15 @@ address`
   ephemeral random-named `sha256:...` containers (`--log-driver=none`)
   indicate active `docker build` jobs from `jenkins-docker-agent` via the
   mounted host Docker socket.
+
+- When Komodo has no Git Provider Account configured (git_account is empty) for
+a private repository, Periphery runs `git remote set-url origin
+https://github.com/...` before `git fetch --all
+--prune`; if `/root/.gitconfig` (with `url."git@github.com:".insteadOf =
+https://github.com/`) and `/root/.ssh ` are not persistently mounted (e.g. after
+a Watchtower container recreation), updates fail with `fatal: could not read
+Username for 'https://github.com': terminal prompts
+disabled` and a cascading `Validate Files: Missing files: compose.yaml` error.
+- Persistent bind mounts for komodo-periphery SSH auth require `chmod 700` on
+the `ssh` directory, `600` on `id_ed25519`, and `644` on `known_hosts` and
+`gitconfig`.

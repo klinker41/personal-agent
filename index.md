@@ -15,6 +15,8 @@ Top-level catalog mapping memory topics to structured notes.
   habits, conventions, and global guidelines.
 
 ## Projects
+- [Model-Evaluations](file:///workspace/personal-agent/projects/model-evaluations.md)
+- [Komodo-Stack-Updates-Failed-With-A-Githu](file:///workspace/personal-agent/projects/komodo-stack-updates-failed-with-a-githu.md)
 - [Knowledge-Base](file:///workspace/personal-agent/projects/knowledge-base.md)
 - [Jellyfin-Client-Workspace-Jellyfin-Clien](file:///workspace/personal-agent/projects/jellyfin-client-workspace-jellyfin-clien.md)
 - [Inverter-Dashboard](file:///workspace/personal-agent/projects/inverter-dashboard.md)

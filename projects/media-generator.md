@@ -2,7 +2,7 @@
 topic: media-generator
 category: projects
 tags: [project, media-generator, movie-generator, podcast-generator, bun, hono]
-updated_at: 2026-12-16T07:37:02.060529+00:00
+updated_at: 2026-12-17T07:01:38.633665+00:00
 compacted_at: 2026-12-16T07:37:02.060529+00:00
 compacted_bullets: 19
 compacted_chars: 10108
@@ -166,3 +166,11 @@ confidence: 0.95
   `SLACK_WEBHOOK_URL`, sender `podcast-generator`) build canonical RSS URLs
   from `BASE_URL` or fallback port. Notification and generation tests must mock
   `NotificationManager.prototype.notify` to prevent live dispatches.
+
+- Both Slack notification RSS links (backend/src/services/generator.ts,
+backend/src/services/rss.ts) and URLs embedded in generated feed.xml feeds
+(backend/src/routes/podcasts.ts, backend/src/services/rss.ts) read
+process.env.BASE_URL.
+- https://podcast.klinker.media routes /health, /api/v1/podcasts/:id/feed.xml,
+/api/v1/podcasts/:id/cover/public, /api/v1/episodes/:id/audio/public, and
+/api/v1/episodes/:id/cover/public to media-generator.

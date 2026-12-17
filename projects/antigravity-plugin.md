@@ -2,7 +2,7 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-16T07:33:53.860599+00:00
+updated_at: 2026-12-17T07:01:21.241256+00:00
 compacted_at: 2026-12-16T07:33:53.860599+00:00
 compacted_bullets: 42
 compacted_chars: 15078
@@ -254,3 +254,7 @@ tracking `main` from `git@github.com:klinker41/antigravity-plugin.git`). Houses
     pre-filters) so shadow runs evaluate pre-mutation state. Paired runs log to
     `evals/results/shadow_runs.jsonl` and are graded by the `pro` judge via
     `python3 evals/shadow.py report --grade --days 7`.
+
+- jellyfin-upstream-sync and github-watcher sidecars are configured to run on
+the pro tier, and model-updater handles updating both antigravity-docker tier
+defaults and homelab-stacks tier overrides.

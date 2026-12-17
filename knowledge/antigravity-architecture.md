@@ -2,7 +2,7 @@
 topic: antigravity-architecture
 category: knowledge
 tags: [knowledge, antigravity, architecture, hooks, plugins, subagents]
-updated_at: 2026-12-15T07:32:57.479884+00:00
+updated_at: 2026-12-17T07:01:28.223135+00:00
 compacted_at: 2026-12-15T07:32:57.479884+00:00
 compacted_bullets: 26
 compacted_chars: 9416
@@ -160,3 +160,11 @@ confidence: 0.95
   Gemini Interactions API (`antigravity-preview-09-2026`), which runs isolated
   Google cloud sandboxes billed per `GEMINI_API_KEY` token rather than mirroring
   or controlling existing local clients.
+
+- Antigravity CLI 1.5.32+ disallows combining --remote-control or
+--remote-control-name with --hub.
+- In Antigravity CLI 1.5.32+, agy --hub serves window.__APP_CONFIG__ with an
+empty csrfToken and writes the bootstrap token to
+~/.gemini/antigravity-cli/daemon/hub_<port>.json (0600); local browsers normally
+pass #t=<bootstrapToken> and exchange it via POST /auth for a sessionToken,
+otherwise React startup fails with 'Missing LS CSRF token cookie'.

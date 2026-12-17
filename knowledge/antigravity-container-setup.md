@@ -2,7 +2,7 @@
 topic: antigravity-container-setup
 category: knowledge
 tags: [knowledge, antigravity-container-setup]
-updated_at: 2026-12-14T07:00:47.804301+00:00
+updated_at: 2026-12-17T07:01:21.242113+00:00
 confidence: 0.95
 ---
 
@@ -55,3 +55,8 @@ the container.
 set DEV_MODE=true or AGY_DEV_PROXY=true to load
 /workspace/antigravity-docker/proxy/auth-proxy.js directly on restart without
 rebuilding the image.
+
+- In antigravity-docker translation-proxy.js, custom models must be injected in
+injectAvailableModels() before resolving tieredModelIds so agent tiers can route
+to custom OpenAI/local models via models-manager placeholders (e.g.,
+MODEL_PLACEHOLDER_M561).

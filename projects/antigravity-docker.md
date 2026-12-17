@@ -2,10 +2,10 @@
 topic: antigravity-docker
 category: project
 tags: [project, antigravity-docker]
-updated_at: 2026-12-15T07:31:33.088273+00:00
-compacted_at: 2026-12-15T07:31:33.088273+00:00
+updated_at: 2026-12-17T07:30:54.253533+00:00
+compacted_at: 2026-12-17T07:30:54.253533+00:00
 compacted_bullets: 23
-compacted_chars: 10402
+compacted_chars: 10844
 confidence: 0.95
 ---
 
@@ -20,26 +20,31 @@ confidence: 0.95
 - **CI/CD & Image Tags:** Jenkins job `antigravity-docker` on `unraid-nas`
   (`/mnt/user/docker/jenkins/home/jobs/antigravity-docker/config.xml`) builds
   `slim` and `full` multi-stage targets, extracts `AGY_VERSION` via
-  `docker run --rm --entrypoint agy jklinker/antigravity:slim --version | tr -d
-  '[:space:]'`, pushes
-  `jklinker/antigravity:{latest,slim,<AGY_VERSION>,<AGY_VERSION>-slim}` (legacy
-  `jklinker/antigravity-docker:latest`), and triggers Komodo `DeployStack` for
-  `nas-ai` (`antigravity` service).
+  `docker run --rm --entrypoint agy jklinker/antigravity:slim --version |`
+  `tr -d '[:space:]'`, pushes `jklinker/antigravity:{latest,slim,<AGY_VERSION>,`
+  `<AGY_VERSION>-slim}` (legacy `jklinker/antigravity-docker:latest`), and
+  triggers Komodo `DeployStack` for `nas-ai` (`antigravity` service).
 
 ## Configuration & Environment
 - **Networking & Services:** Exposes `AGY_PORT=4400` (auth proxy),
-  `AGY_HUB_PORT=4402` (`agy --remote-control --hub-port`), and port 4405
-  (translation proxy), configured via `RC_NAME` and `AUTH_PASSWORD`.
-  `ENABLE_IDE` (port 8080 `code-server`) and `ENABLE_TERMINAL` (port 7681
-  `ttyd`) default to `true` with UI shortcuts.
+  `AGY_HUB_PORT=4402` (`agy --hub`), and port 4405 (translation proxy),
+  configured via `RC_NAME` and `AUTH_PASSWORD`. On `agy >= 1.5.32`,
+  `entrypoint.sh` must not pass `--remote-control` or `--remote-control-name`
+  alongside `--hub`. `ENABLE_IDE` (port 8080 `code-server`) and
+  `ENABLE_TERMINAL` (port 7681 `ttyd`) default to `true` with UI shortcuts.
 - **Privacy & Telemetry:** `BLOCK_TELEMETRY=true` (default) sinkholes Google
   telemetry to `0.0.0.0` via `/etc/hosts` and sets OpenTelemetry opt-out flags.
-- **Storage & Sandboxing:** Auth is initialized via `setup` with mounted
+- **Storage, Auth & Sandboxing:** Auth initializes via `setup` with mounted
   `~/.gemini`. `entrypoint.sh` creates `$GEMINI_DIR/config/projects/` and
   purges stale CSRF tokens. Runtime state (`antigravity_state.pbtxt`,
   `installation_uuid`, migrations) and `cli.log` live in
-  `$GEMINI_DIR/antigravity-cli/`. Sandbox defaults:
-  `enableTerminalSandbox: true`, `nonWorkspaceFiles: ALLOW`, and
+  `$GEMINI_DIR/antigravity-cli/`. Because `agy --hub` (1.5.32+) redacts
+  `csrfToken` in `window.__APP_CONFIG__`, `proxy/auth-proxy.js`,
+  `proxy/sidecar-manager.js`, `proxy/lib/quota.js`, and
+`proxy/lib/openai-api.js`
+  read the hub CSRF/session token from
+  `~/.gemini/antigravity-cli/daemon/hub_<port>.json` instead of scraping HTML.
+  Sandbox defaults: `enableTerminalSandbox: true`, `nonWorkspaceFiles: ALLOW`,
   `autoExecutionPolicy: CASCADE_COMMANDS_AUTO_EXECUTION_PROCEED_IN_SANDBOX`.
 
 ## Auth Proxy & Gateway (`proxy/auth-proxy.js`)
@@ -92,15 +97,14 @@ confidence: 0.95
     `[aria-label="Typeahead menu"]`) and single-line `<input>` elements.
   - *Shimmer Override:* Temporary `@keyframes agy-shimmer-text-sweep`
     workaround (`proxy/custom.css` section 6, `tests/test-custom-ui.js`, commit
-    `59ee2cf`) for an upstream regression causing Working/Thinking status text
-    to slide: neutralizes `.shimmer-text-mask`, `.shimmer-text-track`, and
-    `.shimmer-text-content` (`display: contents !important`,
-    `animation: none !important`, `transform: none !important`), sweeps
-    `-webkit-mask-position` / `mask-position` on `.animate-shimmer-text`
-    (`100% 0` to `0% 0` over 68% of a 1.9s loop), and preserves
-    `prefers-reduced-motion: reduce` and `.no-animations` fallbacks. Still
-    needed as of `agy` 1.5.30 (verify via `compiled_tailwind.css`/`main.js` on
-    port 4402 or the `agy` binary before removing).
+    `59ee2cf`) for `agy`'s counter-translating `.shimmer-text-mask` /
+    `.shimmer-text-track` regression: sets `display: contents !important`,
+    `animation: none !important`, and `transform: none !important` on mask,
+    track, and content, sweeps `-webkit-mask-position` / `mask-position` on
+    `.animate-shimmer-text` (`100% 0` to `0% 0` over 68% of a 1.9s loop), and
+    preserves `prefers-reduced-motion: reduce` and `.no-animations` fallbacks.
+    Still needed as of `agy` 1.5.30 (verify via `compiled_tailwind.css` /
+    `main.js` on port 4402 or the `agy` binary before removing).
 
 ## Translation Proxy & Transcoding
 - **Activation & Routing (`proxy/translation-proxy.js`):** Native streaming
@@ -108,15 +112,17 @@ confidence: 0.95
   LiteLLM), enabled by `entrypoint.sh` only when custom models are configured.
   Placeholders `M500`-`M649` return `null` immediately so built-in models
   (Claude, GPT-OSS) route upstream to Google when Astra is active.
-- **Tier Overrides (`TIER_MODEL_CANDIDATES`):** Defined in
-  `proxy/translation-proxy.js`, mapping `pro` to `['gemini-4-neon-xhigh']`,
-  `flash` to `gemini-4-neon-medium`, and `flashLite` to
-  `gemini-4-hydrogen-medium`. Single source of truth for `fetchAvailableModels`
-  rewriting and `/sidecars` UI (`proxy/lib/pages.js`: Active Model Tiers header
-  bar, resolved model chips on cards, and resolved labels in modal dropdowns).
-  Tier rewriting runs before custom models are injected into `data.models`, so
-  subagent tiers (e.g., `flashLite`) cannot target custom models without
-  reordering injection.
+- **Tier Overrides (`proxy/lib/config.js`):** Agent tier models (`pro`,
+  `flash`, `flashLite`) use single-source `DEFAULT_TIER_MODELS` in
+  `proxy/lib/config.js` (`pro=gemini-4-neon-xhigh`,
+  `flash=gemini-4-neon-medium`, `flashLite=gemini-4-hydrogen-medium`),
+  overridable via `TIER_MODEL_PRO`, `TIER_MODEL_FLASH`, and
+  `TIER_MODEL_FLASH_LITE`. `proxy/translation-proxy.js` calls
+  `getTierModelCandidates()` after injecting custom models in
+  `injectAvailableModels()` so tiers can target custom models, and
+  `proxy/lib/pages.js` (`getTierModelMap()`) renders live env-resolved tier
+  models on `/sidecars` (Active Model Tiers header bar, resolved model chips on
+  cards, and resolved labels in modal dropdowns).
 - **Custom & Grouped Thinking Models:** Collapses multi-variant thinking models
   (e.g., Strata's Qwen 4 35B) into Antigravity's second-tier Thinking effort
   picker using `custom-<type>-<id>-<level>` IDs. In
@@ -154,8 +160,7 @@ confidence: 0.95
   `SidecarManager` in headless hub mode (`agy --hub`), providing an
   authenticated `/sidecars` REST API and UI for background workers and 5-field
   cron tasks. Manages restart policies, env injection (`buildSidecarEnv`),
-  upstream polling (`waitForUpstream()`), and live CSRF discovery at
-  `127.0.0.1:${AGY_HUB_PORT}`.
+  upstream polling (`waitForUpstream()`), and hub CSRF discovery.
 - **Sidecar Types:**
   - *Standalone:* `~/.gemini/config/sidecars/<id>/sidecar.json`, toggled via
     `sidecars[id].enabled` in `~/.gemini/config/config.json`.

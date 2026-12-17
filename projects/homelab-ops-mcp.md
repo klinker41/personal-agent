@@ -2,7 +2,7 @@
 topic: homelab-ops-mcp
 category: project
 tags: [project, homelab-ops-mcp]
-updated_at: 2026-12-07T07:01:28.612273+00:00
+updated_at: 2026-12-17T07:02:15.375195+00:00
 confidence: 0.95
 ---
 
@@ -44,3 +44,7 @@ as `jklinker/homelab-ops-mcp:latest`.
 - jellyfin_check_logs caps other_errors at 25 entries in its summary output;
 inspect the full Jellyfin log file directly when diagnosing high-volume
 recurring errors.
+
+- `jellyfin_get_podcast_episodes` accepts `podcast_names` (comma-separated),
+`unformatted_only`, and `name_regex` to filter unformatted Jellyfin podcast
+episodes.
