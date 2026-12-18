@@ -2,7 +2,7 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-17T07:01:21.241256+00:00
+updated_at: 2026-12-18T07:01:17.463285+00:00
 compacted_at: 2026-12-16T07:33:53.860599+00:00
 compacted_bullets: 42
 compacted_chars: 15078
@@ -258,3 +258,6 @@ tracking `main` from `git@github.com:klinker41/antigravity-plugin.git`). Houses
 - jellyfin-upstream-sync and github-watcher sidecars are configured to run on
 the pro tier, and model-updater handles updating both antigravity-docker tier
 defaults and homelab-stacks tier overrides.
+
+- The model-updater skill policy (skills/model-updater/SKILL.md) targets '-high'
+(gemini-4-neon-high) for the pro tier instead of '-xhigh'.

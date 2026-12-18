@@ -35,6 +35,7 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Epub-Chapter-Extraction](file:///workspace/personal-agent/knowledge/epub-chapter-extraction.md)
 - [Agentic-Kb-Design](file:///workspace/personal-agent/knowledge/agentic-kb-design.md)
 - [Crowdsec-Unifi-Bouncer](file:///workspace/personal-agent/knowledge/crowdsec-unifi-bouncer.md)
 - [Webgl-Swiftshader-Optimization](file:///workspace/personal-agent/knowledge/webgl-swiftshader-optimization.md)

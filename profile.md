@@ -2,7 +2,7 @@
 topic: profile
 category: identity
 tags: [user, preferences, conventions]
-updated_at: 2026-12-09T07:30:26.844208+00:00
+updated_at: 2026-12-18T07:01:47.543953+00:00
 compacted_at: 2026-12-09T07:30:26.844208+00:00
 compacted_bullets: 16
 confidence: 1.0
@@ -90,3 +90,8 @@ confidence: 1.0
   launcher alongside YouTube (`com.google.android.youtube.tv`) and Netflix
   (`com.netflix.ninja`), preferring to disable unused stock TV bloatware
   packages for performance.
+
+- Prefers running parallel subagent/workflow extraction workers on `flash`
+rather than `flash_lite` (the local model).
+- Stores EPUB books on the Unraid NAS under the `media/Books` share, accessed
+via SSH for ingestion.

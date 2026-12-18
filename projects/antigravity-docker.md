@@ -2,7 +2,7 @@
 topic: antigravity-docker
 category: project
 tags: [project, antigravity-docker]
-updated_at: 2026-12-17T07:30:54.253533+00:00
+updated_at: 2026-12-18T07:01:17.461719+00:00
 compacted_at: 2026-12-17T07:30:54.253533+00:00
 compacted_bullets: 23
 compacted_chars: 10844
@@ -175,3 +175,6 @@ confidence: 0.95
   `tests/test-custom-ui.js`, and isolates state by cleaning up mock env vars
   and filesystem fixtures in `finally` blocks (`tests/test-sidecar-manager.js`,
   `tests/test-security.js`) to prevent CSRF or auth leakage between suites.
+
+- DEFAULT_TIER_MODELS.pro (and TIER_MODEL_PRO default) in proxy/lib/config.js is
+set to 'gemini-4-neon-high' instead of 'gemini-4-neon-xhigh'.
