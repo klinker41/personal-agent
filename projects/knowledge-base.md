@@ -2,10 +2,10 @@
 topic: knowledge-base
 category: project
 tags: [project, knowledge-base]
-updated_at: 2026-12-18T07:31:04.418342+00:00
-compacted_at: 2026-12-18T07:31:04.418342+00:00
-compacted_bullets: 14
-compacted_chars: 3311
+updated_at: 2026-12-19T07:33:26.515106+00:00
+compacted_at: 2026-12-19T07:33:26.515106+00:00
+compacted_bullets: 15
+compacted_chars: 3683
 confidence: 0.95
 ---
 
@@ -40,14 +40,16 @@ confidence: 0.95
   NCX TOC fallback for image-only headers, Calibre `_split_` continuation
   merging, image-only back-matter termination, and trailing preview cutoffs.
 
-## Research & Podcast Workflow
+## Research, Podcast & Video Workflows
 
-- Skills live in `.agents/skills/`: `kb-ingest`, `kb-research`, and
-  `podcast-script-writer`.
+- Skills live in `.agents/skills/`: `kb-ingest`, `kb-research`,
+  `podcast-script-writer`, and `theory-generator`.
 - Deterministic topic ranking (`find-clusters` in `src/graph.ts`) seeds from
-  open/partial loops and unresolved anomalies (excluding `covered.json` IDs and
+  open/partial loops and unresolved anomalies (excluding covered ledger IDs and
   units past `--max-unit`) with IDF-dampened entity expansion before LLM
-  selection.
+  selection. Passing `--ledger video` routes `mark-covered`, `list-covered`,
+  and `find-clusters` to `covered-video.json`, separating video topics from the
+  podcast's `covered.json`.
 - `podcast-script-writer` checks `bun run kb list-covered <corpus>`, runs
   Stage 3 Adversarial Debunk Check once per premise, and loops Stage 5 Corpus
   Audit with the same verifier subagent via `send_message` (sending only
@@ -55,6 +57,9 @@ confidence: 0.95
 - Stage 5 updates `covered.json` via `mark-covered` (`--loops`, `--anomalies`,
   `--entities`), then immediately stages, commits (scoped via
   `-- corpora/<corpus>/compiled/covered.json`), and pushes it to `origin/main`.
+- `theory-generator` selects a random indexed corpus and writes
+  evidence-audited 15-30 minute theory scripts (~180 wpm); theory video titles
+  omit the `Theory:` prefix.
 - Removed the `>5` consecutive verbatim words restriction from `kb-research`
   and `podcast-script-writer` to avoid wasted n-gram checks and script rewrites
   on harmless titles/phrases.

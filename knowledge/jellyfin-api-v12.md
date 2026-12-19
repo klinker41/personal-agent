@@ -2,7 +2,7 @@
 topic: jellyfin-api-v12
 category: knowledge
 tags: [knowledge, jellyfin-api-v12]
-updated_at: 2026-12-17T07:02:15.376344+00:00
+updated_at: 2026-12-19T07:00:47.456403+00:00
 compacted_at: 2026-12-10T07:40:39.154463+00:00
 compacted_bullets: 12
 confidence: 0.95
@@ -58,3 +58,7 @@ confidence: 0.95
 
 - Jellyfin podcast episode metadata maps disc number to `ParentIndexNumber` and
 track number to `IndexNumber`.
+
+- To surface unplayed home videos on a Home screen without photos, albums, or
+folders, query CollectionType.HomeVideos libraries with groupItems = false and
+includeItemTypes = listOf(BaseItemKind.VIDEO), then filter to unplayed items.

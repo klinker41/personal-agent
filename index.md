@@ -33,6 +33,9 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Procedural-Audio-Synthesis](file:///workspace/personal-agent/knowledge/procedural-audio-synthesis.md)
+- [Ddr5-Dimm-Limits](file:///workspace/personal-agent/knowledge/ddr5-dimm-limits.md)
+- [Organic-Mosaic-Layout](file:///workspace/personal-agent/knowledge/organic-mosaic-layout.md)
 - [Epub-Chapter-Extraction](file:///workspace/personal-agent/knowledge/epub-chapter-extraction.md)
 - [Agentic-Kb-Design](file:///workspace/personal-agent/knowledge/agentic-kb-design.md)
 - [Crowdsec-Unifi-Bouncer](file:///workspace/personal-agent/knowledge/crowdsec-unifi-bouncer.md)

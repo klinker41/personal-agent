@@ -2,7 +2,7 @@
 topic: homelab-stacks
 category: projects
 tags: [komodo, gitops, docker, stacks, homelab]
-updated_at: 2026-12-17T07:32:18.245346+00:00
+updated_at: 2026-12-19T07:00:40.996891+00:00
 compacted_at: 2026-12-17T07:32:18.245346+00:00
 compacted_bullets: 50
 compacted_chars: 17064
@@ -318,3 +318,6 @@ net.
 routes,
   Uptime Kuma monitors, and host directories were removed for all retired
   `*-files` and `aibox-gaming` services.
+
+- Updated `TIER_MODEL_FLASH` in `stacks/unraid-nas/ai/compose.yaml` from
+`gemini-4-hydrogen-medium` to `gemini-helium-medium`.
