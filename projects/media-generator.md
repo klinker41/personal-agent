@@ -2,175 +2,164 @@
 topic: media-generator
 category: projects
 tags: [project, media-generator, movie-generator, podcast-generator, bun, hono]
-updated_at: 2026-12-17T07:01:38.633665+00:00
-compacted_at: 2026-12-16T07:37:02.060529+00:00
-compacted_bullets: 19
-compacted_chars: 10108
+updated_at: 2026-12-20T07:32:33.430261+00:00
+compacted_at: 2026-12-20T07:32:33.430261+00:00
+compacted_bullets: 20
+compacted_chars: 9938
 confidence: 0.95
 ---
 
 # Project: Media-Generator (Media Studio)
 
 ## Model Configuration & Selection
-- **Centralized Model IDs:** Default generative model IDs are exported
-  constants in `shared/models.ts` and `backend/src/config/models.ts` (mirrored
-  in `.env.example`, `docker-compose.yml`, and `README.md`) without `models/`
-  prefixes: `DEFAULT_TEXT_MODEL` (`gemini-4-neon`, overridable via
-  `TEXT_MODEL`; base ID without a thinking-level suffix per Gemini REST API),
-  `DEFAULT_IMAGE_MODEL` (`gemini-nano-banana-3`, from the
-  `gemini-nano-banana-*` family), `DEFAULT_AUDIO_MODEL`
-  (`gemini-3.8-flash-tts`), `DEFAULT_VIDEO_MODEL` (`gemini-omni-1.1-flash`),
-  `DEFAULT_DECISION_MODEL` (`gemini-decision-2`), and `DEFAULT_MUSIC_MODEL`
-  (`lyria-3-clip-preview`).
-- **Music Model Constraint:** `DEFAULT_MUSIC_MODEL` stays on
-  `lyria-3-clip-preview` rather than `lyria-4` because
-  `backend/src/utils/ffmpeg.ts` hard-trims podcast intros/outros to 15s/30s and
-  `createAudiobookIntro` computes `Math.max(3.0, musicDur - speechDur)` without
-  capping `musicDur`, making full-length tracks incompatible without code
-  changes.
-- **Thinking & Output Formats:** Text generation (`GeminiService.generateText`
-  in `backend/src/services/gemini.ts`, `audiobookGenerator.ts`,
-  `bookGenerator.ts`, `movieGemini.ts`) omits `thinkingConfig` to use
+- **Centralized Model IDs:** Exported in `shared/models.ts` and
+  `backend/src/config/models.ts` (mirrored in `.env.example`,
+  `docker-compose.yml`, and `README.md`) without `models/` prefixes:
+  `DEFAULT_TEXT_MODEL` (`gemini-4-neon`, overridable via `TEXT_MODEL`; base ID
+  without a thinking-level suffix per Gemini REST API), `DEFAULT_IMAGE_MODEL`
+  (`gemini-nano-banana-3`), `DEFAULT_AUDIO_MODEL` (`gemini-3.8-flash-tts`),
+  `DEFAULT_VIDEO_MODEL` (`gemini-omni-1.1-flash`), `DEFAULT_DECISION_MODEL`
+  (`gemini-decision-2`), and `DEFAULT_MUSIC_MODEL` (`lyria-3-clip-preview`).
+- **Music Model Constraint:** Stays on `lyria-3-clip-preview` (not `lyria-4`)
+  because `backend/src/utils/ffmpeg.ts` hard-trims podcast intros/outros to
+  15s/30s and `createAudiobookIntro` computes
+  `Math.max(3.0, musicDur - speechDur)` without capping `musicDur`.
+- **Thinking & Output Formats:** Text calls (`GeminiService.generateText` in
+  `backend/src/services/gemini.ts`, `audiobookGenerator.ts`,
+  `bookGenerator.ts`, `movieGemini.ts`) omit `thinkingConfig` to use
   `gemini-4-neon`'s default `'high'` thinking level. JSON calls (speaker
-  profiles in `gemini.ts`, book bibles/outlines in `bookGenerator.ts`,
-  screenplays in `movieGemini.ts`) set `responseMimeType: 'application/json'`
-  without `responseJsonSchema`.
-- **Selection Policy:** Permits stable or preview `gemini-*` and `lyria-*`
+  profiles, book bibles/outlines, screenplays) set
+  `responseMimeType: 'application/json'` without `responseJsonSchema`.
+- **Selection Policy:** Allows stable or preview `gemini-*` and `lyria-*`
   releases; strictly excludes experimental (`exp`, `experimental`) and alias
   (`latest`) models.
 
 ## Architecture, Deployment & Storage
-- **Runtime Stack & Deployment:** Deployed in the `nas-ai` Komodo stack on
-  `unraid-nas` (`192.168.1.95`) as `jklinker/media-generator:latest` on port
-  `4401`, served at `https://media-generator.klinker-cabin.computer` and
-  tracked by Uptime Kuma's `Media Generator` monitor. Runs on `oven/bun:alpine`
-  (Bun, Hono, CLI `ffmpeg`), serving a React SPA, REST APIs, audio streaming,
-  and movie pipelines (`movieGemini.ts`, `moviePipeline.ts`, `MovieStore`).
-  Minimizes dependencies (`jsonwebtoken`, `cron-parser@4.9.0`), using
-  `hono/cors`, `Bun.password`, and `bun test` (`app.request()`). `/assets/*`
-  guards against directory traversal, serving `generated_assets/` with fallback
-  to `frontend/dist/assets/`.
-- **Task Queues & Crash Recovery:** `JobQueue`, `AudiobookQueue`, and
-  `BookQueue` extend `BaseTaskQueue` with FIFO re-entrancy guards alongside
-  `PodcastScheduler`. Startup runs `BookStore.recoverStuckM4bBuilds()` for
-  builds stuck in `m4b_status: building` and `JobQueue.recoverJobs()` for
-  `PENDING` jobs. Failed podcast episodes on `unraid-nas` at
-  `/mnt/user/ai/media-generator/podcasts/episodes/<episode-id>.json` can be
-  retried by resetting status from `FAILED` to `PENDING`, clearing failed step
-  state, and restarting the `media-generator` container.
-- **Tenancy, Persistence & Safe Writes:** Tenant data is isolated in
-  `data/users.json`, `data/podcasts/`, and `data/outputs/` (`GET /api/podcasts`
-  scopes via `PodcastStore.list(user.id)`). File stores (`EpisodeStore`,
-  `UserStore`, `fileStore.ts`) and audiobook routes validate ID path segments,
-  enforce `path.sep` containment, and use atomic writes (`writeText`,
-  `writeJson`). `EpisodeStore.autoDiscoverEpisodes` lazily backfills missing
-  `episode.json` on `GET /api/podcasts/:id` (omitted from listings to prevent
-  latency).
+- **Runtime & Routing:** Deployed in the `nas-ai` Komodo stack on `unraid-nas`
+  (`192.168.1.95`) as `jklinker/media-generator:latest` on port `4401`, served
+  at `https://media-generator.klinker-cabin.computer`, and tracked by Uptime
+  Kuma's `Media Generator` monitor. `https://podcast.klinker.media` routes
+  `/health`, `/api/v1/podcasts/:id/feed.xml`,
+  `/api/v1/podcasts/:id/cover/public`, `/api/v1/episodes/:id/audio/public`, and
+  `/api/v1/episodes/:id/cover/public` here. Runs on `oven/bun:alpine` (Bun,
+  Hono, CLI `ffmpeg`), serving a React SPA, REST APIs, audio streaming, and
+  movie pipelines (`movieGemini.ts`, `moviePipeline.ts`, `MovieStore`).
+  Minimal deps (`jsonwebtoken`, `cron-parser@4.9.0`), `hono/cors`,
+  `Bun.password`, and `bun test` (`app.request()`). `/assets/*` prevents
+  traversal, serving `generated_assets/` then `frontend/dist/assets/`.
+- **Queues & Crash Recovery:** `JobQueue`, `AudiobookQueue`, and `BookQueue`
+  extend `BaseTaskQueue` (FIFO re-entrancy guards) alongside `PodcastScheduler`.
+  Startup runs `BookStore.recoverStuckM4bBuilds()` (`m4b_status: building`) and
+  `JobQueue.recoverJobs()` (`PENDING`). Failed episodes at
+  `/mnt/user/ai/media-generator/podcasts/episodes/<episode-id>.json` retry by
+  resetting `FAILED` to `PENDING`, clearing failed step state, and restarting
+  the container.
+- **Tenancy & Safe Persistence:** Isolated in `data/users.json`,
+  `data/podcasts/`, and `data/outputs/` (`GET /api/podcasts` scopes via
+  `PodcastStore.list(user.id)`). `EpisodeStore`, `UserStore`, `fileStore.ts`,
+  and audiobook routes validate ID segments, enforce `path.sep` containment, and
+  write atomically (`writeText`, `writeJson`).
+  `EpisodeStore.autoDiscoverEpisodes` lazily backfills missing `episode.json` on
+  `GET /api/podcasts/:id` (omitted from listings to avoid latency).
 
 ## Video Generation & Continuity
 - **Pipeline & Tiers:** Orchestrated by `gemini-3.7-flash` with video via
   `gemini-omni-1.1-flash`. Stitches chunks into `scene.mp4` and `movie.mp4`
   across 4 tiers (360p Draft, 720p HD, 1080p FHD, 4K UHD), skipping existing
   or upscaled chunks.
-- **Shot Continuity & Plates:** Stage 4.8A creates concept plates via
-  `generateCameraSetupImagePrompt`. `generateSceneChunks`
-  (`backend/src/services/gemini.ts`) branches on `camera_continuity`
-  (`continuous` vs `new_shot`), attaching prior `video.mp4` with temporal cues
-  as multimodal references for continuous shots.
-- **Safety, Diagnostics & Serialization:** `DEFAULT_SAFETY_SETTINGS` sets
-  `BLOCK_ONLY_HIGH` across all categories (including
-  `HARM_CATEGORY_CIVIC_INTEGRITY`). Blocked prompts or `PROHIBITED_CONTENT`
-  trigger Flash sanitization (`sanitizeSceneContent` / `sanitizeAndFixPrompt`),
-  saving updated `setting` and `action_summary` to `prompt.txt` and
-  `chunk_manifest.json`. `extractGeminiResponseText`
-  (`backend/src/utils/jsonParser.ts`) checks `finishReason`, `safetyRatings`,
-  and `blockReason` on empty outputs; `formatTimelineBeat` and
-  `formatTimelineAndAudio` explicitly format timeline beats to prevent
-  `[object Object]` serialization.
+- **Shot Continuity:** Stage 4.8A creates concept plates via
+  `generateCameraSetupImagePrompt`. `generateSceneChunks` (`gemini.ts`)
+  branches on `camera_continuity` (`continuous` vs `new_shot`), attaching prior
+  `video.mp4` with temporal cues as multimodal references for continuous shots.
+- **Safety & Diagnostics:** `DEFAULT_SAFETY_SETTINGS` sets `BLOCK_ONLY_HIGH`
+  across all categories (including `HARM_CATEGORY_CIVIC_INTEGRITY`). Blocked
+  or `PROHIBITED_CONTENT` prompts trigger Flash sanitization
+  (`sanitizeSceneContent` / `sanitizeAndFixPrompt`), persisting updated
+  `setting` and `action_summary` to `prompt.txt` and `chunk_manifest.json`.
+  `extractGeminiResponseText` (`backend/src/utils/jsonParser.ts`) checks
+  `finishReason`, `safetyRatings`, and `blockReason` on empty outputs;
+  `formatTimelineBeat` and `formatTimelineAndAudio` prevent `[object Object]`
+  serialization.
 
 ## Podcast Pipeline & Integrations
-- **Generation, Prompts & Ad Insertion:** Gemini (`TEXT_MODEL`, `IMAGE_MODEL`,
+- **Generation, Prompts & Ads:** Gemini (`TEXT_MODEL`, `IMAGE_MODEL`,
   `AUDIO_MODEL`) produces scripts, 1:1 cover art, and multi-speaker TTS with
-  FFmpeg ID3v2 tags. Script parsing expects 3 raw text sections delimited by
-  `'---'`; missing-delimiter errors are isolated LLM formatting glitches (not
-  outages when health checks pass) resolved by retrying the episode.
-  `formatAdReads()` (`generator.ts`) evenly spaces
+  FFmpeg ID3v2 tags. Script parsing expects 3 raw sections delimited by `'---'`;
+  missing-delimiter errors are LLM glitches resolved by retry when health
+  checks pass. `formatAdReads()` (`generator.ts`) spaces
   `ad_reads?: string[] | null` (`PodcastForm.tsx` / `podcasts.ts`) at
-  `k / (N + 1)` intervals. In `PodcastPipelineFlowchart.tsx`, `PENDING`
-  episodes display raw `podcast.base_prompt` until script generation starts and
-  `generator.ts` persists the assembled `episode.prompt_used` via
-  `buildPrompt`.
-- **Debut Episode Banter:** In `backend/src/services/generator.ts`,
-  `hasPreviousEpisodes` checks `EpisodeStore.list` for other `COMPLETED`
-  episodes and falls back to date-prefixed subdirectories in `outputDir`
-  containing an `.mp3` (ignoring `PENDING`, `GENERATING`, `FAILED`, or partial
-  folders without audio). On a debut multi-speaker episode (`isFirstEpisode`)
-  with friendly banter enabled, `formatSpeakerGuidelines` and `buildPrompt`
-  instruct hosts to introduce the podcast and each other (weaving in
-  personas/backstories, skipping `previousBanterSummary` and prior-episode
-  references) and emit a host intro & banter summary in the 4th section for
-  Episode 2 continuity.
-- **Custom OpenAI-Compatible Script Provider:**
+  `k / (N + 1)` intervals. `PodcastPipelineFlowchart.tsx` shows raw
+  `podcast.base_prompt` for `PENDING` episodes until `generator.ts` persists
+  assembled `episode.prompt_used` via `buildPrompt`.
+- **Debut Episode Banter:** `hasPreviousEpisodes` (`generator.ts`) checks
+  `EpisodeStore.list` for other `COMPLETED` episodes, falling back to
+  date-prefixed `outputDir` subdirs with an `.mp3` (ignoring `PENDING`,
+  `GENERATING`, `FAILED`, or audio-less folders). On debut multi-speaker
+  episodes (`isFirstEpisode`) with banter enabled, `formatSpeakerGuidelines` and
+  `buildPrompt` have hosts introduce the show and each other (skipping
+  `previousBanterSummary` and prior-episode refs) and emit a host intro and
+  banter summary in section 4 for Episode 2 continuity.
+- **Custom OpenAI-Compatible Scripts:**
   `backend/src/services/openaiScriptClient.ts` delegates script generation to
-  custom OpenAI-compatible endpoints (used by *Notes from the Cookbook* and
-  *The Pensieve Perspective* via Antigravity's `/v1/chat/completions` instead
-  of one-shotting with an internal LLM) with SSE streaming, keepalive handling,
-  JSON fallback, fence stripping, and masked API key storage.
-  `DEFAULT_OPENAI_SCRIPT_TIMEOUT_MS` is `2,400,000` ms (2400s), leaving
+  OpenAI-compatible endpoints (used by *Notes from the Cookbook* and *The
+  Pensieve Perspective* via Antigravity's `/v1/chat/completions`) with SSE
+  streaming, keepalives, JSON fallback, fence stripping, and masked API key
+  storage. `DEFAULT_OPENAI_SCRIPT_TIMEOUT_MS` is `2,400,000` ms (2400s), leaving
   Gemini's `DEFAULT_TEXT_TIMEOUT_MS` unchanged.
-- **Script Accuracy Audit:** Google Search-grounded audit pass
-  (`backend/src/services/scriptAuditor.ts`) runs by default in
-  `PodcastGenerator.run()` after `generateText()` and before
-  `generateCoverImage()`/`generateAudio()`, unless disabled via the per-podcast
-  `disable_script_audit` toggle. Targets book/chapter boundary bleed,
-  canon/character attribution, factual accuracy, and summary consistency
-  (ignoring host banter, fictional host introductions/personas, opinions,
-  `Music:` cues, and ad reads; the >5 consecutive verbatim words rule was
-  removed from `generator.ts` and `scriptAuditor.ts` in favor of natural
-  paraphrasing). Applies surgical patches only for high/medium issues with an
-  80% word-count truncation guard, preserving `script_draft.txt` /
-  `summary_draft.txt` when revised. Logs `step_id: 'audit'`, emits
-  `audit_completed` SSE events, and renders as `podcast_audit` in
+- **Script Accuracy Audit:** Google Search-grounded
+  `backend/src/services/scriptAuditor.ts` runs in `PodcastGenerator.run()` after
+  `generateText()` and before cover/audio generation (unless disabled by
+  `disable_script_audit`). Checks boundary bleed, canon/character attribution,
+  factual accuracy, and summary consistency (ignoring host banter, host
+  intros/personas, opinions, `Music:` cues, and ad reads; the >5 consecutive
+  verbatim words rule was removed for natural paraphrasing). Applies surgical
+  patches for high/medium issues with an 80% word-count truncation guard, saving
+  `script_draft.txt` / `summary_draft.txt` when revised. Logs
+`step_id: 'audit'`,
+  emits `audit_completed` SSE events, and renders as `podcast_audit` in
   `PodcastPipelineFlowchart.tsx`, `StepInspector.tsx`, and
   `EpisodePipelinePage.tsx`.
 - **Deduplication & Matching:** `EpisodeStore.deduplicate()`
-  (`backend/src/index.ts`) drops duplicate paths and titles, favoring longer
-  scripts and records with `prompt_used`. `buildTitlePatterns` compiles exact,
-  Unicode NFC (`[\p{L}\p{N}\p{M}]`), and stripped ASCII regexes while guarding
-  against empty strings.
-- **Jellyfin Sync:** Copies MP3s to `EXTERNAL_OUTPUTS_DIR`, maps disc numbers
-  via `TITLE_TO_DISC_MAPPING`, and appends `<track>` entries to `album.nfo`.
-  `JellyfinService` (`backend/src/services/jellyfin.ts`) syncs scanned
-  episodes (`POST /Items/{itemId}`), updating `ParentIndexNumber`/`IndexNumber`
-  and uploading base64 cover art. `getUserId()` (`GET /Users`) prioritizes an
-  admin with `EnableAllFolders: true` (falling back to any admin, any user with
-  `EnableAllFolders: true`, then `users[0]`) so HTTP 404 lookups do not abort
-  metadata or cover art updates.
+  (`backend/src/index.ts`) drops duplicate paths/titles, favoring longer scripts
+  and records with `prompt_used`. `buildTitlePatterns` compiles exact, Unicode
+  NFC (`[\p{L}\p{N}\p{M}]`), and stripped ASCII regexes while guarding empty
+  strings.
+- **Track Numbering:** `getTrackNumber()` (`generator.ts`) counts subdirs in
+  `outputs/<output_folder_name>` for FFmpeg ID3 tags (`processFFmpeg()`) and
+  Jellyfin metadata (`updateMediaServer()`). It accepts optional
+  `isSharedOutputDir?: boolean` from `PodcastGenerator.isSharedOutputDir()`
+  (queries `PodcastStore.list()`, logs a warning on error): when there is no
+  `disc_mapping` and `isSharedOutputDir === false` (or omitted with no `' - '`
+  prefix), it counts all `FOLDER_DATE_PATTERN` subdirs (preventing stuck
+  `track=1` for dedicated shows like *Notes from the Cookbook*); multi-disc or
+  shared-folder shows (e.g., *The Pensieve Perspective* in `hp_podcast`) keep
+  `getBaseTitle()` filtering.
+- **Jellyfin Sync:** Copies MP3s to `EXTERNAL_OUTPUTS_DIR`, maps discs via
+  `TITLE_TO_DISC_MAPPING`, and appends `<track>` to `album.nfo`.
+  `JellyfinService` (`backend/src/services/jellyfin.ts`) updates scanned items
+  (`POST /Items/{itemId}`) with `ParentIndexNumber`/`IndexNumber` and base64
+  cover art. `getUserId()` (`GET /Users`) prioritizes an admin with
+  `EnableAllFolders: true` (fallback: any admin, any `EnableAllFolders: true`
+  user, then `users[0]`) to avoid HTTP 404 aborts.
 
 ## Security, Reliability & Testing
 - **Auth & RBAC:** Startup halts if `JWT_SECRET` is unset or default
-  (`authMiddleware.ts`). Auth redirects to `/` instead of `/login`, managing
-  first-time admin setup in `App.tsx` state with one internal `AuthProvider`.
-  `ALLOW_REGISTRATION` governs signups (`GET /api/v1/auth/config`); boundary
-  checks enforce `created_by === user.id`, and admin rights strictly require
-  both `"role": "admin"` and `"is_admin": true` in `data/users.json`. Streaming
-  validates `path.sep` boundaries via non-blocking `Bun.file(path).exists()`.
-- **Retries & Error Handling:** `postWithRetry` (`gemini.ts`) applies
-  exponential backoff; queue failures invoke `failJob` (`queue.ts`). In
-  `extractResponseText` (`backend/src/services/gemini.ts`),
-  `finishReason: "RECITATION"` throws a non-retryable error that immediately
-  fails `PodcastGenerator.run`. `GeminiService.generateAudioPart` retries up to
-  3 times on non-200 responses or content filtering (returning `false` without
-  throwing), aborting if `failedParts >= 5`.
-- **Alerts & Test Isolation:** Slack alerts (`SLACK_WEBHOOK` or
-  `SLACK_WEBHOOK_URL`, sender `podcast-generator`) build canonical RSS URLs
-  from `BASE_URL` or fallback port. Notification and generation tests must mock
+  (`authMiddleware.ts`). Redirects to `/` (not `/login`), handling first-time
+  admin setup in `App.tsx` with one internal `AuthProvider`.
+  `ALLOW_REGISTRATION` governs signups (`GET /api/v1/auth/config`); ownership
+  checks enforce `created_by === user.id`, and admin rights require both
+  `"role": "admin"` and `"is_admin": true` in `data/users.json`. Streaming
+checks
+  `path.sep` boundaries via non-blocking `Bun.file(path).exists()`.
+- **Retries & Error Handling:** `postWithRetry` (`gemini.ts`) uses exponential
+  backoff; queue failures call `failJob` (`queue.ts`). `extractResponseText`
+  (`gemini.ts`) throws a non-retryable error on `finishReason: "RECITATION"` to
+  immediately fail `PodcastGenerator.run`. `generateAudioPart` retries up to 3
+  times on non-200 or content filtering (returning `false`), aborting if
+  `failedParts >= 5`.
+- **Alerts, RSS URLs & Tests:** Slack alerts (`SLACK_WEBHOOK` or
+  `SLACK_WEBHOOK_URL`, sender `podcast-generator`) and generated `feed.xml` URLs
+  read `process.env.BASE_URL` (`generator.ts`, `rss.ts`, `routes/podcasts.ts`),
+  with fallback port for Slack links. Notification and generation tests must
+mock
   `NotificationManager.prototype.notify` to prevent live dispatches.
-
-- Both Slack notification RSS links (backend/src/services/generator.ts,
-backend/src/services/rss.ts) and URLs embedded in generated feed.xml feeds
-(backend/src/routes/podcasts.ts, backend/src/services/rss.ts) read
-process.env.BASE_URL.
-- https://podcast.klinker.media routes /health, /api/v1/podcasts/:id/feed.xml,
-/api/v1/podcasts/:id/cover/public, /api/v1/episodes/:id/audio/public, and
-/api/v1/episodes/:id/cover/public to media-generator.

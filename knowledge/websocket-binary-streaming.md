@@ -2,7 +2,7 @@
 topic: websocket-binary-streaming
 category: knowledge
 tags: [knowledge, websocket-binary-streaming]
-updated_at: 2026-09-14T00:39:55.747261+00:00
+updated_at: 2026-12-20T07:01:22.286465+00:00
 confidence: 0.95
 ---
 
@@ -28,3 +28,8 @@ confidence: 0.95
 - Hono with Bun native WebSockets (`createBunWebSocket`) allows multiplexing
   binary frame streaming (such as RGBA or JPEG packets) alongside structured
   JSON state updates over a single WebSocket connection.
+
+- Sending raw 1080p RGBA frames (8.3 MB/frame) as a single main-thread WebSocket
+message stalls Chromium (~58 ms/frame) due to XOR masking and Mojo IPC overhead.
+Offloading to a Web Worker and streaming compact YUV420p frames from WebGL2
+removes the main-thread bottleneck.

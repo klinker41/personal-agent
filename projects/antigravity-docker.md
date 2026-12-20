@@ -2,7 +2,7 @@
 topic: antigravity-docker
 category: project
 tags: [project, antigravity-docker]
-updated_at: 2026-12-19T07:31:59.431811+00:00
+updated_at: 2026-12-20T07:01:33.165718+00:00
 compacted_at: 2026-12-19T07:31:59.431811+00:00
 compacted_bullets: 21
 compacted_chars: 9431
@@ -158,3 +158,8 @@ confidence: 0.95
   and `proxy/custom.css` in `tests/test-custom-ui.js`. Clean up mock env vars
   and filesystem fixtures in `finally` blocks (`tests/test-sidecar-manager.js`,
   `tests/test-security.js`) to prevent CSRF/auth leakage.
+
+- The `antigravity` container bind-mounts `/mnt/user/ai/animation-generator` (on
+`unraid-nas`, resolved via `/mnt/user/ai -> ../ssd-pool/ai`) to
+`/workspace/animation-generator`, declared in
+`homelab-stacks/stacks/unraid-nas/ai/compose.yaml`.

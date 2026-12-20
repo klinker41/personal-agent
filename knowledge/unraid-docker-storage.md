@@ -2,7 +2,7 @@
 topic: unraid-docker-storage
 category: knowledge
 tags: [knowledge, unraid-docker-storage]
-updated_at: 2026-12-12T07:01:05.444495+00:00
+updated_at: 2026-12-20T07:01:33.166627+00:00
 confidence: 0.95
 ---
 
@@ -37,3 +37,11 @@ container logs and writable layers are minimal.
 via Unassigned Devices (nfs4, matching UID/GID, automount=yes) eliminates double
 writes and SSD wear for *arr media pickup; when exposing remote mounts in
 filebrowser-quantum, disable indexing on remote mounts.
+
+- When a container uses a nested bind mount (e.g.,
+`/workspace/animation-generator` inside `/workspace`), removing or missing the
+corresponding host mountpoint directory under the parent bind mount (e.g.,
+`/mnt/user/home/jklinker/Coding/animation-generator`) causes the kernel to
+detach the nested mount from `/proc/self/mountinfo` while `docker inspect` still
+lists it; restarting the container externally (via Komodo or `docker restart`)
+recreates the mountpoint and restores the mount.
