@@ -2,7 +2,7 @@
 topic: unraid-notification-monitoring
 category: knowledge
 tags: [knowledge, unraid-notification-monitoring]
-updated_at: 2026-11-21T07:04:33.814860+00:00
+updated_at: 2026-12-21T07:01:52.269445+00:00
 confidence: 0.95
 ---
 
@@ -46,3 +46,10 @@ reboot) unread.
 (`unraid-server`) for `unraid-seedbox` (`192.168.1.46`), so an `unraid-nas`
 reboot generates paired UPS communications lost/restored unread notifications on
 `seedbox` that should be cleared via `unraid_dismiss_notification`.
+
+- Transient UPS communication blips on Unraid (e.g., a 5-second drop on
+`seedbox`) emit paired ALERT/INFO unread notifications that trigger Uptime Kuma
+keyword monitors such as `Seedbox Notifications` until archived.
+- When Unraid UPS telemetry drops briefly and reconnects, the recovery INFO
+notification may literally report `UPS Not found` instead of the configured UPS
+name (e.g., `unraid-seedbox`).

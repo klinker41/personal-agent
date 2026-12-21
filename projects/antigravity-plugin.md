@@ -2,215 +2,226 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-19T07:32:15.603973+00:00
-compacted_at: 2026-12-19T07:32:15.603973+00:00
-compacted_bullets: 41
-compacted_chars: 14293
+updated_at: 2026-12-21T07:32:17.021769+00:00
+compacted_at: 2026-12-21T07:32:17.021769+00:00
+compacted_bullets: 43
+compacted_chars: 14794
 confidence: 1.0
 ---
 
 # Project Context: Antigravity Plugin
 
-Repo at `/workspace/antigravity-plugin` (`~/.gemini/config/plugins.json`,
-tracking `main` from `git@github.com:klinker41/antigravity-plugin.git`). Houses
-`rules/`, `skills/`, `agents/`, `evals/`, `hooks.json`,
-`sidecars/*/sidecar.json`, root `mcp_config.json`, and `vendor/agent-skills`.
+Repo `/workspace/antigravity-plugin` (`~/.gemini/config/plugins.json`, `main`
+from `git@github.com:klinker41/antigravity-plugin.git`). Houses `rules/`,
+`skills/`, `agents/`, `evals/`, `hooks.json`, `sidecars/*/sidecar.json`,
+`mcp_config.json`, and `vendor/agent-skills`.
 
 ## Development Rules & Invariants
 
-- **Container & Services:** Never kill `auth-proxy.js`, infra ports (4400,
-  4402, 4405, 7681, 8080), or run blanket `pkill bun`
+- **Container & Web:** Never kill `auth-proxy.js`, infra ports (4400, 4402,
+  4405, 7681, 8080), or run `pkill bun`
   (`rules/docker-container-environment.md`). Web apps use Bun, Hono, minimal
-  deps (`rules/web-app-architecture.md`), and port 4401 routed to
+  deps (`rules/web-app-architecture.md`), port 4401 routed to
   `https://prototype.klinker-cabin.computer` (`rules/web-service-port.md`).
-- **Coding & Models:** Kebab-case naming, 80-col Markdown wrapping, minimal
-  diffs (`rules/simplify-changes.md`), and README updates
-  (`rules/readme-updates.md`). Subagents use `Model: "flash"` for coding/tests
-  (`rules/coding-subagent-model.md`) and `Model: "pro"` for self-reviews.
-- **Git Gates & Attribution:** Non-verbose passing tests (`rules/tests.md`,
-  `rules/non-verbose-tests.md`), secret-free commits
-  (`rules/no-secrets-in-commits.md`), `self-review-commit` vetting
-  (`rules/self-review-before-commit.md`), and explicit approval before pushing
-  (`rules/git-push.md`). `rules/commit-co-author.md` appends
-  `Co-authored-by: Antigravity`
-  `<359595847+jklinker-antigravity-bot[bot]@users.noreply.github.com>` across
-  rules, integrity tests, and sidecar prompts.
-- **Rule Integrity Tests:** Run `python3 -m unittest discover -s tests`.
-  `tests/test_plugin.py` asserts exact `rules/` contents (e.g.,
-  `simplify-changes.md`, `commit-co-author.md`); update tests with rule edits.
+- **Style & Subagents:** Kebab-case naming, 80-col Markdown, minimal diffs
+  (`rules/simplify-changes.md`), README updates (`rules/readme-updates.md`).
+  Subagents use `flash` for coding/tests (`rules/coding-subagent-model.md`) and
+  `pro` for self-reviews.
+- **Git & Tests:** Passing non-verbose tests (`rules/tests.md`,
+  `rules/non-verbose-tests.md`), no secrets (`rules/no-secrets-in-commits.md`),
+  `self-review-commit` (`rules/self-review-before-commit.md`), and explicit
+  approval before push (`rules/git-push.md`). `rules/commit-co-author.md`
+  appends `Co-authored-by: Antigravity`
+  `<359595847+jklinker-antigravity-bot[bot]@users.noreply.github.com>`. Run
+  `python3 -m unittest discover -s tests`; `tests/test_plugin.py` asserts exact
+  `rules/` contents (update with rule edits).
 
 ## Memory System (`sidecars/memory-daemon`)
 
-- **Store & Injection:** Progressive disclosure under `$MEMORY_DIRECTORY`
-  (`profile.md`, `index.md`, `projects/`, `knowledge/`, chronicles `daily/`,
-  `monthly/`, `yearly/`) via `lookup-memory` and `save-memory`.
-  `hooks/inject_memory.py` injects on first turn (`initialNumSteps == 0`,
-  `invocationNum == 1`).
+- **Store & Injection:** `$MEMORY_DIRECTORY` (`profile.md`, `index.md`,
+  `projects/`, `knowledge/`, `daily/`, `monthly/`, `yearly/`) via
+  `lookup-memory` and `save-memory`. `hooks/inject_memory.py` injects on turn 1
+  (`initialNumSteps == 0`, `invocationNum == 1`).
 - **Nightly Pipeline (`personal-agent`):**
-  - 00:00 Dreamer (`dreamer.py`): `state.json` watermarks, topic resolution via
+  - 00:00 `dreamer.py`: `state.json` watermarks; topic matching via
     `get_existing_topics` and `resolve_canonical_project_slug` (shared with
-    `utils/memory_utils.py` so scheduled HP/DCC runs do not fragment project
-    notes), subagent/rule filtering (`is_subagent_conversation` for `/swarm`
-    workers), and ephemeral session purge.
-  - 00:30 Compactor (`compactor.py`): chronicle consolidation and chunked
-    two-pass semantic compaction (grouping nested sub-bullets with parents) to
-    avoid 300s timeouts; skips re-compaction when `compacted_bullets` delta < 3.
-  - 01:00 Git sync (`git_sync.py`): pushes memory repo with secret scrubbing.
-- **Agent API Bridge (`utils/memory_utils.py`):** Subprocess runner with auth
-  retries, `ask_llm` timeout handling, and optional `profile` on
-  `AgentApiBridge.new_conversation()`. Resolves `~/.gemini/config/projects/` by
-  name, UUID, or path (default `personal-agent`, UUID
+    `utils/memory_utils.py`); filters subagents/rules
+    (`is_subagent_conversation` for `/swarm`); purges ephemeral sessions.
+  - 00:30 `compactor.py`: chronicle consolidation and chunked two-pass
+    compaction (groups nested sub-bullets with parents) to avoid 300s timeouts;
+    skips re-compaction when `compacted_bullets` delta < 3.
+  - 01:00 `git_sync.py`: scrubs secrets and pushes memory repo.
+- **Agent API Bridge & Transcript Watcher (`utils/memory_utils.py`):**
+  Subprocess runner with auth retries, `ask_llm` timeouts, optional `profile` on
+  `AgentApiBridge.new_conversation()`, and optional `as_user`/`model` on
+  `AgentApiBridge.send_message()`. Resolves `~/.gemini/config/projects/` by
+  name, UUID, or path (default `personal-agent` /
   `6b1d3dc5-a020-4710-94f5-79b34fc1b9fc` or `$ANTIGRAVITY_PROJECT_ID`). Strips
   `ANTIGRAVITY_SOURCE_METADATA`, `ANTIGRAVITY_CONVERSATION_ID`, and
-  `ANTIGRAVITY_TRAJECTORY_ID`; extracts `ANTIGRAVITY_LS_ADDRESS` and
+  `ANTIGRAVITY_TRAJECTORY_ID`; reads `ANTIGRAVITY_LS_ADDRESS` and
   `window.__APP_CONFIG__.csrfToken` from `cli.log` and runtime state.
+  `TranscriptWatcher` exposes `_sync_transcript_steps`, `get_next_step_index`,
+  `_last_terminal_status`, and `was_last_turn_canceled`; CLI self-archiving
+  defers to a detached worker that waits for turn settle and aborts on new
+  `USER_INPUT`.
 
 ## Sidecar Architecture & Model Tiers
 
 - **Runtime & Storage:** Data and zero-agent pre-filter logs live under
   `/home/developer/.gemini/antigravity/sidecar_data/antigravity-plugin/`
-  (`*/data/`, `*/logs/`). Completed scheduled runs archive conversations
+  (`*/data/`, `*/logs/`). Scheduled runs archive conversations
   (`archived:true`). Continuous workers (`slack_daemon.py`, `memory_daemon.py`)
-  managed by `sidecar-manager.js` (`restart_policy: "always"`) reload updated
-  `utils/memory_utils.py` when killed individually (no container restart).
-  Model changes require restarting the sidecar from `/sidecars` UI to pick up
-  `ANTIGRAVITY_MODEL`.
+  under `sidecar-manager.js` (`restart_policy: "always"`) reload
+  `utils/memory_utils.py` on individual kill; model changes need a `/sidecars`
+  UI restart for `ANTIGRAVITY_MODEL`.
 - **Model Tiers:**
   - `pro`: `sidecar-auditor` (Fridays, no pre-filter; audits `brain/`
-    transcripts, daemon logs, MCP calls, `slack-chat`, `memory-daemon`, and
-    `jellyfin-upstream-sync`), `jellyfin-upstream-sync`, and `github-watcher`.
-  - `flash`: `memory-daemon` (moved from `pro` for quota), `slack-chat`,
-    `jellyfin-log-checker` (`max_log_files: 2`), `dependency-cve-sweeper`, and
+    transcripts, daemon logs, MCP calls, `slack-chat`, `memory-daemon`,
+    `jellyfin-upstream-sync`), `jellyfin-upstream-sync`, `github-watcher`.
+  - `flash`: `memory-daemon` (moved from `pro`), `slack-chat`,
+    `jellyfin-log-checker` (`max_log_files: 2`), `dependency-cve-sweeper`,
     `jellyfin-dependency-updater`.
-  - `flash_lite`: routine maintenance (`podcast-organizer`,
-    `sonarr-import-cleaner`, `media-import-cleaner`, `pokemon-episode-namer`,
+  - `flash_lite`: `podcast-organizer`, `sonarr-import-cleaner`,
+    `media-import-cleaner`, `pokemon-episode-namer`,
     `dangling-container-cleaner`, `backup-storage-verifier`,
-    `npm-cert-kuma-checker`, and consolidated Radarr/Sonarr quality/monitoring
-    checker).
-- **Retirements:** Removed `aibox-updater` (`unraid-aibox` stays online), daily
-  `service-auditor` (low signal), weekly `growatt-time-sync` (DST-aware RTC
-  sync moved to `inverter-dashboard`), and `llm-plays-pokemon` refs from
-  `utils/homelab_verifiers.py` and `sidecars/slack-chat/slack_daemon.py`.
+    `npm-cert-kuma-checker`, and consolidated Radarr/Sonarr checker.
+- **Retired:** `aibox-updater` (`unraid-aibox` stays online), daily
+  `service-auditor`, weekly `growatt-time-sync` (DST-aware RTC sync moved to
+  `inverter-dashboard`), and `llm-plays-pokemon` refs
+  (`utils/homelab_verifiers.py`, `slack_daemon.py`).
 
 ## Daemons & Event Integrations
 
-- **Slack Daemon (`sidecars/slack-chat/slack_daemon.py`):** Prepped via
+- **Slack (`sidecars/slack-chat/slack_daemon.py`):** Prepped via
   `prep-slack-chat-sidecar`; bridges Socket Mode threads to `agentapi`
   (`agy agentapi new-conversation --model=<tier>`) with backfill, capping
-  Decisions API `model_tier` routing at `flash`. Persists
-  `thread_ts -> conversation_id` and `incident_key` in
-  `slack-chat/data/state.json` and ambient streams in `ambient/*.jsonl`.
-  Handles flapping alerts, `media-generator` webhook triage, and outbound
-  alerts via `notify-the-user`.
-  - Stage 0 (`ACTIONABLE_ALERT_PATTERNS`, `RECOVERY_ALERT_PATTERNS`) keys
-    Jenkins alerts as `jenkins-<slug>` (`_is_jenkins_incident_key`) with
-    exact-only correlation, routing to `/workspace/<project>` via
-    `_resolve_alert_target`.
-  - Deduplicates Uptime Kuma WAN timeout alerts across hosts via
-    `_is_kuma_timeout_alert`, persisting `is_timeout_outage` on incidents
-    (updating if reopened on a different failure mode) and coalescing
-    same-channel unrecovered timeouts within 15m without affecting Komodo or
-    non-timeout alerts. `server_hosted_slugs["nas"]` includes `cabin`,
-    `dashboard`, `file-browser-server`, and `syncthing-nas`.
+  Decisions API `model_tier` at `flash`. Persists `thread_ts -> conversation_id`
+  and `incident_key` in `slack-chat/data/state.json` and ambient streams in
+  `ambient/*.jsonl`. Handles flapping alerts, `media-generator` webhook triage,
+  and outbound `notify-the-user`.
+  - **Replies & Thread Recovery:** Passes `as_user=True` and
+    `model=selected_model` for `RESPOND` replies/nudges; skips empty-summary
+    nudges when `was_last_turn_canceled(...)` is `True`. Uses
+    `ANTIGRAVITY_CONV_URL_RE`, `_recover_parent_thread_binding` with bounded
+    `_negative_thread_lookup_cache` for `conversations_replies`, and
+    `_get_live_next_step` to update `last_step` before replies/recovery (avoids
+    stale `last_step_index=0` on webhook-bound threads).
+  - **Alert Routing & Correlation:** Stage 0 (`ACTIONABLE_ALERT_PATTERNS`,
+    `RECOVERY_ALERT_PATTERNS`) keys Jenkins alerts as `jenkins-<slug>`
+    (`_is_jenkins_incident_key`, exact-only) and routes to
+`/workspace/<project>`
+    via `_resolve_alert_target`. Kuma WAN timeouts (`_is_kuma_timeout_alert`)
+    persist `is_timeout_outage` (updated if reopened on a different failure
+    mode) and coalesce same-channel unrecovered timeouts within 15m without
+    affecting Komodo or non-timeout alerts. `server_hosted_slugs["nas"]`
+    includes `cabin`, `dashboard`, `file-browser-server`, and `syncthing-nas`.
 - **GitHub Watcher (`sidecars/github-watcher/`, `utils/github_app.py`):** Runs
-  `python3 github_watcher.py` every 10m (`*/10 * * * *`) directly (zero LLM
-  quota on idle polls). `utils/github_app.py` lazily bootstraps `gh` into
-  `~/.local/bin/gh`, signs RS256 App JWTs via `openssl` + stdlib (zero pip
-  deps), and mints 1h installation tokens (`token | ensure-gh | repos`).
-  `run_watcher()` polls `/workspace/*` open issues/PRs via REST API, diffs
-  against `github-watcher/data/state.json` (seeding on first run, ignoring
-  `jklinker-antigravity-bot[bot]`), and calls `api_bridge.new_conversation(...)`
-  on new/updated non-bot issues, human comments, or PR commits (max 3
-  events/poll). Uses disposable `git worktree` checkouts; leaves conversations
-  unarchived and alerts Slack via `notify-the-user` with
+  `python3 github_watcher.py` on `*/10 * * * *` (zero LLM quota when idle).
+  `github_app.py` lazily bootstraps `gh` into `~/.local/bin/gh`, signs RS256
+  App JWTs via `openssl` + stdlib (no pip deps), and mints 1h tokens
+  (`token | ensure-gh | repos`). `run_watcher()` polls `/workspace/*` open
+  issues/PRs via REST, diffs `github-watcher/data/state.json` (seeds first run,
+  skips `jklinker-antigravity-bot[bot]`), and calls
+  `api_bridge.new_conversation(...)` on new/updated non-bot issues, human
+  comments, or PR commits (max 3/poll) in disposable `git worktree`s. Leaves
+  runs unarchived and alerts Slack with
   `https://antigravity.klinker-cabin.computer/c/<conversation_id>`.
 
 ## Scheduled Sidecars
 
 - **Updaters:**
-  - `model-updater` (daily 15:00 UTC, merged `pro-model-updater` +
-    `tts-model-updater`): uses fetch-only
-    `skills/model-updater/scripts/fetch_models.py` (no hardcoded rankings).
-    Updates both `antigravity-docker` tier defaults and `homelab-stacks` tier
-    overrides, plus `animation-generator`'s `DEFAULT_IMAGE_MODEL`.
-    `skills/model-updater/SKILL.md` sets tier prefs (`pro`:
-    `gemini-4-neon-high`, `flash`: `gemini-4-neon-medium`, `flashLite`:
-    `gemini-4-hydrogen-medium`) and codename progressions (`helium` supersedes
-    `hydrogen`, i.e., `hydrogen` < `helium`), alerting Slack on unknown
-    codenames. Image category exempts `gemini-nano-banana-*` from `nano`
-    exclusion, preferring stable over preview alongside Pro `-image` models.
-    `DEFAULT_MUSIC_MODEL` upgrades target `lyria-*-clip` variants only;
-    `DEFAULT_DECISION_MODEL` in `utils/decisions_client.py` is
-    `gemini-decision-2`.
+  - `model-updater` (daily 15:00 UTC; merged `pro-model-updater` +
+    `tts-model-updater`): fetch-only
+    `skills/model-updater/scripts/fetch_models.py`. Updates
+    `antigravity-docker` tier defaults, `homelab-stacks` overrides, and
+    `animation-generator`'s `DEFAULT_IMAGE_MODEL`.
+    `skills/model-updater/SKILL.md`: `pro`=`gemini-4-neon-high`,
+    `flash`=`gemini-4-neon-medium`, `flashLite`=`gemini-4-hydrogen-medium`;
+    `hydrogen` < `helium`; alerts Slack on unknown codenames. Image category
+    exempts `gemini-nano-banana-*` from `nano` exclusion (stable over preview
+    plus Pro `-image`). `DEFAULT_MUSIC_MODEL`: `lyria-*-clip` only;
+    `DEFAULT_DECISION_MODEL` (`utils/decisions_client.py`): `gemini-decision-2`.
   - `submodule-updater` (Mondays 15:00 UTC): updates `vendor/agent-skills`.
 - **Homelab & Maintenance:**
   - `dangling-container-cleaner` (`0 5,17 * * *`): runs
-    `komodo_prune_containers` via `utils/sidecar_prefilter.py` deterministically
-    (zero agent turns normally).
-  - `backup-storage-verifier` (`utils/homelab_verifiers.py`
-    `REMOTE_BACKUP_INSPECT_SCRIPT`, `REMOTE_NPM_KUMA_SCRIPT`): hops into
-    `pi-studio` through `rsync-backup` using `/etc/backup.env` and
-    `sshpass -f /run/ssh_pass`, checks `rsync-backup-pull` on `unraid-nas`, and
-    drops retired `rsync-backup` container checks on `unraid-seedbox` and
-    `unraid-aibox` while retaining disk usage checks.
-  - `jellyfin-upstream-sync` (`0 */12 * * *`): pre-filters via
-    `run_jellyfin_upstream_sync_prefilter()` (zero tokens if no upstream
-    commits), emitting `upstream_commits_count`, `local_unpushed_count`
-    (`git rev-list --count origin/<branch>..<branch>`, parsed to `int` with
-    raw/error fallback), `upstream_commits`, and `upstream_diff_stat`
-    (`<branch>...upstream/<branch>`). Merges `MakD/AFinity` into
-    `jellyfin-client`, auto-discards modify/delete conflicts and non-English
-    Weblate locales (except `values-night/`) via `git rm -f`, and strips new
-    upstream files in deleted feature paths post-merge via
-    `git diff --diff-filter=A --name-only "$PRE_MERGE_HEAD"`. Runs Gradle
+    `komodo_prune_containers` deterministically via
+    `utils/sidecar_prefilter.py`.
+  - **Homelab verifiers** (`utils/homelab_verifiers.py`):
+    `REMOTE_BACKUP_INSPECT_SCRIPT` and `REMOTE_NPM_KUMA_SCRIPT` use key-based
+    SSH (`ssh -i /tmp/ssh/id_ed25519 -o BatchMode=yes`
+    `-o StrictHostKeyChecking=yes -o UserKnownHostsFile=/tmp/ssh/known_hosts`)
+    instead of `sshpass`.
+    - `backup-storage-verifier`: reads diagnostics from
+      `backup-storage-verifier/latest_report.json`; hops into `pi-studio` via
+      `rsync-backup` (`/etc/backup.env`), monitors `rsync-backup` /
+      `rsync-backup-pull` on `unraid-nas` (`nas-files`), `pi-studio-files`,
+      Unraid array health, and disk capacity (>85%); drops retired
+      `rsync-backup` checks on `unraid-seedbox`/`unraid-aibox`.
+    - `npm-cert-kuma-checker`: writes pre-filter output to
+      `npm-cert-kuma-checker/latest_report.json` and tracks sorted,
+      deduplicated `acknowledged_unmonitored` routes in `state.json` so each
+      new unmonitored NPM route alerts once.
+  - `jellyfin-upstream-sync` (`0 */12 * * *`):
+    `run_jellyfin_upstream_sync_prefilter()` emits `upstream_commits_count`,
+    `local_unpushed_count` (`int` or raw/error), `upstream_commits`, and
+    `upstream_diff_stat` (`<branch>...upstream/<branch>`). Merges
+    `MakD/AFinity` into `jellyfin-client`, discards modify/delete conflicts and
+    non-English Weblate locales (keeps `values-night/`) via `git rm -f`, and
+    strips new files in deleted feature paths
+    (`git diff --diff-filter=A --name-only "$PRE_MERGE_HEAD"`). Runs Gradle
     checks (`ktfmtCheck`, `checkCancellationRethrow`, `checkItemProjection`,
     `:app:lintDebug`, `testDebugUnitTest`,
     `:app:testDebugScreenshotTestDefaultTestSuite`), updates
-    `:app:updateLintBaselineDebug` on new lint findings (and screenshot
-    baselines only for intentional UI changes), and commits baseline updates
-    before pushing.
+    `:app:updateLintBaselineDebug` (screenshot baselines only for intentional UI
+    changes), and commits baselines before pushing.
   - `jellyfin-dependency-updater` (`jellyfin_deps_checker.py`): updates Gradle,
-    version catalog, and Android tooling in `/workspace/jellyfin-client`,
-    migrating breaking API changes immediately and notifying on code changes.
+    version catalog, and Android tooling in `/workspace/jellyfin-client`;
+    migrates breaking APIs and notifies on code changes.
 - **Media & Animation Pipelines:**
-  - `instagram-reels-downloader` (`0 11,19 * * *`, up to 30m jitter): polls
-    `https://www.instagram.com/liveinneon/reels/` via `yt-dlp`, saves to
-    `/reels` with `.yt-dlp-archive.txt`, reads `/instagram/cookies.txt`, and
-    uploads new `.mp4` files to Slack DM via `$SLACK_BOT_TOKEN`
-    (`files_upload_v2`).
-  - Movie workflow: validates new scenes at 720p before 4K publish (after
-    quality gates + `self-review-commit`), exports standalone 1080p MKV per new
-    chapter/part for manual audit, and links final movie into
-    `animation-generator/movies/` on completion. Gate 2 in `dcc-movie-generator`
-    and `harry-potter-movie-generator` reuses the `flash` auditor subagent via
-    `send_message` across fix retries.
-  - `movie-chapter-generator` (`tests/test_movie_chapter_generator.py`):
-    restricted to Harry Potter cel-animation movies only.
+  - `instagram-reels-downloader` (`0 11,19 * * *`, <=30m jitter): `yt-dlp` on
+    `https://www.instagram.com/liveinneon/reels/` to `/reels`
+    (`.yt-dlp-archive.txt`, `/instagram/cookies.txt`); uploads new `.mp4`s to
+    Slack DM via `$SLACK_BOT_TOKEN` (`files_upload_v2`).
+  - **Schedules** (commit `e30ae25`): `harry-potter-movie-generator` runs even
+    days at 2:00 AM (`0 2 2-30/2 * *`), `dcc-movie-generator` odd days at
+    2:00 AM (`0 2 */2 * *`), and `theory-video-generator` Sundays at 5:00 AM
+    (`0 5 * * 0`; ships `"enabled": false`).
+  - **Movie workflow:** Validates scenes at 720p before 4K publish (after
+    quality gates + `self-review-commit`), exports 1080p MKV per chapter/part
+    for manual audit, and links final movie into `animation-generator/movies/`.
+    Gate 2 in `dcc-movie-generator` and `harry-potter-movie-generator` reuses
+    the `flash` auditor subagent via `send_message` across fix retries.
+  - `movie-chapter-generator` (`tests/test_movie_chapter_generator.py`): Harry
+    Potter cel-animation only.
   - `dcc-movie-generator` (`sidecars/dcc-movie-generator/sidecar.json`,
-    initially disabled): targets next incomplete part in `parts.json` (or
-    `NOOP_ARCHIVE_ONLY`), reads extracted `source/` chapters, and orders floors
-    by `(starting_floor, version)` (v2 before next floor). v2 reuses
-    canon-compatible v1 base rigs, sets, props, `soundtrack.json`
-    cues/ambiences, and `voice_id` entries (never v1 `parts/` or `scenes/`),
-    requiring canon and Gate 1 (`render_asset.ts` + `*_sheet.png`) checks
-    before animating. `tests/test_dcc_movie_generator.py` derives expected
-    targets dynamically from live `parts.json`.
-  - `theory-video-generator`: ships with `"enabled": false` in `sidecar.json`.
+    initially disabled): targets next incomplete part in `parts.json` (else
+    `NOOP_ARCHIVE_ONLY`), reads `source/` chapters, and orders floors by
+    `(starting_floor, version)` (v2 before next floor). v2 reuses
+    canon-compatible v1 base rigs, sets, props, `soundtrack.json`, and
+    `voice_id` (never v1 `parts/`/`scenes/`); requires canon + Gate 1
+    (`render_asset.ts` + `*_sheet.png`) before animating.
+    `tests/test_dcc_movie_generator.py` derives targets dynamically from
+    `parts.json`.
 
-## Skills
+## Skills & Integrations
 
 - **`remind-me`** (`skills/remind-me/SKILL.md`, `scripts/remind_me.py`):
-  One-shot reminders (`create` via `--in` or `--at`, `list`, `delete`, `fire`).
+  One-shot reminders (`create` via `--in`/`--at`, `list`, `delete`, `fire`).
   Writes sidecars atomically to
   `~/.gemini/config/sidecars/remind-<slug>-<YYYYMMDD-HHMM>/sidecar.json`
-  (never in plugin `sidecars/`), defaulting to `personal-agent`. On fire,
-  spawns `agentapi new-conversation` via `AgentApiBridge` (explicit
+  (never plugin `sidecars/`), defaulting to `personal-agent`. On fire, spawns
+  `agentapi new-conversation` via `AgentApiBridge` (explicit
   `sidecar_meta.get("model")` overrides `ANTIGRAVITY_DEFAULT_MODEL`) to run the
   task, notify Slack via `notify-the-user`, and archive the conversation; falls
-  back to direct Slack webhook on failure and cleans up the temp dir and
+  back to direct Slack webhook on failure and removes the temp dir and
   `config.json` entry in a `finally` block.
 - **`ollama-chat`**: Queries Gemma models at
   `https://ollama.klinker-cabin.computer` using `$OLLAMA_API_KEY`.
+- **`self-review-commit`** (`skills/self-review-commit/SKILL.md`): Reviewer
+  sub-agents visually inspect added/modified images via `read_file`, comparing
+  modifications against `HEAD` (via `git show HEAD:<path>` to a temp file) to
+  catch visual regressions. Covered by
+  `test_self_review_skill_inspects_screenshot_diffs` in `tests/test_plugin.py`.
 
 ## Model Evaluation Harness (`evals/`)
 
@@ -235,10 +246,10 @@ tracking `main` from `git@github.com:klinker41/antigravity-plugin.git`). Houses
   - Triggers only on pre-filtered sidecars: `flash_lite` (`podcast-organizer`,
     `dangling-container-cleaner`, `media-import-cleaner`) and `flash`
     (`jellyfin-log-checker`, `jellyfin-upstream-sync`,
-    `dependency-cve-sweeper`, `jellyfin-dependency-updater`). Always-on daemons
+    `dependency-cve-sweeper`, `jellyfin-dependency-updater`). Daemons
     (`slack-chat`, `memory-daemon`) and `github-watcher`/`model-updater` bypass
     `sidecar_prefilter.py`.
   - `sidecar_prefilter.py` captures frozen pre-mutation/failure snapshots on
     escalation (including all four `flash` pre-filters). Paired runs log to
-    `evals/results/shadow_runs.jsonl` and are graded via
+    `evals/results/shadow_runs.jsonl` and grade via
     `python3 evals/shadow.py report --grade --days 7`.

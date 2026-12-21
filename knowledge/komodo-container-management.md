@@ -2,10 +2,10 @@
 topic: komodo-container-management
 category: knowledge
 tags: [knowledge, komodo-container-management]
-updated_at: 2026-12-17T07:02:03.949637+00:00
-compacted_at: 2026-12-14T07:38:28.467703+00:00
+updated_at: 2026-12-21T07:35:51.394702+00:00
+compacted_at: 2026-12-21T07:35:51.394702+00:00
 compacted_bullets: 22
-compacted_chars: 9092
+compacted_chars: 8222
 confidence: 0.95
 ---
 
@@ -14,168 +14,138 @@ confidence: 0.95
 ## Architecture & Hosting
 
 - **Images & Swarm v2**: On GHCR (`ghcr.io/moghtech/komodo-core` and
-  `komodo-periphery`), `:latest` is frozen on v1 to avoid breaking
-  auto-updaters; use `:2` for v2 (required for native `[[swarm]]`
-  orchestration, outbound WebSocket periphery connections, and public/private
-  key auth). Swarm stacks set `swarm = "<swarm_name>"` (via Swarm manager
-  `Server` nodes running `komodo-periphery`) instead of
-  `server = "<server_name>"`.
+  `komodo-periphery`), `:latest` is frozen on v1; use `:2` for v2 (required
+  for native `[[swarm]]` orchestration, outbound WebSocket periphery, and
+  public/private key auth). Swarm stacks set `swarm = "<swarm_name>"` instead
+  of `server = "<server_name>"`, targeting manager `Server` nodes running
+  `komodo-periphery`.
 - **Core Hosting, Auth & MongoDB**: `komodo-core`
   (`komodo.klinker-cabin.computer`) runs on `unraid-nas` alongside
   `komodo-mongo`, `gluetun-home`, and `nginx-proxy-manager`. Core v2.4.0+
-  strictly enforces a 32-byte minimum for `KOMODO_JWT_SECRET` (e.g., 64 hex
-  chars); shorter values cause startup crash-loops (`Invalid 'jwt_secret'`),
-  HTTP 502s, and unhealthy periphery agents. On resource-constrained hosts,
-  pass `--quiet --wiredTigerCacheSizeGB 0.25` to `mongo` to cap WiredTiger
-  cache at ~250 MB.
+  enforces a 32-byte minimum `KOMODO_JWT_SECRET` (e.g., 64 hex chars); shorter
+  values cause crash-loops (`Invalid 'jwt_secret'`), HTTP 502s, and unhealthy
+  agents. Periphery agents below v2.4 log reconnect warnings due to missing
+  login-key connection encryption. On constrained hosts, pass
+  `--quiet --wiredTigerCacheSizeGB 0.25` to `mongo` (~250 MB cache cap).
 
 ## API & MCP Tooling
 
 - **Redeploy API**: `POST /execute` with `X-Api-Key` and `X-Api-Secret`
-  headers and JSON body:
+  headers and body:
   `{"type": "DeployStack", "params": {"stack": "<stack_name>"}}`.
-- **`komodo_get_container_logs`**: LLM callers often pass `lines`, `limit`,
-  `num_lines`, or `line_count` alongside boolean `tail: true`; normalize these
-  aliases to integer `tail` to avoid unexpected keyword argument errors.
+- **`komodo_get_container_logs`**: Normalize LLM aliases (`lines`, `limit`,
+  `num_lines`, `line_count`) and boolean `tail: true` to integer `tail` to
+  avoid unexpected keyword argument errors.
 
 ## Automation, Variables & Updates
 
-- **Core Features**: Komodo Core provides daily DB backups
-  (`BackupCoreDatabase` procedure), declarative TOML sync (`ResourceSync`),
-  and native image polling (`poll_for_updates` / `auto_update`), replacing
-  Watchtower, Shepherd, and external backup containers for managed stacks.
-  With `auto_update = true` in `homelab.toml`, pushing to `homelab-stacks`
-  pulls the remote registry image and overwrites unpushed local builds.
-- **Scoped ResourceSyncs**: Resource Syncs using `match_tags` only reconcile
-  and overwrite resources carrying matching tags, leaving untagged resources
-  (e.g., standalone alerters) untouched in Komodo's database.
-- **Variables & Restarts**: Restarting a container preserves existing
-  environment variables and does not re-interpolate `[[VAR_NAME]]`
-  secrets/variables. After creating or updating a Komodo variable, run
-  `Deploy` on the stack or service to re-render `.env` and recreate the
-  container.
+- **Core Built-ins**: Daily DB backups (`BackupCoreDatabase`), declarative
+  TOML sync (`ResourceSync`), and native polling (`poll_for_updates` /
+  `auto_update`) replace Watchtower, Shepherd, and external backup containers
+  for managed stacks. With `auto_update = true` in `homelab.toml`, pushing to
+  `homelab-stacks` pulls remote images and overwrites unpushed local builds.
+- **Scoped ResourceSyncs**: `match_tags` restricts reconciliation to tagged
+  resources, leaving untagged entries (e.g., standalone alerters) untouched.
+- **Variables & Restarts**: Restarting a container does not re-interpolate
+  `[[VAR_NAME]]`; run `Deploy` after variable changes to re-render `.env` and
+  recreate the container.
 - **Updating Komodo Itself**: Exclude `komodo-periphery` from
-  `GlobalAutoUpdate` and `DeployStack` via the `komodo.skip` label; because it
-  runs `docker compose up -d` itself, stopping its own container mid-command
-  aborts recreation and leaves the host offline. Use `nickfedor/watchtower`
-  (maintained fork supporting Docker Engine 29.x) scoped explicitly to
-  `komodo-core` and `komodo-periphery` to auto-update Komodo externally.
+  `GlobalAutoUpdate` and `DeployStack` via `komodo.skip` (stopping itself
+  mid-`docker compose up -d` aborts recreation). On Compose hosts, use
+  `nickfedor/watchtower` (supports Docker Engine 29.x) scoped explicitly to
+  `komodo-core` and `komodo-periphery`. Watchtower does not support Swarm
+  services because Swarm pins tags to `@sha256` digests; update
+  Swarm-deployed `komodo_periphery` via `docker service update` on the manager
+  (e.g., a post-reboot Ansible play that waits for Swarm, updates the service
+  image, and runs `docker image prune -f`).
 
 ## Alerting Configuration
 
 - **Slack Alerter**: Native `slack_client_rs` sends only `text` and `blocks`
-  without `username` or `icon_url` overrides (ignored by Slack App Incoming
-  Webhooks anyway); use a dedicated Slack App webhook to customize sender name
-  and icon.
-- **`alert_types` Filtering**: Leaving `alert_types` empty (`[]`) forwards all
-  categories, including routine events (`StackAutoUpdated`,
-  `DeploymentAutoUpdated`, `StackImageUpdateAvailable`,
-  `DeploymentImageUpdateAvailable`, `ResourceSyncPendingUpdates`,
-  `ScheduleRun`, `None`). To limit an alerter to failure, health, and manual
-  test alerts, explicitly set `alert_types` to: `ServerUnreachable`,
-  `ServerCpu`, `ServerMem`, `ServerDisk`, `ServerVersionMismatch`,
-  `SwarmUnhealthy`, `AwsBuilderTerminationFailed`, `ContainerStateChange`,
-  `StackStateChange`, `ProcedureFailed`, `ActionFailed`, `BuildFailed`,
-  `RepoBuildFailed`, `Test`, and `Custom`.
-- **Resource Thresholds & Spike Sensitivity**: Override per-server thresholds
-  under `[server.config]` in Resource Sync TOML (or `UpdateServer` API): CPU
-  via `send_cpu_alerts`, `cpu_warning`, and `cpu_critical`, and memory via
-  `mem_warning` and `mem_critical` (defaults: 80% warning, 95% critical).
-  Komodo v2 lacks a built-in alert duration threshold
-  (`moghtech/komodo#1384`); `AlertBuffer::ready_to_open` triggers `ServerCpu`
-  after 2 consecutive monitoring polls above threshold, tying sensitivity to
+  (no `username`/`icon_url` overrides, which Slack App webhooks ignore); use a
+  dedicated Slack App webhook to customize sender name and icon.
+- **`alert_types` Filtering**: Empty `[]` forwards all events, including
+  routine ones (`StackAutoUpdated`, `DeploymentAutoUpdated`,
+  `StackImageUpdateAvailable`, `DeploymentImageUpdateAvailable`,
+  `ResourceSyncPendingUpdates`, `ScheduleRun`, `None`). For failure, health,
+  and test alerts only, set: `ServerUnreachable`, `ServerCpu`, `ServerMem`,
+  `ServerDisk`, `ServerVersionMismatch`, `SwarmUnhealthy`,
+  `AwsBuilderTerminationFailed`, `ContainerStateChange`, `StackStateChange`,
+  `ProcedureFailed`, `ActionFailed`, `BuildFailed`, `RepoBuildFailed`, `Test`,
+  and `Custom`.
+- **Resource Thresholds & Spikes**: Override per-server limits under
+  `[server.config]` (or `UpdateServer` API) using `send_cpu_alerts`,
+  `cpu_warning`, `cpu_critical`, `mem_warning`, and `mem_critical` (defaults:
+  80% warning, 95% critical). Komodo v2 lacks a duration threshold
+  (`moghtech/komodo#1384`); `AlertBuffer::ready_to_open` fires `ServerCpu`
+  after 2 consecutive polls above threshold, tied to
   `KOMODO_MONITORING_INTERVAL` unless debounced externally via a Custom
   Alerter webhook.
 
 ## Sync, Deploy & Procedure Failures
 
-- **Offline Targets**: Syncing `Swarm`, `Stack`, and `Alerter` definitions
-  (`ResourceSync` / `CommitSync`) while servers are offline/disabled
-  (`Cannot send command when Server is unreachable or disabled`) or Swarm
-  managers are disconnected
-  (`Failed to request from Swarm: No managers connected`) marks the Swarm
-  unhealthy, fires critical alerts, and fails the sync procedure even if
-  online stacks deploy cleanly.
-- **Sync Convergence**: `RunSync` loops until pending changes converge;
-  persistent diffs, state mismatches, or a `RunSync` executed inside an active
-  Procedure attempting to update that same Procedure's definition abort with
-  `procedure sync loop exited after max iterations` (failing the stage and
-  skipping downstream stages). Run `RunSync` manually outside the procedure to
-  apply self-updates cleanly.
-- **Private GitHub Pulls (Compose Hosts)**: `komodo-core` on `unraid-nas` and
-  `komodo-periphery` across all compose hosts (`unraid-nas`, `unraid-seedbox`,
-  `unraid-aibox`, `pi-studio`) must bind-mount `ssh:/root/.ssh` and
-  `gitconfig:/root/.gitconfig` (which rewrites `https://github.com/` to
-  `git@github.com:`), stored under `/mnt/user/docker/komodo/` on Unraid hosts
-  (`unraid-aibox` migrated off RAM `/etc/komodo` to `/mnt/user/docker/komodo/`
-  for `{keys,periphery,ssh,gitconfig}`) and `/home/jklinker/komodo/` on
-  `pi-studio`. Missing mounts cause `DeployStack`/`PullStack` to fail with
-  `fatal: could not read Username for 'https://github.com': terminal prompts
-  disabled` (or `No such device or address`) and `Missing files: compose.yaml`.
+- **Offline Targets**: Syncing `Swarm`, `Stack`, or `Alerter` definitions
+  while servers are offline/disabled (`Cannot send command when Server is
+  unreachable or disabled`) or Swarm managers are disconnected (`Failed to
+  request from Swarm: No managers connected`) marks the Swarm unhealthy, fires
+  critical alerts, and fails the sync even if online stacks deploy cleanly.
+- **Sync Convergence**: `RunSync` loops until diffs converge; persistent diffs
+  or a `RunSync` inside a Procedure modifying its own definition abort with
+  `procedure sync loop exited after max iterations` (skipping downstream
+  stages). Run `RunSync` manually outside the procedure for self-updates.
+- **Private GitHub Pulls (Compose Hosts)**: When `git_account` is empty for a
+  private repo, Periphery runs `git remote set-url origin
+https://github.com/...`
+  before `git fetch --all --prune`. `komodo-core` (`unraid-nas`) and
+  `komodo-periphery` (`unraid-nas`, `unraid-seedbox`, `unraid-aibox`,
+  `pi-studio`) must bind-mount `ssh:/root/.ssh` and
+  `gitconfig:/root/.gitconfig` (with `url."git@github.com:".insteadOf =
+  https://github.com/`). Paths: `/mnt/user/docker/komodo/` on Unraid
+  (`unraid-aibox` migrated off RAM `/etc/komodo` for
+  `{keys,periphery,ssh,gitconfig}`) and `/home/jklinker/komodo/` on
+  `pi-studio`. Permissions: `chmod 700` on `ssh`, `600` on `id_ed25519`, and
+  `644` on `known_hosts` and `gitconfig`. Missing mounts (e.g., after
+  Watchtower recreation) fail with `fatal: could not read Username for
+  'https://github.com': terminal prompts disabled` (or `No such device or
+  address`) and `Validate Files: Missing files: compose.yaml`.
 - **Registry Rate Limits**: Transient `toomanyrequests` errors on `lscr.io` or
-  GHCR during `DeployStack` cause `Compose Pull` to exit non-zero and skip
-  `Compose Up`; re-running via `RunProcedure` resolves deployment once the
-  rate limit clears.
+  GHCR cause `Compose Pull` to exit non-zero and skip `Compose Up`; rerun via
+  `RunProcedure` once cleared.
 
 ## Periphery Connectivity & Diagnostics
 
-- **Swarm Service Down**: If `komodo-periphery` running as a Docker Swarm
-  service reports down while the host responds over SSH/Ansible, check
-  `docker info` and `journalctl -u docker` on the manager node for Swarm
-  certificate expiration or `Swarm: error` states blocking startup.
-- **Stalled WebSocket Reconnects**: Remote outbound WebSocket
-  `komodo-periphery` containers (`address: ""` on Core) can stall after a
-  `komodo-core` restart or `unraid-nas` reboot without reconnecting, logging
-  `WARN Timed out waiting for Ping: deadline has elapsed`. Because the process
-  stays alive and lacks a default Docker healthcheck,
-  `RestartPolicy=unless-stopped` does not recover it; run
-  `docker restart komodo-periphery` on the affected host to restore
-  connectivity immediately.
+- **Swarm Service Down**: If Swarm `komodo-periphery` reports down while
+  SSH/Ansible works, check `docker info` and `journalctl -u docker` on the
+  manager for Swarm cert expiration or `Swarm: error`.
+- **Stalled WebSocket Reconnects**: Outbound WebSocket `komodo-periphery`
+  (`address: ""` on Core) can stall after a Core restart or `unraid-nas`
+  reboot with `WARN Timed out waiting for Ping: deadline has elapsed`. Without
+  a default healthcheck, `unless-stopped` will not recover it; run
+  `docker restart komodo-periphery` on the host.
 
 ## Transient State & Alert Anomalies
 
-- **Periphery & `pi-studio` Reconnects**: After `komodo-core` restarts or
-  `unraid-nas` reboots, Core's initial 15-second health check can fire before
-  WebSocket reconnect backoff finishes or `gluetun-home` establishes WireGuard
-  tunnels (e.g., to Boulder `pi-studio`), causing transient
-  `ServerUnreachable` alerts that self-resolve next poll (unless stalled on
-  Ping timeout above). `pi-studio` also fires transient `ServerUnreachable`
-  alerts around 03:01-03:04 MST (10:00 UTC) during ~2-minute Boulder
-  WAN/router maintenance blips, self-recovering once tunnels, DNS, and routing
-  restore.
-- **Health Checks, Crash Loops & Missing Services**: Containers in
-  `(health: starting)` during redeploy/restart (e.g., `homepage` in
-  `nas-dashboard`) briefly flag a stack `unhealthy`, and ~15-second crash
-  loops flap the parent stack between `Running` and `unhealthy`. A stack is
-  also marked `unhealthy` when a `compose.yaml` service is missing; if the
-  container, Docker image, and host data directory were all removed together,
-  treat it as an intentional teardown rather than a crash and clear the alert
-  by removing the service from `compose.yaml` (and `syncs/homelab.toml`) and
-  re-syncing/redeploying.
-- **Git Poll Resets**: Scheduled polls (`KOMODO_RESOURCE_POLL_INTERVAL`) run
-  concurrent SSH `git pull` operations across stacks and ResourceSyncs;
-  transient connection resets falsely flip stack state to `down` until the
-  next poll cycle while containers stay healthy.
-- **Nightly Auto-Updates & Image Prune Window**: `GlobalAutoUpdate` runs at
-  10:00 UTC (03:00 MST), emitting transient `running -> Down` alerts as
-  `auto_update = true` stacks pull images and recreate containers. Because
-  automatic image pruning runs daily at 00:00 UTC (17:00 MST), replaced
-  dangling images stay on disk for ~14 hours, which can trigger transient disk
-  warnings on constrained root filesystems (e.g., `pi-studio`'s 13.8 GiB disk)
-  that self-resolve after pruning.
+- **Periphery & `pi-studio` Reconnects**: After Core restarts or `unraid-nas`
+  reboots, Core's 15s initial health check can fire before WS backoff or
+  `gluetun-home` WireGuard tunnels finish, causing transient
+  `ServerUnreachable` alerts (unless Ping-timeout stalled). `pi-studio` also
+  alerts around 03:01-03:04 MST (10:00 UTC) during ~2-min Boulder WAN/router
+  maintenance blips.
+- **Health Checks, Crash Loops & Missing Services**: `(health: starting)`
+  (e.g., `homepage` in `nas-dashboard`) briefly flags a stack `unhealthy`;
+  ~15s crash loops flap `Running`/`unhealthy`. Missing `compose.yaml` services
+  also mark stacks `unhealthy`; if container, image, and host data dir were
+  all removed together, treat as an intentional teardown and remove from
+  `compose.yaml` and `syncs/homelab.toml`, then re-sync/redeploy.
+- **Git Poll Resets**: Concurrent SSH `git pull` ops during
+  `KOMODO_RESOURCE_POLL_INTERVAL` can hit transient resets, falsely flipping
+  stack state to `down` until the next poll.
+- **Nightly Auto-Updates & Prune Window**: `GlobalAutoUpdate` runs at 10:00 UTC
+  (03:00 MST), emitting transient `running -> Down` alerts for
+  `auto_update = true` stacks. Auto image prune runs at 00:00 UTC (17:00 MST),
+  leaving dangling images ~14 hours and potentially causing transient disk
+  warnings on small roots (e.g., `pi-studio`'s 13.8 GiB disk).
 - **Jenkins Builds on `unraid-nas`**: Transient 100% CPU alerts alongside
   ephemeral random-named `sha256:...` containers (`--log-driver=none`)
   indicate active `docker build` jobs from `jenkins-docker-agent` via the
   mounted host Docker socket.
-
-- When Komodo has no Git Provider Account configured (git_account is empty) for
-a private repository, Periphery runs `git remote set-url origin
-https://github.com/...` before `git fetch --all
---prune`; if `/root/.gitconfig` (with `url."git@github.com:".insteadOf =
-https://github.com/`) and `/root/.ssh ` are not persistently mounted (e.g. after
-a Watchtower container recreation), updates fail with `fatal: could not read
-Username for 'https://github.com': terminal prompts
-disabled` and a cascading `Validate Files: Missing files: compose.yaml` error.
-- Persistent bind mounts for komodo-periphery SSH auth require `chmod 700` on
-the `ssh` directory, `600` on `id_ed25519`, and `644` on `known_hosts` and
-`gitconfig`.

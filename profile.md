@@ -2,10 +2,10 @@
 topic: profile
 category: identity
 tags: [user, preferences, conventions]
-updated_at: 2026-12-19T07:30:46.589269+00:00
-compacted_at: 2026-12-19T07:30:46.589269+00:00
+updated_at: 2026-12-21T07:30:55.239610+00:00
+compacted_at: 2026-12-21T07:30:55.239610+00:00
 compacted_bullets: 15
-compacted_chars: 5427
+compacted_chars: 5767
 confidence: 1.0
 ---
 
@@ -15,25 +15,26 @@ confidence: 1.0
 - **Language & Styling:** Clean, readable, idiomatic code with Python type
   annotations and strict TypeScript.
 - **UX & Visual Design:** Prefer opinionated, streamlined UX over extensive
-  customization settings in personal apps. Favor organic, spontaneous visual
-  layouts (semi-random walk with soft breathing-room overlaps forming a subtle
-  shape on zoom-out) over rigid grids, circles, or redundant
-  captions/arrows/prefixes.
+  customization settings in personal apps. Favor organic, spontaneous layouts
+  (semi-random walk with soft breathing-room overlaps forming a subtle shape on
+  zoom-out) over rigid grids, circles, or redundant captions/arrows/prefixes.
 - **Architecture & Dependencies:** Prefer simple, self-contained code and
-  shared utilities over unnecessary external dependencies. For homelab media
-  generators, favor single-container Bun/Hono or Node.js services with
-  filesystem JSON storage and in-process task queues over multi-container
-  Python/PostgreSQL/Redis/Celery stacks. Migrate client code for breaking API
-  changes immediately during dependency updates to stay close to head,
-  notifying whenever code changes are required.
-- **Configuration & Remediation:** Define app and model configuration defaults
-  in code (e.g., `models.ts`) rather than Dockerfiles. Fix underlying data and
+  shared utilities over unnecessary dependencies. For homelab media generators,
+  favor single-container Bun/Hono or Node.js services with filesystem JSON
+  storage and in-process task queues over multi-container
+  Python/PostgreSQL/Redis/Celery stacks. Prefer stock Alpine sidecars with
+  inline scripts over building and pushing custom Docker Hub images when
+  feasible. Migrate client code for breaking API changes immediately during
+  dependency updates to stay close to head, notifying when code changes are
+  required.
+- **Configuration & Remediation:** Define app and model defaults in code
+  (e.g., `models.ts`) rather than Dockerfiles. Fix underlying data and
   permissions on disk instead of adding permissive fallbacks or compatibility
   workarounds in application code.
 - **Model Tiering & Agent Efficiency:** Right-size recurring sidecars and
   workflows (`flash_lite` for routine homelab/media cleanup, `flash` for
   interactive Slack chat, host updates, and parallel subagent/workflow
-  extraction workers rather than local `flash_lite`, `pro` for code reviews and
+  extraction workers instead of local `flash_lite`, `pro` for code reviews and
   weekly meta-audits). Handle deterministic tasks in Python pre-filters without
   spawning LLM turns.
 - **Media Workflow:** Draft-and-refine generation: create rapid 360p drafts,
@@ -60,14 +61,14 @@ confidence: 1.0
 - **Unraid Hosts:** Three Unraid OS servers: `unraid-nas` (`192.168.1.95`,
   Intel Core Ultra 7 265K [8 P-cores, 12 E-cores, 20 threads, LGA 1851],
   MSI B860M GAMING PLUS WIFI [4 DIMM slots], 2x48 GB Crucial DDR5-5600 2R
-  [96 GB], ZFS ARC capped at ~20 GiB; previously crashed at 32 GB under Jenkins
+  [96 GB], ZFS ARC capped at ~20 GiB after prior crashes at 32 GB under Jenkins
   builds; hosts Jenkins/Immich/Jellyfin), `unraid-seedbox`, and `unraid-aibox`.
   Uses `PUID=99`, `PGID=100` (`nobody:users`), Docker Hub user `jklinker`, and
   workspaces under `/mnt/user/home/jklinker/Coding`. Strict Docker/Gradle
   memory caps are unnecessary on `unraid-nas`. Paths: persistent configs/init
   scripts in `/mnt/user/docker/<service>`, large build caches/data/logs in
   `/mnt/user/build/<service>`, gaming ROMs in `/mnt/user/gaming/library/roms`,
-  and EPUB books in the `media/Books` share (accessed via SSH for ingestion).
+  and EPUB books in `/mnt/user/media/Books` (fetched via SSH for ingestion).
 - **Orchestration & CI/CD:** Manages 34 stacks across the three Unraid
   servers, `pi-studio` (Boulder, hosting Uptime Kuma), and Estes Raspberry Pi
   Docker Swarm clusters (`pi-swarm`, `pi-lab`, including `pi-lab-nas` at
@@ -78,7 +79,10 @@ confidence: 1.0
   the Jenkins Slack Notification plugin.
 - **Security & Access:** Prefer container-dedicated SSH keys and host SSH
   access over mounting host credentials or `/var/run/docker.sock` in
-  containers.
+  containers. Intentionally denies inbound HTTP traffic (removed UniFi port
+  80 -> 81 forward on the Cabin WAN) to enforce HTTPS-only external access.
+  Actively uses the Homepage dashboard across devices and prefers password auth
+  over restricting it solely behind VPN.
 - **Media, Sensors & Display:** Runs Jellyfin 12, Sonarr, Radarr, qBittorrent,
   and Tdarr; prefers clean Jellyfin logs over preserving low-value MKV chapter
   markers (approves stripping/clearing problematic chapter metadata in-place).

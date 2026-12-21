@@ -2,7 +2,7 @@
 topic: homelab-ops-mcp
 category: project
 tags: [project, homelab-ops-mcp]
-updated_at: 2026-12-17T07:02:15.375195+00:00
+updated_at: 2026-12-21T07:01:52.268031+00:00
 confidence: 0.95
 ---
 
@@ -48,3 +48,7 @@ recurring errors.
 - `jellyfin_get_podcast_episodes` accepts `podcast_names` (comma-separated),
 `unformatted_only`, and `name_regex` to filter unformatted Jellyfin podcast
 episodes.
+
+- `unraid_dismiss_notification` accepts `server` (e.g., `'seedbox'`) and
+`dismiss_all=True` to archive all unread notifications on an Unraid host at
+once.

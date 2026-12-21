@@ -2,7 +2,7 @@
 topic: docker-socket-security
 category: knowledge
 tags: [knowledge, docker, ssh, security, git, containers]
-updated_at: 2026-10-30T18:59:00+00:00
+updated_at: 2026-12-21T07:03:33.266600+00:00
 compacted_at: 2026-10-30T18:59:00+00:00
 confidence: 0.95
 ---
@@ -35,3 +35,7 @@ confidence: 0.95
   '/workspace/*'`). If `git config --global` fails due to bind-mounted file
   locks, add the entry directly to `~/.gitconfig` under `[safe]`
   (`directory = /workspace/*`).
+
+- Deployed read-only docker-socket-proxy containers (with /tmp tmpfs) alongside
+glances on unraid-seedbox, unraid-aibox, and pi-studio to avoid exposing the raw
+Docker socket.

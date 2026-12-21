@@ -2,7 +2,7 @@
 topic: git-fork-upstream-sync
 category: knowledge
 tags: [knowledge, git-fork-upstream-sync]
-updated_at: 2026-12-14T07:00:32.520144+00:00
+updated_at: 2026-12-21T07:01:16.804705+00:00
 confidence: 0.95
 ---
 
@@ -27,3 +27,8 @@ origin/<branch>..<branch>`) and use three-dot merge-base diff syntax (`<branch>.
 full Gradle builds/tests), re-check the working tree before committing or
 pushing in case another session or user introduces concurrent edits; abort
 cleanly without resetting or mixing changes if unrelated modifications appear.
+
+- Standard `git diff` only shows byte sizes for binary screenshot updates, so
+upstream visual regressions can slip in if reference PNGs are blindly
+re-recorded; extract `HEAD` images with `git show HEAD:<path>` to a temp file
+and visually inspect diffs before committing.

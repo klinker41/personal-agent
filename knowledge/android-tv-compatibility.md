@@ -2,7 +2,7 @@
 topic: android-tv-compatibility
 category: knowledge
 tags: [knowledge, android-tv-compatibility]
-updated_at: 2026-12-20T07:32:40.631514+00:00
+updated_at: 2026-12-21T07:00:51.831598+00:00
 compacted_at: 2026-12-20T07:32:40.631514+00:00
 compacted_bullets: 25
 compacted_chars: 4850
@@ -94,3 +94,8 @@ confidence: 0.95
   - `com.google.android.tv.feedbackconsent`
   - `com.google.android.healthconnect.controller`
   - `com.google.android.health.connect.backuprestore`
+
+- Scaling base poster width by `0.75f` on a 960×540dp Android TV viewport
+reduces portrait cards from ~167.8dp to ~125.9dp and landscape cards from
+~257.7dp to ~194.8dp, preserving 3-poster-to-2-landscape span alignment while
+fitting 6+ portrait or 4 landscape cards per row.

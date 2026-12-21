@@ -2,7 +2,7 @@
 topic: rsync-ssh-backups
 category: knowledge
 tags: [knowledge, rsync-ssh-backups]
-updated_at: 2026-12-12T07:01:05.444672+00:00
+updated_at: 2026-12-21T07:03:33.266498+00:00
 confidence: 0.95
 ---
 
@@ -15,3 +15,14 @@ staging instead.
 - Write a UTC .last_pull timestamp marker only when rsync exits with 0 or 24
 (vanished source files) so backup verifiers can confirm end-to-end pull and push
 freshness even when static directories like /boot have no file changes.
+
+- Boulder pi-studio offsite backups are stored at
+192.168.1.72:/mnt/external_hdd/backup/; never run sudo on 192.168.1.72 during
+automated diagnostics.
+- If gluetun-home-backup recreates its container ID, recreate rsync-backup via
+Komodo DeployStack (nas-files) rather than restarting so it rebinds to the new
+WireGuard network namespace.
+
+- Migrated rsync-backup from sshpass with StrictHostKeyChecking=no to Ed25519
+keys (/tmp/ssh/id_ed25519) with BatchMode=yes, StrictHostKeyChecking=yes, and
+UserKnownHostsFile=/tmp/ssh/known_hosts.

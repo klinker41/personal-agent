@@ -2,7 +2,7 @@
 topic: animation-generator
 category: project
 tags: [project, animation-generator]
-updated_at: 2026-12-20T07:31:00.881603+00:00
+updated_at: 2026-12-21T07:03:19.122628+00:00
 compacted_at: 2026-12-20T07:31:00.881603+00:00
 compacted_bullets: 49
 compacted_chars: 15923
@@ -268,3 +268,26 @@ confidence: 0.95
 - **Procedural Three.js primitive characters rejected**: `SphereGeometry`,
   `CylinderGeometry`, and `CapsuleGeometry` looked toy-like; prefer
   `canvas-webgl-2d` for character-driven narrative scenes.
+
+- ledger-sketch-animation enforces unique concept panels (distinct subjects,
+shot scales, camera angles; refs restricted to recurring characters) using
+REF_CONTINUITY_CLAUSE in style.ts while preserving the locked
+CONCEPT_PROMPT_TEMPLATE prefix.
+- concept_art.ts exports InlineImage, inlinePng, and generateImage, keeps
+DEFAULT_IMAGE_MODEL as the single source of truth tracked by model-updater, and
+generates 16:9 concept/thumbnail.png.
+- scripts/generate_thumbnail.ts generates 16:9 thumbnails and
+thumbnail.manifest.json variants for cel-animation, graphic-novel-animation,
+kurzgesagt-animation, and canvas-webgl-2d (redirecting ledger projects to
+concept_art.ts) and rejects path-traversal variant keys.
+- scripts/stitch_movie.ts attaches one cover thumbnail per MKV: full
+output/movie.mkv uses the main movie thumbnail (thumbnail.png/.jpg or
+concept/thumbnail.png), standalone --part/--chapter MKVs prefer
+thumbnails/<kind>-<NN>.png/.jpg with fallback to the main thumbnail, and ad-hoc
+--scenes slices stay unattached.
+- scripts/common.ts includes hasThumbnail on MediaProbe and ignores '(attached
+pic)' streams when reporting primary video codec and dimensions.
+
+- TypeScript codebase spans ~1,037 tracked source files (~470k LOC), but ~422k
+LOC lives across 17 isolated animation sub-projects under `projects/` while
+shared tooling is only ~47k LOC (no giant unified call graph).

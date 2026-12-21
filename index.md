@@ -33,6 +33,10 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Backup-Storage-Verifier-Pre-Filter-Ssh-P](file:///workspace/personal-agent/knowledge/backup-storage-verifier-pre-filter-ssh-p.md)
+- [Wireguard-Config-Naming](file:///workspace/personal-agent/knowledge/wireguard-config-naming.md)
+- [Mkv-Cover-Art](file:///workspace/personal-agent/knowledge/mkv-cover-art.md)
+- [Basalt-Container-Config](file:///workspace/personal-agent/knowledge/basalt-container-config.md)
 - [Procedural-Audio-Synthesis](file:///workspace/personal-agent/knowledge/procedural-audio-synthesis.md)
 - [Ddr5-Dimm-Limits](file:///workspace/personal-agent/knowledge/ddr5-dimm-limits.md)
 - [Organic-Mosaic-Layout](file:///workspace/personal-agent/knowledge/organic-mosaic-layout.md)

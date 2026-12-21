@@ -2,7 +2,7 @@
 topic: jenkins-job-provisioning
 category: knowledge
 tags: [knowledge, jenkins-job-provisioning]
-updated_at: 2026-12-19T07:33:47.838697+00:00
+updated_at: 2026-12-21T07:02:11.014290+00:00
 compacted_at: 2026-12-19T07:33:47.838697+00:00
 compacted_bullets: 11
 compacted_chars: 2611
@@ -58,3 +58,9 @@ confidence: 0.95
 - Consistent failures at the same RTT (e.g., 43 ms) point to an upstream
   ISP/router or regional GitHub edge drop rather than a Jenkins or container
   fault, even when `githubstatus.com` reports all systems operational.
+
+- The `basalt` freestyle job at
+`/mnt/user/docker/jenkins/home/jobs/basalt/config.xml` runs on the `docker`
+agent with a weekly rebuild timer (`H H * * 0`), `LogRotator` keeping 10 builds,
+`SlackNotifier` on failure, and `dockerhub` credentials binding; Jenkins
+requires web UI auth to trigger initial builds (`403` on unauthenticated GET).

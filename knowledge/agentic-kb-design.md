@@ -2,7 +2,7 @@
 topic: agentic-kb-design
 category: knowledge
 tags: [knowledge, agentic-kb-design]
-updated_at: 2026-12-16T07:02:07.071924+00:00
+updated_at: 2026-12-21T07:01:23.421246+00:00
 confidence: 0.95
 ---
 
@@ -21,3 +21,11 @@ redundant searches.
 heuristics (e.g., <30-word part/sub dividers) against narrative scene headers
 (ACT ..., SCENE ...) so brief scenes are not swallowed as dividers, and align
 dash character classes ([-–—]) across chapter and scene header parsers.
+
+- Anchor corpus tag_rules regexes with `\b(?:...)\b` to prevent false-positive
+substring matches (e.g. `ping` in `stopping`, `log` in `logic`, `media` in
+`immediately`, `ART` in `start`/`part`), avoid bare common words (e.g. `Three`),
+and deduplicate alternatives across rules.
+- When regex rule evaluation defaults to case-insensitive (`rule.flags || 'i'`),
+isolate acronym or proper-noun patterns into a separate rule with `"flags": "u"`
+for case-sensitive matching.

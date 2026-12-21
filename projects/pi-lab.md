@@ -2,7 +2,7 @@
 topic: pi-lab
 category: project
 tags: [project, pi-lab]
-updated_at: 2026-12-13T07:01:04.983262+00:00
+updated_at: 2026-12-21T07:01:31.539677+00:00
 confidence: 0.95
 ---
 
@@ -20,3 +20,8 @@ which polls every 5s until all 9 nodes respond and every 300s thereafter.
 at `/home/jklinker/komodo/periphery`, connects outbound via WebSocket (no direct
 SSH route from the Antigravity container), and runs stacks including
 `nginx-proxy-manager` and `crowdsec-web-ui`.
+
+- pi-lab-node (pi-lab-nas-1, 192.168.1.113) and pi-swarm-node (pi-rack-1,
+192.168.1.78) run komodo_periphery as the sole Docker Swarm service and are
+updated to ghcr.io/moghtech/komodo-periphery:2 via the Ansible update-periphery
+play in semaphore-estes rather than Watchtower.

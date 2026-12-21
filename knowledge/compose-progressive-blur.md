@@ -2,7 +2,7 @@
 topic: compose-progressive-blur
 category: knowledge
 tags: [knowledge, compose-progressive-blur]
-updated_at: 2026-12-03T07:03:02.905415+00:00
+updated_at: 2026-12-21T07:01:16.804115+00:00
 confidence: 0.95
 ---
 
@@ -31,3 +31,8 @@ blurs to prevent scroll-time Compose recompositions.
 `.background(containerColor, shape)` before `.clip(shape)` (matching Material 3
 Surface's modifier order) to avoid visual regressions in blur rendering and
 screenshot tests.
+
+- Opaque scroll scrims (e.g., `ScrolledTopBarScrim` drawn with
+`MaterialTheme.colorScheme.surface` at `alpha = 1f`) inside a `topBarBlurSource`
+container paint over scrolled content before progressive top-bar blur can sample
+it, producing a solid bar instead of a blur.
