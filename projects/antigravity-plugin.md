@@ -2,10 +2,10 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-21T07:32:17.021769+00:00
-compacted_at: 2026-12-21T07:32:17.021769+00:00
+updated_at: 2026-12-22T07:32:21.074035+00:00
+compacted_at: 2026-12-22T07:32:21.074035+00:00
 compacted_bullets: 43
-compacted_chars: 14794
+compacted_chars: 15367
 confidence: 1.0
 ---
 
@@ -109,12 +109,12 @@ from `git@github.com:klinker41/antigravity-plugin.git`). Houses `rules/`,
   - **Alert Routing & Correlation:** Stage 0 (`ACTIONABLE_ALERT_PATTERNS`,
     `RECOVERY_ALERT_PATTERNS`) keys Jenkins alerts as `jenkins-<slug>`
     (`_is_jenkins_incident_key`, exact-only) and routes to
-`/workspace/<project>`
-    via `_resolve_alert_target`. Kuma WAN timeouts (`_is_kuma_timeout_alert`)
-    persist `is_timeout_outage` (updated if reopened on a different failure
-    mode) and coalesce same-channel unrecovered timeouts within 15m without
-    affecting Komodo or non-timeout alerts. `server_hosted_slugs["nas"]`
-    includes `cabin`, `dashboard`, `file-browser-server`, and `syncthing-nas`.
+    `/workspace/<project>` via `_resolve_alert_target`. Kuma WAN timeouts
+    (`_is_kuma_timeout_alert`) persist `is_timeout_outage` (updated if reopened
+    on a different failure mode) and coalesce same-channel unrecovered timeouts
+    within 15m without affecting Komodo or non-timeout alerts.
+    `server_hosted_slugs["nas"]` includes `cabin`, `dashboard`,
+    `file-browser-server`, and `syncthing-nas`.
 - **GitHub Watcher (`sidecars/github-watcher/`, `utils/github_app.py`):** Runs
   `python3 github_watcher.py` on `*/10 * * * *` (zero LLM quota when idle).
   `github_app.py` lazily bootstraps `gh` into `~/.local/bin/gh`, signs RS256
@@ -137,9 +137,15 @@ from `git@github.com:klinker41/antigravity-plugin.git`). Houses `rules/`,
     `animation-generator`'s `DEFAULT_IMAGE_MODEL`.
     `skills/model-updater/SKILL.md`: `pro`=`gemini-4-neon-high`,
     `flash`=`gemini-4-neon-medium`, `flashLite`=`gemini-4-hydrogen-medium`;
-    `hydrogen` < `helium`; alerts Slack on unknown codenames. Image category
-    exempts `gemini-nano-banana-*` from `nano` exclusion (stable over preview
-    plus Pro `-image`). `DEFAULT_MUSIC_MODEL`: `lyria-*-clip` only;
+    `hydrogen` < `helium`; alerts Slack on unknown codenames. Orchestrator
+    models stay excluded for `antigravity-docker`; in `homelab-stacks`, when
+    `TIER_MODEL_PRO` is an orchestrator model (no thinking suffix), ranks
+    `gemini-pro-orchestrator-<codename>` (bare `gemini-pro-orchestrator` maps
+    to `carbon`) via the Pro progression and alerts Slack on unrecognized
+    codenames (`tests/test_model_updater.py` covers
+    `gemini-pro-orchestrator-neon` and omitted-var `partial_yaml`). Image
+    category exempts `gemini-nano-banana-*` from `nano` exclusion (stable over
+    preview plus Pro `-image`). `DEFAULT_MUSIC_MODEL`: `lyria-*-clip` only;
     `DEFAULT_DECISION_MODEL` (`utils/decisions_client.py`): `gemini-decision-2`.
   - `submodule-updater` (Mondays 15:00 UTC): updates `vendor/agent-skills`.
 - **Homelab & Maintenance:**
@@ -188,9 +194,11 @@ from `git@github.com:klinker41/antigravity-plugin.git`). Houses `rules/`,
     (`0 5 * * 0`; ships `"enabled": false`).
   - **Movie workflow:** Validates scenes at 720p before 4K publish (after
     quality gates + `self-review-commit`), exports 1080p MKV per chapter/part
-    for manual audit, and links final movie into `animation-generator/movies/`.
-    Gate 2 in `dcc-movie-generator` and `harry-potter-movie-generator` reuses
-    the `flash` auditor subagent via `send_message` across fix retries.
+    for manual audit, generates/inspects/attaches 16:9 MKV cover thumbnails
+    (commit `6b04f94`, incl. `dcc-movie-generator` Step 5 and unit tests), and
+    links final movie into `animation-generator/movies/`. Gate 2 in
+    `dcc-movie-generator` and `harry-potter-movie-generator` reuses the `flash`
+    auditor subagent via `send_message` across fix retries.
   - `movie-chapter-generator` (`tests/test_movie_chapter_generator.py`): Harry
     Potter cel-animation only.
   - `dcc-movie-generator` (`sidecars/dcc-movie-generator/sidecar.json`,

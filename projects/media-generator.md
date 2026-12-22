@@ -2,7 +2,7 @@
 topic: media-generator
 category: projects
 tags: [project, media-generator, movie-generator, podcast-generator, bun, hono]
-updated_at: 2026-12-20T07:32:33.430261+00:00
+updated_at: 2026-12-22T07:01:36.299028+00:00
 compacted_at: 2026-12-20T07:32:33.430261+00:00
 compacted_bullets: 20
 compacted_chars: 9938
@@ -163,3 +163,7 @@ checks
   with fallback port for Slack links. Notification and generation tests must
 mock
   `NotificationManager.prototype.notify` to prevent live dispatches.
+
+- Upgraded vite from 7.3.7 to 7.3.8 to patch critical CVE GHSA-p4f5-76q4-ffq7
+(network-exposed dev server RCE); commit 8d05114 pushed to main with all 278/278
+tests passing and build succeeding.

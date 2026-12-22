@@ -2,10 +2,10 @@
 topic: animation-generator
 category: project
 tags: [project, animation-generator]
-updated_at: 2026-12-21T07:03:19.122628+00:00
-compacted_at: 2026-12-20T07:31:00.881603+00:00
-compacted_bullets: 49
-compacted_chars: 15923
+updated_at: 2026-12-22T07:31:37.183856+00:00
+compacted_at: 2026-12-22T07:31:37.183856+00:00
+compacted_bullets: 55
+compacted_chars: 17372
 confidence: 0.95
 ---
 
@@ -17,8 +17,8 @@ confidence: 0.95
   `stacks/unraid-nas/ai/compose.yaml` to `/workspace/animation-generator`.
   Headless sidecars skip `update_steps`/`update_focus`.
 - **Multi-style layout**: style-agnostic pipeline at root; art styles in
-  `.agents/skills/`. Register new styles in
-  `.agents/skills/scene-audit/SKILL.md`, `AGENTS.md`, and `README.md`.
+  `.agents/skills/<style>/`. Register new styles in `scene-audit/SKILL.md`,
+  `AGENTS.md`, and `README.md`.
 - **Assets & fonts**: TypeScript SVGs rasterized via `@resvg/resvg-js` (no image
   models except `ledger-sketch-animation`). Static TTFs in `resources/fonts/`
   (`Cinzel{,-Bold}.ttf` 400/700; `Outfit{,-SemiBold,-Bold,-ExtraBold}.ttf`
@@ -74,7 +74,7 @@ confidence: 0.95
   `tests/pipeline.test.ts`, and `tests/<project>.test.ts`.
 - **Stitching (`scripts/stitch_movie.ts`)**: builds 4K HEVC `output/movie.mkv`
   (`--scenes <glob>`, `--chapter <N|all>`, `--part <N|all>`, `--skip-existing`;
-  recognizes `scene.canvas.ts`). Reuses `.stitch-cache/movie` to stream-copy
+  recognizes `scene.canvas.ts`); reuses `.stitch-cache/movie` to stream-copy
   video on 4K audio re-mixes. `--chapter`/`--part` default to `1080p` HEVC
   `output/{chapters,parts}/<NN>-<slug>-1080p.mkv` (temp cache cleaned in
   `finally`, 4 decode threads for `norm_*`).
@@ -85,27 +85,24 @@ confidence: 0.95
 
 ## Art Styles, Engines & Scene APIs
 
-- **`cel-animation`** (`.agents/skills/cel-animation/`, HP): bold ink, flat
-  fills, stepped shadows, two-pass `<rect>` capsule limbs, model sheets
-  (`front`/`three_quarter`/`side`, 5 visemes, blinks). `scripts/rigging.ts`
-  (re-exported in `scripts/common.ts`, skill shims): `renderTaperedCapsulePath`,
-  `renderCelArm`, `renderCelLeg`, `renderCelNeck`, `renderCharacterModelSheet`.
-- **`graphic-novel-animation`** (`.agents/skills/graphic-novel-animation/`):
-  full-color adult comic (not noir-only); cubic-Bezier anatomy
-  (`primitives.ts`), 2-pt perspective, ink hatching, color scripts,
-  `buildBarefootPath` in `renderGraphicLeg`, `frontBarefootBounds`, enlarged
-  `renderSystemHudPanel` (explicit `height` required). Staging: 60-110s scenes
-  (~120-220 words, 6-12+ beats), 5-10s cuts (no static wide >10s), dense
-  FG/MG/BG sets, `angle: 'side'` walks, signed `worldX` stride.
-- **`kurzgesagt-animation`** (`.agents/skills/kurzgesagt-animation/`): lineless
-  flat-vector SVG; `primitives.ts` exports `KURZ_PALETTES`,
-  `KURZ_BIRD_COLORWAYS`, and `renderKurz{Defs,Bird,Sphere,Cloud,Starfield,`
-  `Callout,ScaleBar,RingChart,Banner,Human,ModelSheet}`.
-- **`canvas-webgl-2d`** (`.agents/skills/canvas-webgl-2d/`): Canvas 2D
-  (`canvas2d_{painter,svg_bridge}.ts`) + WebGL2 2.5D compositor
-  (`canvas2d_{compositor,types}.ts`) via headless Chromium/SwiftShader
-  (`scripts/{webgl_browser,render_canvas_scene}.ts`), previewed via
-  `scripts/preview_canvas.ts`. Supports `screenSpace` HUD planes,
+- **`cel-animation`** (HP): bold ink, flat fills, stepped shadows, two-pass
+  `<rect>` capsule limbs, model sheets (`front`/`three_quarter`/`side`, 5
+  visemes, blinks). `scripts/rigging.ts` (re-exported in `scripts/common.ts`,
+  skill shims): `renderTaperedCapsulePath`, `renderCelArm`, `renderCelLeg`,
+  `renderCelNeck`, `renderCharacterModelSheet`.
+- **`graphic-novel-animation`**: full-color adult comic (not noir-only);
+  cubic-Bezier anatomy (`primitives.ts`), 2-pt perspective, ink hatching, color
+  scripts, `buildBarefootPath` in `renderGraphicLeg`, `frontBarefootBounds`,
+  enlarged `renderSystemHudPanel` (explicit `height` required). Staging:
+  60-110s scenes (~120-220 words, 6-12+ beats), 5-10s cuts (no static wide
+  >10s), dense FG/MG/BG sets, `angle: 'side'` walks, signed `worldX` stride.
+- **`kurzgesagt-animation`**: lineless flat-vector SVG; `primitives.ts` exports
+  `KURZ_PALETTES`, `KURZ_BIRD_COLORWAYS`, and `renderKurz{Defs,Bird,Sphere,`
+  `Cloud,Starfield,Callout,ScaleBar,RingChart,Banner,Human,ModelSheet}`.
+- **`canvas-webgl-2d`**: Canvas 2D (`canvas2d_{painter,svg_bridge}.ts`) + WebGL2
+  2.5D compositor (`canvas2d_{compositor,types}.ts`) via headless
+  Chromium/SwiftShader (`scripts/{webgl_browser,render_canvas_scene}.ts`),
+  previewed via `scripts/preview_canvas.ts`. Supports `screenSpace` HUD planes,
   `stagePointToScreen`/`buildBoundedCamera25D`, bundled fonts, `--qa-only`, and
   multi-scene `--ref-qa`. Defaults to `1080p` (`DEFAULT_CANVAS_RESOLUTION`); SVG
   skills default to `4k` (`DEFAULT_RESOLUTION`), overridable via
@@ -118,14 +115,31 @@ confidence: 0.95
   mirror (`thumbDir`), bare-wrist shadow continuity (graphic-novel), and 5
   `HandPose` Bezier silhouettes (`relaxed`, `fist`, `point`, `open_palm`,
   `cup`).
-- **Scene/math APIs** (enforced by `audit_project.ts` + tests): `FrameInput`
-  (`activeSpeaker`, `beatId`, `viseme`); `FrameOutput.actors` telemetry
-  (`worldX`, `facing`, `walkPhase`, `walkAmount`, `stepSpanPx`) and cutaway
-  metadata; anchor cutoffs/cutaways to `beatStart`/`beatEnd`;
-  `parabolicArc(...)` requires 6 args -> `{ x, y, tangentDeg }` (fewer yield
-  `NaN`; assert mid-flight in tests); `visibleWorldIndexRange` ->
-  `{ firstIndex, lastIndex }`; `GraphicShaft` takes `xTop`, `widthTop`, `xBot`,
-  `widthBot`.
+- **Scene/math APIs**: `FrameInput` (`activeSpeaker`, `beatId`, `viseme`);
+  `FrameOutput.actors` telemetry (`worldX`, `facing`, `walkPhase`, `walkAmount`,
+  `stepSpanPx`) and cutaway metadata; anchor cutoffs/cutaways to
+  `beatStart`/`beatEnd`; `parabolicArc(...)` requires 6 args ->
+  `{ x, y, tangentDeg }` (fewer yield `NaN`; assert mid-flight in tests);
+  `visibleWorldIndexRange` -> `{ firstIndex, lastIndex }`; `GraphicShaft` takes
+  `xTop`, `widthTop`, `xBot`, `widthBot`.
+
+## Canvas Rendering & Performance
+
+- **Sequential rendering**: always run `--concurrency 1` (default in
+  `ledger-sketch-animation` and `canvas-webgl-2d` `SKILL.md`) to avoid CPU
+  overheating; parallel SwiftShader workers are forbidden. Resume interrupted
+  1080p renders with `--skip-existing`. `AGY_CANVAS_MAX_CORES` (trimmed in
+  `resolveDefaultCpuRange`) drives `taskset` CPU pinning in
+  `render_canvas_scene.ts`.
+- **Optimizations (`fd128b6`)**: WebGL2 YUV420p worker streaming,
+  `--disable-accelerated-2d-canvas` (`scripts/webgl_browser.ts`),
+  `{ willReadFrequently: true }` on 2D canvases (`runtime.ts`),
+  `LedgerGLRenderer` with pre-baked 512x288 stain texture (`paper_gl.ts`), and
+  compositor fast paths (`canvas2d_compositor.ts`).
+- **Measured gains**: ledger-sketch steady-state ~5-6 -> ~22-23 fps @ 1080p
+  (3.8-4.5x), ~12 -> ~50 fps @ 720p (4.1x), 3.2-4.0x less CPU; `showcase-01`
+  @ 1080p 4.2 -> 7.4 fps (1.76x), 2.0x less CPU; visual parity MAE
+  1.69-4.70/255.
 
 ## Audio, Voices & Kinematics
 
@@ -158,8 +172,8 @@ confidence: 0.95
 
 ## QA Gates & Auditing
 
-- **`scene-audit` skill** (`.agents/skills/scene-audit/SKILL.md`): 3 exhaustive
-  gates needing explicit `PASS`/`FAIL` per target (no `N/A` or sampling):
+- **`scene-audit`** (3 exhaustive gates; explicit `PASS`/`FAIL` per target, no
+  `N/A` or sampling):
   - **Gate 1 (Assets)**: visual/stride checks on every `*_sheet.png` +
     `auditPoseConnectivity` (`scripts/render_asset.ts`, flood-fill + `1px`
     erosion) requiring single-component silhouettes (no detached limbs or `<3px`
@@ -182,23 +196,23 @@ confidence: 0.95
   paths; FFmpeg `volumedetect` flags silence, clipping, res mismatches, stale
   `movie.mkv`, and `>6 dB` loudness jumps.
 
-## DCC Floor Movies
+## Dungeon Crawler Carl (DCC)
 
-- **Scope & blueprints**: per-floor 4K `graphic-novel-animation` movies (60-120
-  min) under `projects/dcc-floor-*`, sorted by `(starting_floor, version)`
-  (unsuffixed = v1; `-v2` after): `dcc-floor-1` (ex `dungeon-crawler-carl`),
-  `dcc-floor-2`-`5`, `dcc-floor-6-7`, `dcc-floor-8`, `dcc-floor-9` (through
-  *This Inevitable Ruin*), Book 8 `dcc-floor-10-11` (short companion floors
-  combined; possibly `dcc-floor-4-5`). v1 Floors 1-2 (and early 3) had canon
-  errors; v2+ and later floors are EPUB-grounded. Uses `parts.json` and
-  `proposal/{overview,part-XX}.md` (show-don't-tell, selective Carl V.O.,
-  comedic System AI/HUD panels, floor boundaries, continuity, paraphrased
-  R-rated dialogue to avoid recitation blocks).
+- **Scope & ordering**: per-floor 4K `graphic-novel-animation` movies (60-120
+  min) under `projects/dcc-floor-*/parts.json`, sorted numerically by
+  `(starting_floor, version)` (unsuffixed = `v1`, `-v2` immediately after):
+  `dcc-floor-1` (ex `dungeon-crawler-carl`), `dcc-floor-2`-`5`, `dcc-floor-6-7`,
+  `dcc-floor-8`, `dcc-floor-9` (through *This Inevitable Ruin*), Book 8
+  `dcc-floor-10-11` (short companion floors combined; possibly `dcc-floor-4-5`).
+  v1 Floors 1-2 (and early 3) had canon errors; v2+ and later floors are
+  EPUB-grounded. Uses `proposal/{overview,part-XX}.md` (show-don't-tell,
+  selective Carl V.O., comedic System AI/HUD panels, floor boundaries,
+  continuity, paraphrased R-rated dialogue to avoid recitation blocks).
 - **Daily `dcc-movie-generator` sidecar**: advances active floor one part/run
-  via `parts.json` (auto-advancing on completion); runs 720p-first Gate 1/2,
-  `audit_project.ts`, `bun test`, and `self-review-commit`; promotes new scenes
-  to 4K, stitches 4K `output/movie.mkv` and standalone 1080p part MKV, runs
-  Gate 3, pushes to `main`, and notifies Slack.
+  via `parts.json` (auto-advancing on completion) through the 720p-first Gate
+  1/2, `audit_project.ts`, `bun test`, and `self-review-commit` flow, then
+  promotes new scenes to 4K, stitches 4K movie + 1080p part MKV, runs Gate 3,
+  pushes to `main`, and notifies Slack.
 - **Tests**: `tests/dcc-floor-1.test.ts` (`renderPreview()` smoke tests; 32+
   scene suites need extended timeouts), `tests/dcc-proposals.test.ts` (Floors
   2-9 continuity/formatting), and `test_dcc_movie_generator.py`.
@@ -214,23 +228,27 @@ confidence: 0.95
     continuity, `shoulder_perch` on Carl's outer left shoulder (clear of face).
   - `dcc-floor-2` carry-overs: barefoot desperado Carl (`sylph_buffed`),
     `armored_skirt` Donut, Bugaboo Mordecai, juvenile Mongo (`mongoStepSpanPx`).
+  - `dcc-floor-3` carries forward Floor 2 v2 character rigs (Carl, Princess
+    Donut, Odette, Zev) and `voices.json` `voice_id`s.
   - Use valid mood literals (`'smirk'`, not `'smug'`; `'grim'` seals Carl's
     mouth on V.O. beats) and unique `idPrefix`-scoped SVG IDs in
     `renderGraphicAtmosphere` helpers.
 
 ## Ledger Sketch & Mural Projects
 
-- **Skill & model config**: `ledger-sketch-animation`
+- **Skill & visuals**: `ledger-sketch-animation`
   (`.agents/skills/ledger-sketch-animation/`) uses hand-drawn line/ink/color
   reveals varying order, pattern, and timing without consecutive repeats, plus
   continuous intro audio fading hook music under the signature tune.
-  `DEFAULT_IMAGE_MODEL` (e.g., `nano-banana-3`) centralizes `model-updater`
-  tracking. Desired workflow: generate and attach a video thumbnail to the final
-  MKV alongside subtitles.
-- **Known prompt/beat issues**: `concept_art.ts` and `style.ts` pass panel
-  `refs` inline beside `style-reference.png` unlabeled, causing near-duplicate
-  clusters. Beat-splitting guidance (`SKILL.md`, `build_project.ts`) can
-  encourage same-shot micro-steps and repetitive consecutive images.
+- **Concept art & prompts**: `concept_art.ts` exports `InlineImage`,
+  `inlinePng`, and `generateImage`, centralizes `DEFAULT_IMAGE_MODEL` (e.g.,
+  `nano-banana-3`) tracked by `model-updater`, and generates 16:9
+  `concept/thumbnail.png`. Unique panels (distinct subjects, shot scales,
+  camera angles; refs restricted to recurring characters) are enforced via
+  `REF_CONTINUITY_CLAUSE` in `style.ts` while preserving the locked
+  `CONCEPT_PROMPT_TEMPLATE` prefix. Beat-splitting guidance (`SKILL.md`,
+  `build_project.ts`) can still encourage same-shot micro-steps and repetitive
+  consecutive images.
 - **Mural layout (`mural.ts`)**: seeded bounded organic walk in 16:9 box
   (`areaFactor: 1.5`, `stepMin`/`stepMax`: `0.72`-`1.05`,
   `neighborOverlap: 0.06`, `maxOverlapNeighbor: 0.14`, `maxOverlapOther: 0.08`):
@@ -240,26 +258,31 @@ confidence: 0.95
 - **Git tracking**: commit text-only theory artifacts (script, prompts, layout,
   scenes); generated media stays gitignored.
 
-## Canvas Rendering & Performance
+## Thumbnails & Media Tooling
 
-- **Sequential rendering**: always run `--concurrency 1` (default in
-  `ledger-sketch-animation` and `canvas-webgl-2d` SKILL.md) to avoid CPU
-  overheating; parallel SwiftShader workers are forbidden. Resume interrupted
-  1080p renders with `--skip-existing`. `AGY_CANVAS_MAX_CORES` (trimmed in
-  `resolveDefaultCpuRange`) drives `taskset` CPU pinning in
-  `render_canvas_scene.ts`.
-- **Optimizations (`fd128b6`)**: WebGL2 YUV420p worker streaming,
-  `--disable-accelerated-2d-canvas` (`scripts/webgl_browser.ts`),
-  `{ willReadFrequently: true }` on 2D canvases (`runtime.ts`),
-  `LedgerGLRenderer` with pre-baked 512x288 stain texture (`paper_gl.ts`), and
-  compositor fast paths (`canvas2d_compositor.ts`).
-- **Measured gains**: ledger-sketch steady-state ~5-6 -> ~22-23 fps @ 1080p
-  (3.8-4.5x), ~12 -> ~50 fps @ 720p (4.1x), 3.2-4.0x less CPU; `showcase-01`
-  @ 1080p 4.2 -> 7.4 fps (1.76x), 2.0x less CPU; visual parity MAE
-1.69-4.70/255.
+- **Generation**: `scripts/generate_thumbnail.ts` (reusing `concept_art.ts`
+  helpers) generates 16:9 thumbnails and `thumbnail.manifest.json` variants
+  (with `mainStyle` inheritance) for `cel-animation`, `graphic-novel-animation`,
+  `kurzgesagt-animation`, and `canvas-webgl-2d`; redirects ledger projects to
+  `concept_art.ts` and rejects path-traversal variant keys.
+- **MKV attachment**: `scripts/stitch_movie.ts` attaches one cover thumbnail
+  alongside subtitles: full `output/movie.mkv` uses the main thumbnail
+  (`thumbnail.{png,jpg}` or `concept/thumbnail.png`); `--part`/`--chapter` MKVs
+  prefer `thumbnails/{part,chapter}-NN.{png,jpg}` (falling back to the main
+  thumbnail); ad-hoc `--scenes` slices stay unattached.
+- **Probing & audit**: `scripts/common.ts` adds `hasThumbnail` on `MediaProbe`
+  and ignores `'(attached pic)'` streams for primary video codec/dimensions;
+  `scripts/audit_project.ts` warns when `thumbnail.json` lacks a non-empty
+  image or `output/movie.mkv` lacks an existing cover.
+- **Docs & tests**: documented across `AGENTS.md`, `README.md`,
+  `scene-audit/SKILL.md`, and the four movie `SKILL.md` files; covered by
+  `tests/thumbnail.test.ts` (commit `8ad5c14`).
 
-## Architecture Evaluations
+## Codebase Scale & Architecture Evaluations
 
+- **Scale**: ~1,037 tracked TypeScript files (~470k LOC); ~422k LOC lives in
+  17 isolated sub-projects under `projects/`, while shared tooling is ~47k LOC
+  (no giant unified call graph).
 - **Qwen-SVG rejected**: no weights/SDK; browser-only CSS `@keyframes` (~4-5s
   clips losing rigs, kinematics, lip sync, and headless 4K); CodeAudio MDCT
   inferior to Gemini TTS + Lyria + stem-mix. `harry-potter-test` prototypes
@@ -268,26 +291,3 @@ confidence: 0.95
 - **Procedural Three.js primitive characters rejected**: `SphereGeometry`,
   `CylinderGeometry`, and `CapsuleGeometry` looked toy-like; prefer
   `canvas-webgl-2d` for character-driven narrative scenes.
-
-- ledger-sketch-animation enforces unique concept panels (distinct subjects,
-shot scales, camera angles; refs restricted to recurring characters) using
-REF_CONTINUITY_CLAUSE in style.ts while preserving the locked
-CONCEPT_PROMPT_TEMPLATE prefix.
-- concept_art.ts exports InlineImage, inlinePng, and generateImage, keeps
-DEFAULT_IMAGE_MODEL as the single source of truth tracked by model-updater, and
-generates 16:9 concept/thumbnail.png.
-- scripts/generate_thumbnail.ts generates 16:9 thumbnails and
-thumbnail.manifest.json variants for cel-animation, graphic-novel-animation,
-kurzgesagt-animation, and canvas-webgl-2d (redirecting ledger projects to
-concept_art.ts) and rejects path-traversal variant keys.
-- scripts/stitch_movie.ts attaches one cover thumbnail per MKV: full
-output/movie.mkv uses the main movie thumbnail (thumbnail.png/.jpg or
-concept/thumbnail.png), standalone --part/--chapter MKVs prefer
-thumbnails/<kind>-<NN>.png/.jpg with fallback to the main thumbnail, and ad-hoc
---scenes slices stay unattached.
-- scripts/common.ts includes hasThumbnail on MediaProbe and ignores '(attached
-pic)' streams when reporting primary video codec and dimensions.
-
-- TypeScript codebase spans ~1,037 tracked source files (~470k LOC), but ~422k
-LOC lives across 17 isolated animation sub-projects under `projects/` while
-shared tooling is only ~47k LOC (no giant unified call graph).

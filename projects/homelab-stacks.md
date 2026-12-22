@@ -2,7 +2,7 @@
 topic: homelab-stacks
 category: projects
 tags: [komodo, gitops, docker, stacks, homelab]
-updated_at: 2026-12-21T07:33:29.781483+00:00
+updated_at: 2026-12-22T07:01:23.581562+00:00
 compacted_at: 2026-12-21T07:33:29.781483+00:00
 compacted_bullets: 57
 compacted_chars: 20086
@@ -336,3 +336,15 @@ confidence: 1.0
   (`/mnt/ssd-pool/downloads`, `/boot/config/shares/downloads.cfg`). NPM routes,
   Uptime Kuma monitors, and host directories were removed for retired `*-files`
   and `aibox-gaming` services.
+
+- On `unraid-nas`, `nas-files` (`gluetun-home-backup` + `backup`/`rsync-backup`)
+mounts `/mnt/user/home/jklinker/VPN/home-backup-wireguard.conf` and
+`nas-management` (`gluetun-home` + `semaphore-boulder`) mounts
+`/mnt/user/home/jklinker/VPN/home-wireguard.conf`.
+
+- Set TIER_MODEL_PRO=gemini-pro-orchestrator-neon in
+stacks/unraid-nas/ai/compose.yaml to override the pro subagent tier to
+Orchestrator (Neon) without changing antigravity-docker's repo default
+(gemini-4-neon-high).
+- Updated test_nas_ai_antigravity_tier_model_env in tests/test_stacks.py to
+require TIER_MODEL_PRO to match gemini-pro-orchestrator(?:-[a-z0-9-]+)?.

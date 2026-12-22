@@ -2,7 +2,7 @@
 topic: komodo-container-management
 category: knowledge
 tags: [knowledge, komodo-container-management]
-updated_at: 2026-12-21T07:35:51.394702+00:00
+updated_at: 2026-12-22T07:00:56.566153+00:00
 compacted_at: 2026-12-21T07:35:51.394702+00:00
 compacted_bullets: 22
 compacted_chars: 8222
@@ -149,3 +149,7 @@ https://github.com/...`
   ephemeral random-named `sha256:...` containers (`--log-driver=none`)
   indicate active `docker build` jobs from `jenkins-docker-agent` via the
   mounted host Docker socket.
+
+- Komodo can emit false "Running" recovery alerts for a crash-looping container
+if it samples the container momentarily during a retry; confirm real recovery by
+checking that `restart_count` stops climbing and dependency healthchecks pass.

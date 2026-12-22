@@ -2,9 +2,10 @@
 topic: jellyfin-api-v12
 category: knowledge
 tags: [knowledge, jellyfin-api-v12]
-updated_at: 2026-12-19T07:00:47.456403+00:00
-compacted_at: 2026-12-10T07:40:39.154463+00:00
-compacted_bullets: 12
+updated_at: 2026-12-22T07:32:56.768781+00:00
+compacted_at: 2026-12-22T07:32:56.768781+00:00
+compacted_bullets: 15
+compacted_chars: 3253
 confidence: 0.95
 ---
 
@@ -16,49 +17,53 @@ confidence: 0.95
   `Authorization: MediaBrowser Token="<api-key>"`.
 - API keys are server-level with no session user (`GET /Users/Me` returns HTTP
   400); resolve a user ID via `GET /Users`.
-- `GET /Users` sorts alphabetically, and querying
-  `GET /Items/{itemId}?userId={userId}` with a restricted user
+- `GET /Users` sorts alphabetically, and restricted users
   (`IsAdministrator: false`, `EnableAllFolders: false` without library access)
-  returns HTTP 404 even for valid IDs.
-- When selecting a user ID for metadata or image updates, do not take
-  `users[0]`; prefer `IsAdministrator: true` with `EnableAllFolders: true`,
-  then any admin, then any `EnableAllFolders: true` user, and finally
-  `users[0]`.
+  get HTTP 404 on valid `GET /Items/{itemId}?userId={userId}` calls.
+- Never blindly pick `users[0]` for metadata or image updates; prefer
+  `IsAdministrator: true` with `EnableAllFolders: true`, then any admin, then
+  any `EnableAllFolders: true` user, and finally `users[0]`.
 
 ## Item Endpoints, Metadata & Images
 
 - `GET /Users/{userId}/Items/{itemId}` was removed in Jellyfin 12; use
   `GET /Items/{itemId}?userId={userId}`. Unlike `GET /Items` (which allows
-  userless queries), `GET /Items/{itemId}` strictly requires `userId` even
-  with an API key (HTTP 400 if omitted).
+  userless queries), `GET /Items/{itemId}` requires `userId` even with an API
+  key (HTTP 400 if omitted).
 - Update item metadata via API key by resolving `userId` from `GET /Users`,
   fetching `GET /Items/{itemId}?userId={userId}`, applying edits, and saving
   via `POST /Items/{itemId}`.
 - Image uploads (`POST /Items/{itemId}/Images/{imageType}`) require raw binary
   buffer data (`format: binary`) in the request body, not base64 strings.
-- Audio metadata maps disc numbers to `ParentIndexNumber` and track numbers to
-  `IndexNumber`.
+- Audio and podcast episode metadata maps disc number to `ParentIndexNumber`
+  and track number to `IndexNumber`.
 
-## Resumable Items & Podcasts
+## Library Queries & Playback State
 
 - `/Items/Resume` filters out libraries in the user's `LatestItemsExcludes`
   preference (commonly Audiobooks and Podcasts). Query `/Items` directly with
   `Recursive=true`, `Filters=IsResumable`, and `IncludeItemTypes` (e.g.,
   `AudioBook` or `Audio`) instead.
+- To surface unplayed home videos on a Home screen without photos, albums, or
+  folders, query `CollectionType.HomeVideos` libraries with `groupItems = false`
+  and `includeItemTypes = listOf(BaseItemKind.VIDEO)`, then filter to unplayed.
 - Per-user podcast playback state (`Played`, `PlayCount`, `LastPlayedDate`,
   `PlaybackPositionTicks`) persists on `Audio` items in server-side `UserData`;
   marking a parent podcast album watched marks its child episodes played.
 - Querying unplayed podcast episodes (`isPlayed = false`) skips played recent
-  episodes and falls back to older unplayed backlog episodes unless historical
-  episodes are marked played.
+  episodes and falls back to older backlog items unless historical episodes are
+  marked played.
 - Podcast `Audio` items often lack embedded `Album`, `Artists`, and
-  `AlbumArtists` tags and only link to their show via `ParentId`; Jellyfin's
-  `DtoService` returns `dto.album = null` with `dto.albumId = parentId`,
-  requiring clients to resolve the show name from the parent `MusicAlbum`.
+  `AlbumArtists` tags and link to their show only via `ParentId`; Jellyfin's
+  `DtoService` returns `dto.album = null` with `dto.albumId = parentId`, so
+  clients must resolve the show name from the parent `MusicAlbum`.
 
-- Jellyfin podcast episode metadata maps disc number to `ParentIndexNumber` and
-track number to `IndexNumber`.
+## Log Auditing & Diagnostics
 
-- To surface unplayed home videos on a Home screen without photos, albums, or
-folders, query CollectionType.HomeVideos libraries with groupItems = false and
-includeItemTypes = listOf(BaseItemKind.VIDEO), then filter to unplayed items.
+- When auditing Jellyfin logs (e.g., 12.4.0), ignore benign
+  `WebSocketConnection` disconnects, startup `XmlKeyManager` warnings,
+  `/wwwroot` static file notices, and upstream OMDb JSON parse errors (do not
+  run `jellyfin_refresh_item` for OMDb errors, as it re-triggers the failure).
+- Confirm `Probe Provider` errors on MKV files by running `ffprobe` inside the
+  `jellyfin` container; genuinely corrupt files may start with `0x00` bytes
+  and fail EBML header parsing with `Invalid data found when processing input`.

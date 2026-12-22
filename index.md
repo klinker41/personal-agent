@@ -33,6 +33,7 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Protojson-Schema-Normalization](file:///workspace/personal-agent/knowledge/protojson-schema-normalization.md)
 - [Backup-Storage-Verifier-Pre-Filter-Ssh-P](file:///workspace/personal-agent/knowledge/backup-storage-verifier-pre-filter-ssh-p.md)
 - [Wireguard-Config-Naming](file:///workspace/personal-agent/knowledge/wireguard-config-naming.md)
 - [Mkv-Cover-Art](file:///workspace/personal-agent/knowledge/mkv-cover-art.md)
