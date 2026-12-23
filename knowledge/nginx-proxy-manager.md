@@ -2,7 +2,7 @@
 topic: nginx-proxy-manager
 category: knowledge
 tags: [knowledge, nginx-proxy-manager]
-updated_at: 2026-12-21T07:03:33.266075+00:00
+updated_at: 2026-12-23T07:01:14.032451+00:00
 confidence: 0.95
 ---
 
@@ -50,3 +50,8 @@ SIGHUP to the nginx master process without /var/run/docker.sock or a custom
 Docker image.
 - A location /listener/github/ { allow all; ... } block can carve out webhook
 access inside an otherwise IP-restricted NPM proxy host.
+
+- Having Cache Assets enabled on an NPM proxy host (e.g.,
+ai.klinker-cabin.computer in 83.conf) includes assets.conf, caching .js/.css for
+30 minutes and causing stale/broken UI rendering when cutting over between
+different apps (such as Strata to Basalt) on the same domain.

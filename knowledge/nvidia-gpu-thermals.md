@@ -2,7 +2,7 @@
 topic: nvidia-gpu-thermals
 category: knowledge
 tags: [knowledge, nvidia-gpu-thermals]
-updated_at: 2026-12-09T07:01:04.942545+00:00
+updated_at: 2026-12-23T07:00:45.252309+00:00
 confidence: 0.95
 ---
 
@@ -19,3 +19,14 @@ enable persistence mode (nvidia-smi -pm 1) and set the power limit (nvidia-smi
 - On `unraid-aibox` (`192.168.1.57`), CPU and GPU thermals during local LLM runs
 can be monitored remotely over SSH by polling `nvidia-smi` (GPU temperature,
 wattage, utilization) alongside `x86_pkg_temp` for CPU package temperature.
+
+- NVIDIA RTX PRO 4000 Blackwell SFF Edition (`unraid-aibox`) has a VBIOS minimum
+power limit of `60.00 W` (`max/default = 70.00 W`); `nvidia-smi -pl 50` is not
+supported.
+- Under 40.8 min of `97.7%` avg GPU load (`91.4%` power-capped at `70 W`), the
+card plateaued at `75.95 °C` median (idle `34.8 °C`, `T.Limit` headroom `61 °C`,
+fan `30%`), so keeping it at `70 W` is safe.
+- On `unraid-aibox`, `PCIe 4.0 x8` is expected for the RTX PRO 4000 Blackwell
+SFF: the GPU supports PCIe 5.0 (`32 GT/s`) and is electrically wired for `x8`
+lanes on a physical x16 connector, while the ASUS PRIME B760M-A AX primary CPU
+slot (`0000:00:01.0`) caps at PCIe 4.0 (`hostmax = 4`, `16 GT/s`).

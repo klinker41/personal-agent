@@ -2,7 +2,7 @@
 topic: animation-generator
 category: project
 tags: [project, animation-generator]
-updated_at: 2026-12-22T07:31:37.183856+00:00
+updated_at: 2026-12-23T07:01:31.595064+00:00
 compacted_at: 2026-12-22T07:31:37.183856+00:00
 compacted_bullets: 55
 compacted_chars: 17372
@@ -291,3 +291,23 @@ confidence: 0.95
 - **Procedural Three.js primitive characters rejected**: `SphereGeometry`,
   `CylinderGeometry`, and `CapsuleGeometry` looked toy-like; prefer
   `canvas-webgl-2d` for character-driven narrative scenes.
+
+- scripts/stitch_movie.ts embeds Matroska chapter markers with titles only on
+full output/movie.mkv builds (!isSubset && isMkvOutput); standalone --chapter,
+--part, --scenes, and non-MKV outputs remain chapter-free.
+- loadProjectChapterEntries() checks parts.json first, then chapters.json
+(matching link_movies.ts), formatting chapter titles as 'Part N: <Title>' /
+'Chapter N: <Title>' (or bare 'Part N' / 'Chapter N' when title is empty).
+- resolveMovieChapters() clamps/trims chapter bounds so dissolve transitions
+never overlap; chapters are muxed via FFMETADATA1 across all three FFmpeg paths
+(smart stream-copy, full filter_complex, and fallback concat) with post-stitch
+chapter count verification and --skip-existing re-stitching when expected
+chapters are missing or mismatched.
+- scripts/common.ts exposes MediaChapter, MediaProbe.chapters, and
+parseProbeChapters(); scripts/audit_project.ts tracks chapterCount and warns on
+missing or mismatched chapter counts in output/movie.mkv.
+- Embedded chapter behavior is covered by tests/chapters.test.ts.
+
+- philosophers-stone (17/17) and chamber-of-secrets (18/18) are complete;
+prisoner-of-azkaban (22 UK chapters) was bootstrapped and Chapter 1 (Owl Post)
+completed with 7 scenes added.

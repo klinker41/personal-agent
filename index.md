@@ -33,6 +33,9 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Unraid-Nvidia-Driver](file:///workspace/personal-agent/knowledge/unraid-nvidia-driver.md)
+- [Immich-Machine-Learning](file:///workspace/personal-agent/knowledge/immich-machine-learning.md)
+- [Mkv-Chapter-Markers](file:///workspace/personal-agent/knowledge/mkv-chapter-markers.md)
 - [Protojson-Schema-Normalization](file:///workspace/personal-agent/knowledge/protojson-schema-normalization.md)
 - [Backup-Storage-Verifier-Pre-Filter-Ssh-P](file:///workspace/personal-agent/knowledge/backup-storage-verifier-pre-filter-ssh-p.md)
 - [Wireguard-Config-Naming](file:///workspace/personal-agent/knowledge/wireguard-config-naming.md)

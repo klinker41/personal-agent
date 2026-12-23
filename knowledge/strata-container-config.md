@@ -2,7 +2,7 @@
 topic: strata-container-config
 category: knowledge
 tags: [knowledge, strata-container-config]
-updated_at: 2026-12-17T07:34:00.160216+00:00
+updated_at: 2026-12-23T07:01:03.986781+00:00
 compacted_at: 2026-12-17T07:34:00.160216+00:00
 compacted_bullets: 13
 compacted_chars: 3020
@@ -68,3 +68,7 @@ confidence: 0.95
 - **Concurrent subagents**: Spawning a subagent while continuing parent work
   interleaves prefill requests on Strata's shared cache, causing cache
   thrashing.
+
+- When no GPU is visible to the host (e.g., after loading an incompatible NVIDIA
+driver), the strata container (ghcr.io/niko1221/strata:latest-cuda13)
+crash-loops with exit code 3 (Restarting (3)).
