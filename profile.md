@@ -2,7 +2,7 @@
 topic: profile
 category: identity
 tags: [user, preferences, conventions]
-updated_at: 2026-12-21T07:30:55.239610+00:00
+updated_at: 2026-12-24T07:01:18.388945+00:00
 compacted_at: 2026-12-21T07:30:55.239610+00:00
 compacted_bullets: 15
 compacted_chars: 5767
@@ -98,3 +98,6 @@ confidence: 1.0
   default TV Home launcher alongside YouTube (`com.google.android.youtube.tv`)
   and Netflix (`com.netflix.ninja`); prefers disabling unused stock TV
   bloatware for performance.
+
+- Has 10G fiber internet and views onboard 10GbE on the AI inference host as
+helpful for infrequent model downloads rather than strictly required.

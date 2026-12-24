@@ -2,7 +2,7 @@
 topic: uptime-kuma-diagnostics
 category: knowledge
 tags: [knowledge, uptime-kuma-diagnostics, uptime-kuma, komodo, pi-studio]
-updated_at: 2026-12-21T07:36:15.325779+00:00
+updated_at: 2026-12-24T07:01:34.896845+00:00
 compacted_at: 2026-12-21T07:36:15.325779+00:00
 compacted_bullets: 14
 compacted_chars: 5014
@@ -96,3 +96,9 @@ WAN / `gluetun-home` WireGuard.
   bloat). Stash retained rows in `/dev/shm`, run unconditional
   `DELETE FROM heartbeat` (`O(1)` truncation), and compact in RAM with
   `VACUUM INTO '/dev/shm/kuma_compact.db'`.
+
+- The Local Models monitor (ID `85`, `https://ai.klinker-cabin.computer`)
+returns HTTP 502 from `openresty` when `basalt` on `unraid-aibox` is
+intentionally stopped for an active `basalt-bench` run; check for ephemeral
+`jklinker/basalt:latest` benchmark containers and GPU VRAM usage before
+restarting `basalt`.

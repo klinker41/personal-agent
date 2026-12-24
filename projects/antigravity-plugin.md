@@ -2,7 +2,7 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-22T07:32:21.074035+00:00
+updated_at: 2026-12-24T07:00:58.462435+00:00
 compacted_at: 2026-12-22T07:32:21.074035+00:00
 compacted_bullets: 43
 compacted_chars: 15367
@@ -261,3 +261,11 @@ from `git@github.com:klinker41/antigravity-plugin.git`). Houses `rules/`,
     escalation (including all four `flash` pre-filters). Paired runs log to
     `evals/results/shadow_runs.jsonl` and grade via
     `python3 evals/shadow.py report --grade --days 7`.
+
+- The media-monitor-checker sidecar
+(sidecars/media-monitor-checker/sidecar.json) runs weekly on Sundays at 3:00 AM
+(0 3 * * 0) via the zero-agent pre-filter in utils/sidecar_prefilter.py, logging
+runs under sidecar_data/antigravity-plugin/media-monitor-checker/logs/.
+- The media-monitor-checker sidecar only unmonitors ended Sonarr series (and
+applicable Radarr movies) and re-monitors continuing series to prevent drift; it
+does not delete or remove finished series from the library.

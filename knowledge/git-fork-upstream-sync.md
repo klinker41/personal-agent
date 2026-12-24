@@ -2,7 +2,7 @@
 topic: git-fork-upstream-sync
 category: knowledge
 tags: [knowledge, git-fork-upstream-sync]
-updated_at: 2026-12-21T07:01:16.804705+00:00
+updated_at: 2026-12-24T07:01:24.812057+00:00
 confidence: 0.95
 ---
 
@@ -32,3 +32,8 @@ cleanly without resetting or mixing changes if unrelated modifications appear.
 upstream visual regressions can slip in if reference PNGs are blindly
 re-recorded; extract `HEAD` images with `git show HEAD:<path>` to a temp file
 and visually inspect diffs before committing.
+
+- In automated upstream fork syncs, guard against dirty working trees,
+non-default branches, and unpushed local commits (`git rev-list --count
+origin/<branch>..<branch> > 0`) before merging; notify and abort without
+stashing or resetting.

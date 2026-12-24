@@ -2,7 +2,7 @@
 topic: homelab-stacks
 category: projects
 tags: [komodo, gitops, docker, stacks, homelab]
-updated_at: 2026-12-23T07:31:49.805885+00:00
+updated_at: 2026-12-24T07:01:41.292848+00:00
 compacted_at: 2026-12-23T07:31:49.805885+00:00
 compacted_bullets: 52
 compacted_chars: 19852
@@ -333,3 +333,24 @@ confidence: 1.0
   (`/mnt/ssd-pool/downloads`, `/boot/config/shares/downloads.cfg`). NPM routes,
   Uptime Kuma monitors, and host dirs were removed for retired `*-files` and
   `aibox-gaming` services.
+
+- `unraid-aibox` runs `jklinker/basalt:latest` (`v0.11.0-238c36651b`) in a 2U
+mATX chassis with ASUS PRIME B760M-A AX (BIOS 1805), i5-14500, 2x48 GB
+DDR5-5600, dual-slot RTX PRO 4000 Blackwell SFF (24 GiB, sharing headroom with
+Immich ML via `vram-reserve-mib: 1024`), Broadcom PEX880xx U.2 switch, and
+Aquantia 10GbE NIC.
+- Capped ZFS ARC via `options zfs zfs_arc_max=268435456` (256 MiB, down from 6.4
+GiB) in `/boot/config/modprobe.d/zfs.conf` on `unraid-aibox` because ZFS only
+backs the 2.7 GB `/boot` mirror; active ARC dropped from 1.75 GiB to ~219 MiB,
+raising idle `MemAvailable` to ~17 GiB.
+- Updated `/mnt/u2-pool/ai/basalt/data/basalt_config.json` (rollback copy:
+`basalt_config.pre-tuning.bak.json`) to `conversation-cache-mib: 12288`,
+`conversation-cache-min-tokens: 4096`, `conversation-cache-eviction: "value"`,
+`conversation-cache-slots: 8`, `conversation-cache-disk-mib: 32768`, and
+`conversation-cache-dir: "/data/conversation-cache"`.
+
+- Configured Nginx Proxy Manager `/data/nginx/custom/server_proxy.conf` on both
+`unraid-nas` (preserving `proxy_redirect http:// https://;`) and `pi-studio` to
+convert Nginx-generated `403` denials (e.g. from `admin_allowlist.conf`) into
+silent `444` drops via `error_page 403 = @deny_drop;` with
+`allow all; auth_basic off; return 444;`.

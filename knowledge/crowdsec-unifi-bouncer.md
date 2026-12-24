@@ -2,7 +2,7 @@
 topic: crowdsec-unifi-bouncer
 category: knowledge
 tags: [knowledge, crowdsec-unifi-bouncer]
-updated_at: 2026-12-21T07:03:40.540166+00:00
+updated_at: 2026-12-24T07:01:41.295148+00:00
 confidence: 0.95
 ---
 
@@ -30,3 +30,14 @@ responds and UniFi firewall groups reconcile.
 using WAL mode, LAPI might become unresponsive when inserting the community
 blocklist'); enabling SQLite WAL mode in CrowdSec's config can reduce LAPI
 startup delays during blocklist inserts.
+
+- Open admin browser tabs (such as Sonarr `/api/v5/...` or Antigravity
+ConnectRPC `/exa.language_server_pb.LanguageServerService/*`) firing bursts of
+requests while off VPN hit NPM's `admin_allowlist.conf` `403` response, tripping
+`crowdsecurity/http-probing` (>10 distinct paths returning `400`/`403`/`404`)
+and causing `cs-unifi-bouncer` to block the entire WAN IP in UniFi firewall
+group `cs-unifi-bouncer-ipv4-1` (affecting public services too).
+- Verify active local/manual CrowdSec bans using
+`cscli decisions list --origin crowdsec` and
+`cscli decisions list --origin cscli`; after deletion, `cs-unifi-bouncer`
+reconciles the removal and posts the updated firewall group.

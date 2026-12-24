@@ -2,7 +2,7 @@
 topic: jellyfin-client
 category: project
 tags: [project, jellyfin-client]
-updated_at: 2026-12-23T07:33:10.044352+00:00
+updated_at: 2026-12-24T07:01:24.808383+00:00
 compacted_at: 2026-12-23T07:33:10.044352+00:00
 compacted_bullets: 31
 compacted_chars: 24525
@@ -386,3 +386,23 @@ confidence: 0.95
   `repeatOnLifecycle(Lifecycle.State.STARTED)`; reconnect/connectivity recovery
   calls `scheduleResync()`, and `JellyfinServerRepository` emits
   `RefreshTrigger.CONTENT_RESYNC`/`LIBRARY_CHANGED` on `MediaRefreshBus`.
+
+- Fork of `MakD/AFinity` using `master` as the default branch on both `origin`
+and `upstream`.
+- Keep removed upstream paths discarded on sync: `curated/`,
+`audiobookshelf/libraries/`, `HighestRatedSection.kt`, `ServicesHubScreen.kt`,
+`SyncPlayGroupSheet.kt`, `requests/`, `tv/requests/`, `watchpath/`, and
+non-English locales.
+- Preserve fork UI/cache customizations during merges: lightweight
+`MediaCardContainer` box styling (in `ItemCard.kt`, `TvItemCard.kt`),
+`PinnedDrawerContentContainer` in `SettingsScene.kt`, 0.75x TV card scaling in
+`CardDimensions.kt`, and `AppDataRepository.invalidateAll()` instead of
+curated-list prefix cache helpers (`PUBLIC_LIST_PREFIX`,
+`invalidateLibraryContent()`, `deleteAllExceptPrefix()`).
+- Full Gradle verification suite includes `ktfmtCheck`,
+`checkCancellationRethrow`, `checkItemProjection`, `compileDebugKotlin`,
+`testDebugUnitTest`, `:app:lintDebug`, and
+`:app:testDebugScreenshotTestDefaultTestSuite`.
+- When `:app:lintDebug` reports new errors or hints strictly from upstream code,
+refresh `app/lint-baseline.xml` via `:app:updateLintBaselineDebug` and re-run
+the full verification suite.
