@@ -2,7 +2,7 @@
 topic: model-evaluations
 category: project
 tags: [project, model-evaluations]
-updated_at: 2026-12-23T07:00:45.252015+00:00
+updated_at: 2026-12-25T07:02:10.674447+00:00
 confidence: 0.95
 ---
 
@@ -25,3 +25,8 @@ rate up to 118.5k ctx, though trailing Gemini 4 Neon on prose richness
 → `95.6%`, runtime dropped `61.1 min` → `7.1 min` (`8.6×` faster, `178 t/s` at
 100k ctx), errors fell `12` → `4`, and canon accuracy improved D/F → B, though
 it still broke studio formatting relative to Qwen 3.8 Flash Next.
+
+- Evaluating a multi-agent run (dcc-opening-cinema) showed 6 parallel local
+flash_lite subagents (Qwen4-35B-A3B-medium) under a gemini-4-neon-medium parent
+authored 100% of a 3,107-line codebase across 7 files plus 3 visual-polish
+rounds, with net savings in cost and wall-clock time.

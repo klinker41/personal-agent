@@ -2,10 +2,10 @@
 topic: antigravity-docker
 category: project
 tags: [project, antigravity-docker]
-updated_at: 2026-12-22T07:32:02.905460+00:00
-compacted_at: 2026-12-22T07:32:02.905460+00:00
-compacted_bullets: 22
-compacted_chars: 12364
+updated_at: 2026-12-25T07:31:59.926740+00:00
+compacted_at: 2026-12-25T07:31:59.926740+00:00
+compacted_bullets: 23
+compacted_chars: 13502
 confidence: 0.95
 ---
 
@@ -18,12 +18,11 @@ confidence: 0.95
   `/var/run/docker.sock`.
 - **CI/CD & Image Tags:** Jenkins job `antigravity-docker` on `unraid-nas`
   (`/mnt/user/docker/jenkins/home/jobs/antigravity-docker/config.xml`) builds
-  `slim` and `full` targets, extracts `AGY_VERSION` via
-  `docker run --rm --entrypoint agy jklinker/antigravity:slim --version |`
-  `tr -d '[:space:]'`, pushes
-  `jklinker/antigravity:{latest,slim,<AGY_VERSION>,<AGY_VERSION>-slim}` (legacy
-  `jklinker/antigravity-docker:latest`), and triggers Komodo `DeployStack` for
-  `nas-ai` (`antigravity` service).
+  `slim` and `full` targets, extracts `AGY_VERSION` via `docker run --rm`
+  `--entrypoint agy jklinker/antigravity:slim --version | tr -d '[:space:]'`,
+  pushes `jklinker/antigravity:{latest,slim,<AGY_VERSION>,<AGY_VERSION>-slim}`
+  (legacy `jklinker/antigravity-docker:latest`), and triggers Komodo
+  `DeployStack` for `nas-ai` (`antigravity` service).
 - **Workspace Mounts:** `/mnt/user/ai/animation-generator` (on `unraid-nas`,
   via `/mnt/user/ai -> ../ssd-pool/ai`) mounts to
   `/workspace/animation-generator` in
@@ -35,10 +34,10 @@ confidence: 0.95
   `RC_NAME` and `AUTH_PASSWORD`. `ENABLE_REMOTE_CONTROL` (default `true`;
   accepts `true`/`1`/`yes`/`on`) runs `--remote-control --remote-control-name`
   `"$INSTANCE_NAME"` alongside `--hub --hub-port "$AGY_HUB_PORT"` (commit
-  `03b8f3a`), enabling mobile app connections while preserving the proxy,
-  `/v1` API, sidecars, and `/__auth/google` (documented in `README.md`).
-  `ENABLE_IDE` (`8080`, `code-server`) and `ENABLE_TERMINAL` (`7681`, `ttyd`)
-  default to `true` with UI shortcuts.
+  `03b8f3a`) for mobile app connections while preserving the proxy, `/v1` API,
+  sidecars, and `/__auth/google` (see `README.md`). `ENABLE_IDE` (`8080`,
+  `code-server`) and `ENABLE_TERMINAL` (`7681`, `ttyd`) default to `true` with
+  UI shortcuts.
 - **Privacy & Telemetry:** `BLOCK_TELEMETRY=true` (default) sinkholes Google
   telemetry to `0.0.0.0` via `/etc/hosts` and sets OpenTelemetry opt-out flags.
 - **Storage, Auth & Sandboxing:** Auth initializes via `setup` with mounted
@@ -48,9 +47,9 @@ confidence: 0.95
   `$GEMINI_DIR/antigravity-cli/`. Because `agy >= 1.5.32` redacts `csrfToken` in
   `window.__APP_CONFIG__`, `proxy/lib/hub-auth.js`, `proxy/auth-proxy.js`,
   `proxy/sidecar-manager.js`, `proxy/lib/quota.js`, and
-`proxy/lib/openai-api.js`
-  read it from `~/.gemini/antigravity-cli/daemon/hub_<port>.json`. Sandbox
-  defaults: `enableTerminalSandbox: true`, `nonWorkspaceFiles: ALLOW`,
+  `proxy/lib/openai-api.js` read it from
+  `~/.gemini/antigravity-cli/daemon/hub_<port>.json`. Sandbox defaults:
+  `enableTerminalSandbox: true`, `nonWorkspaceFiles: ALLOW`,
   `autoExecutionPolicy: CASCADE_COMMANDS_AUTO_EXECUTION_PROCEED_IN_SANDBOX`.
 
 ## Auth Proxy & Gateway (`proxy/auth-proxy.js`)
@@ -120,6 +119,23 @@ confidence: 0.95
   `tieredModelIds.pro` in `fetchAvailableModels` to any model ID in
   `data.models`. `proxy/lib/pages.js` (`getTierModelMap()`) renders live tiers
   on `/sidecars`.
+- **Dynamic Token Limits (`proxy/lib/models-manager.js`,
+`translation-proxy.js`):**
+  Commit `fd93092` discovers custom model token limits dynamically from
+  provider endpoints in parallel with upstream `fetchAvailableModels` (replacing
+  the hardcoded 128K `maxTokens` limit that forced early context compaction).
+  Precedence: live > persisted > provider default > generic default
+  (`DEFAULT_MAX_TOKENS=128000`, `DEFAULT_MAX_OUTPUT_TOKENS=64000`, bumped from
+  8192); thinking variants inherit parent limits. Official OpenAI endpoints
+  (`api.openai.com` / `*.openai.com` with `type !== 'anthropic'`) default to
+  1,000,000 input and 64,000 output via `OPENAI_DEFAULT_MAX_TOKENS` /
+  `OPENAI_DEFAULT_MAX_OUTPUT_TOKENS` without baking into `custom_models.json`.
+  `refreshModelLimits()` uses a 60s TTL cache, 3s timeout, in-flight
+  deduplication, stale-on-error retention, and generation-guarded invalidation
+  on `saveProvider()` / `deleteProvider()`. Request-time output tokens pass
+  `generationConfig.maxOutputTokens || 4096` upstream (bumped to
+  `Math.max(maxTokens, budgetTokens + 4096)` for Anthropic thinking in
+  `proxy/lib/transcoder.js`).
 - **Grouped Thinking & Injection:** `proxy/lib/models-manager.js` collapses
   multi-variant models into `custom-<type>-<id>-<level>` (`groupedModels`:
   `low`/`medium`/`high`) and preserves `custom-*` IDs with `models/` in

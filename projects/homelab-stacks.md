@@ -2,7 +2,7 @@
 topic: homelab-stacks
 category: projects
 tags: [komodo, gitops, docker, stacks, homelab]
-updated_at: 2026-12-24T07:01:41.292848+00:00
+updated_at: 2026-12-25T07:02:26.675594+00:00
 compacted_at: 2026-12-23T07:31:49.805885+00:00
 compacted_bullets: 52
 compacted_chars: 19852
@@ -354,3 +354,9 @@ raising idle `MemAvailable` to ~17 GiB.
 convert Nginx-generated `403` denials (e.g. from `admin_allowlist.conf`) into
 silent `444` drops via `error_page 403 = @deny_drop;` with
 `allow all; auth_basic off; return 444;`.
+
+- stacks/unraid-nas/ai/compose.yaml configures TIER_MODEL_FLASH_LITE as
+custom-openai-Qwen4-35B-A3B-medium (replacing Qwen3.8-Flash-Next), verified by
+test_nas_ai_antigravity_tier_model_env in tests/test_stacks.py.
+- Pushing changes to main triggers Komodo gitops-deploy to redeploy nas-ai and
+apply updated environment variables.

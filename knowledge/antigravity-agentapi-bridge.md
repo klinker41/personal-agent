@@ -2,7 +2,7 @@
 topic: antigravity-agentapi-bridge
 category: knowledge
 tags: [knowledge, antigravity, agentapi, language-server, transcript-polling]
-updated_at: 2026-12-21T07:35:05.622087+00:00
+updated_at: 2026-12-25T07:02:32.909293+00:00
 compacted_at: 2026-12-21T07:35:05.622087+00:00
 compacted_bullets: 13
 compacted_chars: 3439
@@ -24,9 +24,12 @@ confidence: 0.95
   maps `pro` to `gemini-3.8-flash-tiered` (`MODEL_PLACEHOLDER_M322`), which the
   translation proxy rewrites to Gemini 4 Argon (`MODEL_PLACEHOLDER_M417` /
   `MODEL_PLACEHOLDER_M418`).
-- `AgentApiBridge.send_message` must pass `--as-user` and `--model=<model>`;
-  otherwise replies inject as `<SYSTEM_MESSAGE>` (not user input) and keep the
-  conversation's prior model (e.g., a sidecar's `flash_lite`).
+- `--as-user` on `AgentApiBridge.send_message` is restricted to native `agy`
+  sidecars and rejected when spawned by `antigravity-docker`'s
+  `sidecar-manager.js` in `--hub` mode. `slack-chat` uses standard
+  `agentapi send-message --title="Slack User Reply"` (with automatic fallback
+  in `AgentApiBridge.send_message` if `--as-user` is rejected), and deferred
+  self-archiving aborts on `USER_INPUT` or `SYSTEM_MESSAGE`.
 
 ## Environment, Port & CSRF Discovery
 
@@ -69,4 +72,13 @@ confidence: 0.95
   `memory_utils.py --archive-conversation <cid>`) cancels the in-flight
   `run_command` step and can trigger self-cancel retry loops. Defer it to a
   detached background worker that waits for the turn to settle and aborts on
-  new `USER_INPUT`.
+  new `USER_INPUT` or `SYSTEM_MESSAGE`.
+
+- When `agy` runs in `--hub` mode (with its native Go sidecar manager
+uninitialized), external daemons spawned by `antigravity-docker`'s Bun
+`sidecar-manager.js` are rejected by `agy agentapi send-message --as-user` with:
+`--as-user can only be used by a sidecar, such as a scheduled automation`.
+- Standard `agy agentapi send-message` (without `--as-user`) delivers messages
+as `SYSTEM_MESSAGE` rather than `USER_INPUT`, so turn-settling or self-archive
+logic watching for follow-up replies must check for both `USER_INPUT` and
+`SYSTEM_MESSAGE`.

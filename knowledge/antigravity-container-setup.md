@@ -2,7 +2,7 @@
 topic: antigravity-container-setup
 category: knowledge
 tags: [knowledge, antigravity-container-setup]
-updated_at: 2026-12-21T07:35:15.294016+00:00
+updated_at: 2026-12-25T07:02:26.678362+00:00
 compacted_at: 2026-12-21T07:35:15.294016+00:00
 compacted_bullets: 16
 compacted_chars: 3475
@@ -73,3 +73,7 @@ confidence: 0.95
   `#root { position: fixed !important; inset: 0 !important; height: auto`
   `!important }` prevents `#root` from extending behind the bottom toolbar.
   Only `100svh` avoids overlap, leaving empty space when toolbars hide.
+
+- Custom model picker providers in ~/.gemini/config/custom_models.json (0600
+permissions) can be updated via ModelsManager.saveProvider to preserve API keys
+and verified live with testProvider without restarting auth-proxy.js.

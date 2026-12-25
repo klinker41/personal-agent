@@ -2,7 +2,7 @@
 topic: git-fork-upstream-sync
 category: knowledge
 tags: [knowledge, git-fork-upstream-sync]
-updated_at: 2026-12-24T07:01:24.812057+00:00
+updated_at: 2026-12-25T07:04:00.579373+00:00
 confidence: 0.95
 ---
 
@@ -37,3 +37,10 @@ and visually inspect diffs before committing.
 non-default branches, and unpushed local commits (`git rev-list --count
 origin/<branch>..<branch> > 0`) before merging; notify and abort without
 stashing or resetting.
+
+- Watch for false git rename auto-merges during upstream syncs (e.g.,
+ic_login.xml falsely auto-merged as a rename to ic_ethernet.xml) and verify
+fork-only files touched solely by removed upstream features are restored.
+- Verify upstream merges with the full Gradle suite (`ktfmtCheck`, static
+checks, compilation, unit tests, lint, and screenshot tests) before pushing, and
+only notify on failure.

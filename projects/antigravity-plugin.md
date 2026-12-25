@@ -2,7 +2,7 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-24T07:00:58.462435+00:00
+updated_at: 2026-12-25T07:02:32.908030+00:00
 compacted_at: 2026-12-22T07:32:21.074035+00:00
 compacted_bullets: 43
 compacted_chars: 15367
@@ -99,9 +99,12 @@ from `git@github.com:klinker41/antigravity-plugin.git`). Houses `rules/`,
   and `incident_key` in `slack-chat/data/state.json` and ambient streams in
   `ambient/*.jsonl`. Handles flapping alerts, `media-generator` webhook triage,
   and outbound `notify-the-user`.
-  - **Replies & Thread Recovery:** Passes `as_user=True` and
-    `model=selected_model` for `RESPOND` replies/nudges; skips empty-summary
-    nudges when `was_last_turn_canceled(...)` is `True`. Uses
+  - **Replies & Thread Recovery:** Uses standard `send_message` with
+    `title="Slack User Reply"` (no `as_user=True`, since `agy --hub` rejects
+    `--as-user` for `sidecar-manager.js` workers) and omits `as_user`/model on
+    empty-summary nudges; deferred self-archive aborts on `USER_INPUT` or
+    `SYSTEM_MESSAGE`, and `was_last_turn_canceled(...)` skips nudges on
+    `CANCELED` turns. Uses
     `ANTIGRAVITY_CONV_URL_RE`, `_recover_parent_thread_binding` with bounded
     `_negative_thread_lookup_cache` for `conversations_replies`, and
     `_get_live_next_step` to update `last_step` before replies/recovery (avoids
@@ -269,3 +272,14 @@ runs under sidecar_data/antigravity-plugin/media-monitor-checker/logs/.
 - The media-monitor-checker sidecar only unmonitors ended Sonarr series (and
 applicable Radarr movies) and re-monitors continuing series to prevent drift; it
 does not delete or remove finished series from the library.
+
+- In `sidecars/slack-chat/slack_daemon.py`, `RESPOND` replies and empty-summary
+nudges must not pass `as_user=True` or `model=selected_model` to
+`AgentApiBridge.send_message`; pass `title="Slack User Reply"` for `RESPOND`
+replies instead.
+- `AgentApiBridge.send_message` in `utils/memory_utils.py` includes a fallback
+retry when `agy` rejects `--as-user` for a non-sidecar caller (preserving
+`title`, dropping `--as-user`/`--model`) and does not retry on unrelated errors.
+- `_wait_for_turn_settled_before_archive` in `utils/memory_utils.py` aborts
+deferred self-archiving on either `USER_INPUT` or `SYSTEM_MESSAGE` so standard
+`send-message` Slack follow-ups are handled.

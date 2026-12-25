@@ -2,7 +2,7 @@
 topic: antigravity-architecture
 category: knowledge
 tags: [knowledge, antigravity, architecture, hooks, plugins, subagents]
-updated_at: 2026-12-22T07:32:39.927580+00:00
+updated_at: 2026-12-25T07:02:10.674966+00:00
 compacted_at: 2026-12-22T07:32:39.927580+00:00
 compacted_bullets: 28
 compacted_chars: 9929
@@ -169,3 +169,8 @@ confidence: 0.95
   Google's public cloud API is the Gemini Interactions API
   (`antigravity-preview-09-2026`), running isolated sandboxes billed per
   `GEMINI_API_KEY` token.
+
+- flash_lite subagents run on the local Qwen4-35B-A3B-medium model and
+effectively execute scoped parallel JS module authoring (e.g. ~375 LOC in 6-8
+turns, 48-70s, ~5.5k-6k output tokens) when a stronger parent
+(gemini-4-neon-medium) handles architecture, creative direction, and QA.

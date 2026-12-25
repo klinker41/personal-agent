@@ -2,10 +2,10 @@
 topic: knowledge-base
 category: project
 tags: [project, knowledge-base]
-updated_at: 2026-12-21T07:34:53.927959+00:00
-compacted_at: 2026-12-21T07:34:53.927959+00:00
-compacted_bullets: 22
-compacted_chars: 5354
+updated_at: 2026-12-25T07:33:30.935212+00:00
+compacted_at: 2026-12-25T07:33:30.935212+00:00
+compacted_bullets: 26
+compacted_chars: 6298
 confidence: 0.95
 ---
 
@@ -16,11 +16,11 @@ confidence: 0.95
 - Generic 4-layer local knowledge base (`klinker41/knowledge-base` at
   `/workspace/knowledge-base`) using Markdown, JSON, SQLite FTS5, Python
   (`scripts/extract_epub.py`), and Bun/TypeScript (`src/`).
-- Zero series-specific logic in `src/` or `scripts/`; each corpus uses
+- Zero series-specific logic in `src/` or `scripts/`; each corpus configures
   `corpora/<slug>/corpus.json` (`tag_rules`, `extract_options`).
 - `src/indexDb.ts` evaluates `tag_rules` regexes with `rule.flags || 'i'`;
   split case-sensitive rules with explicit `"flags": "u"`.
-- Compiled layout under `corpora/<slug>/`: `corpus.json`,
+- Layout under `corpora/<slug>/`: `corpus.json`,
   `compiled/chapters/unit-XX/*.json`, `compiled/entities/*.json`,
   `compiled/timelines/{series,unit-XX}.md`, and
   `compiled/{state,covered,open-loops,anomalies,graph}.json`.
@@ -35,15 +35,23 @@ confidence: 0.95
   ~4-5 min/book) -> `merge-unit` -> Pro audit -> `validate`.
 - Pro audit checks source-level alias/entity fixes, zero dropped
   `loop_updates`, n-gram prose leaks, and `state.json` validation stamps.
-- `scripts/extract_epub.py` (`src/types.ts`, `src/corpus.ts`,
-  `tests/extract_epub.test.ts` via `bun test`) supports NBSP-normalized
-  headings, spelled-out/dash-wrapped English chapter numbers, English-word
-  `book|act|volume` dividers, strict Roman-numeral chapters (`1-999`) and
-  parts, play/screenplay headers (`Act N`, `Scene M`/`N`),
-  `Foreword`/`Introduction` items, `--start-pattern`/`start_patterns`, NCX
-  TOC/chapter-title fallback (incl. image-only headers), Calibre `_split_`
-  continuation merging, image-only back-matter termination, and trailing
-  preview cutoffs.
+- `scripts/extract_epub.py` (wired through `src/types.ts`, `src/corpus.ts`,
+  and `src/cli.ts`; 41/41 tests passing in `tests/extract_epub.test.ts` via
+  `bun test`) supports:
+  - CLI/config options: `--start-pattern`/`start_patterns`,
+    `--skip-pattern`/`skip_patterns`, and per-unit
+    `--named-chapters`/`named_chapters`.
+  - Headings/sections: NBSP-normalized headings, spelled-out/dash-wrapped
+    English chapter numbers, English-word `book|act|volume` dividers, strict
+    Roman-numeral chapters (`1-999`, incl. single-letter) and parts,
+    play/screenplay headers (`Act N`, `Scene M`/`N`), `Foreword`/
+    `Introduction`, `prelude`/`postlude`/`another epilogue`, and epilogues
+    containers.
+  - Structure/guards: NCX TOC/chapter-title fallback (incl. image-only
+    headers and Arabic-dot/space titles with appendix guard), unlabeled
+    `toc.xhtml` guard, Calibre `_split_` continuation merging,
+    inline/preceding epigraph preservation, anthology `nav_part` reset,
+    image-only back-matter termination, and trailing preview cutoffs.
 
 ## Research, Podcast & Video Workflows
 
@@ -54,29 +62,29 @@ confidence: 0.95
   with IDF-dampened entity expansion before LLM selection. `--ledger video`
   routes `mark-covered`, `list-covered`, and `find-clusters` to
   `covered-video.json`, separate from the podcast's `covered.json`.
-- `podcast-script-writer` runs `bun run kb list-covered <corpus>`, Stage 3
+- `podcast-script-writer`: runs `bun run kb list-covered <corpus>`, Stage 3
   Adversarial Debunk Check once per premise, and Stage 5 Corpus Audit with
   the same verifier via `send_message` (`edit_file` line patches only)
-  until LGTM (max 3 rounds). It uses lightweight thesis guardrails (<=25-word
+  until LGTM (max 3 rounds). Uses lightweight thesis guardrails (<=25-word
   falsifiable hypothesis stated early, tangents tethered and verified)
-  without rigid essay beats to preserve natural two-host flow.
-- Stage 5 updates `covered.json` via `mark-covered` (`--loops`,
-  `--anomalies`, `--entities`), commits
-  (`-- corpora/<corpus>/compiled/covered.json`), and pushes to `origin/main`.
-- `theory-generator` selects a random indexed corpus for evidence-audited
-  15-30 min scripts (~180 wpm); video titles omit the `Theory:` prefix. It
-  enforces a thesis-first essay structure (<=25-word falsifiable hypothesis,
-  hook `b01` ~250-320 words stating the thesis in the first half with a
-  roadmap, 4-9 signposted evidence beats and 1-2 steelmanned counter beats
-  at 360-540 words each, and a ~350-450 word verdict).
+  without rigid essay beats to keep natural two-host flow. Stage 5 updates
+  `covered.json` via `mark-covered` (`--loops`, `--anomalies`,
+  `--entities`), commits (`-- corpora/<corpus>/compiled/covered.json`),
+  and pushes to `origin/main`.
+- `theory-generator`: picks a random indexed corpus for evidence-audited
+  15-30 min scripts (~180 wpm); video titles omit the `Theory:` prefix.
+  Enforces thesis-first essay structure: <=25-word falsifiable hypothesis,
+  hook `b01` ~250-320 words (thesis in first half + roadmap), 4-9
+  signposted evidence beats and 1-2 steelmanned counter beats (360-540
+  words each), and a ~350-450 word verdict.
 - Removed the `>5` consecutive verbatim words restriction from `kb-research`
-  and `podcast-script-writer` to avoid wasted checks and rewrites on
-  harmless titles/phrases.
+  and `podcast-script-writer` to avoid wasted checks on harmless phrases.
 
 ## Indexed Corpora
 
 EPUB sources live on `unraid-nas` (`192.168.1.95`) under
-`/mnt/user/media/Books/` (accessible via SSH).
+`/mnt/user/media/Books/` (via SSH); temporary EPUBs are removed after
+indexing while gitignored `raw/` and `index.sqlite` remain local.
 
 - `dungeon-crawler-carl`: 8-book seed corpus in Layer 1 FTS5 with stable
   citation IDs.
@@ -100,6 +108,13 @@ EPUB sources live on `unraid-nas` (`192.168.1.95`) under
 - `murderbot-diaries`: 11 units (`Martha Wells/`: 8 novels, 3 headerless
   short stories using `extract_options.start_patterns`).
 - `lord-of-the-rings` (`54ad6c1`): 4 units (Hobbit, Fellowship, Two Towers,
-  Return of the King incl. Appendices A-F); 88 entries, 12,259 FTS5 passages
-  (619,243 words), 741 canonical entities, 442 loops, 299 anomalies, 1,482
-  graph nodes / 4,955 edges, custom Middle-earth `tag_rules`.
+  Return of the King incl. Appendices A-F); 88 entries, 12,259 FTS5
+  passages (619,243 words), 741 entities, 442 loops, 299 anomalies, 1,482
+  graph nodes / 4,955 edges, Middle-earth `tag_rules`.
+- `a-song-of-ice-and-fire` (`9546939`): 7 units (`George R.R. Martin/`,
+  `unit_prefix: "B"`, `named_chapters: true`, custom `tag_rules`/
+  `extract_options`); 370 entries, 44,837 FTS5 passages (~2.1M words),
+  2,600 entities, 1,325 open loops, 1,077 anomalies, 5,002 graph nodes /
+  18,337 edges, 8 paraphrased timelines.
+- `cosmere`: initialized with 21 unique EPUBs in publication order and
+  FTS5-indexed (1,490 entries, 163,445 passages, 4,584,866 words).

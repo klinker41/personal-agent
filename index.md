@@ -33,6 +33,10 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Canvas-Chroma-Compositing](file:///workspace/personal-agent/knowledge/canvas-chroma-compositing.md)
+- [Llm-Context-Limits](file:///workspace/personal-agent/knowledge/llm-context-limits.md)
+- [Robolectric-Coroutine-Testing](file:///workspace/personal-agent/knowledge/robolectric-coroutine-testing.md)
+- [Blender-Headless-Rendering](file:///workspace/personal-agent/knowledge/blender-headless-rendering.md)
 - [Unraid-Nvidia-Driver](file:///workspace/personal-agent/knowledge/unraid-nvidia-driver.md)
 - [Immich-Machine-Learning](file:///workspace/personal-agent/knowledge/immich-machine-learning.md)
 - [Mkv-Chapter-Markers](file:///workspace/personal-agent/knowledge/mkv-chapter-markers.md)
