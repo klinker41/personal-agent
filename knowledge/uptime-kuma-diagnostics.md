@@ -2,7 +2,7 @@
 topic: uptime-kuma-diagnostics
 category: knowledge
 tags: [knowledge, uptime-kuma-diagnostics, uptime-kuma, komodo, pi-studio]
-updated_at: 2026-12-24T07:01:34.896845+00:00
+updated_at: 2026-12-26T07:01:33.402881+00:00
 compacted_at: 2026-12-21T07:36:15.325779+00:00
 compacted_bullets: 14
 compacted_chars: 5014
@@ -102,3 +102,8 @@ returns HTTP 502 from `openresty` when `basalt` on `unraid-aibox` is
 intentionally stopped for an active `basalt-bench` run; check for ephemeral
 `jklinker/basalt:latest` benchmark containers and GPU VRAM usage before
 restarting `basalt`.
+
+- The `Estes Battery` monitor (ID `80`, type `json-query`) queries
+`http://192.168.1.95:5002`; a `DOWN` status with `200 - OK, but value is not
+equal to expected value` (e.g., ` [49%]`) reflects a battery state-of-charge
+mismatch rather than a telemetry endpoint or container outage.

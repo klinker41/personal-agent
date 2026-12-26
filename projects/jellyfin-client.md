@@ -2,7 +2,7 @@
 topic: jellyfin-client
 category: project
 tags: [project, jellyfin-client]
-updated_at: 2026-12-25T07:33:15.524329+00:00
+updated_at: 2026-12-26T07:02:25.972236+00:00
 compacted_at: 2026-12-25T07:33:15.524329+00:00
 compacted_bullets: 31
 compacted_chars: 24879
@@ -414,3 +414,10 @@ hero/curated
   reconnect/connectivity recovery calls `scheduleResync()`, and
   `JellyfinServerRepository` emits
   `RefreshTrigger.CONTENT_RESYNC`/`LIBRARY_CHANGED` on `MediaRefreshBus`.
+
+- In AppDataRepository, shelf loading uses getLatestDtosResult with
+orLogged/loadedShelves (instead of getLatestDtos), and loadPodcastShelves must
+retain .filter { it.items.isNotEmpty() } at the end.
+- Robolectric tests that do not need the full app should set @Config(application
+= Application::class, sdk = [35]) to avoid booting AfinityApplication and racing
+on androidDevice().

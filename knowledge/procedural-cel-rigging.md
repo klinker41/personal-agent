@@ -2,7 +2,7 @@
 topic: procedural-cel-rigging
 category: knowledge
 tags: [knowledge, procedural-cel-rigging]
-updated_at: 2026-12-11T07:33:43.043977+00:00
+updated_at: 2026-12-26T07:01:37.474521+00:00
 compacted_at: 2026-12-11T07:33:43.043977+00:00
 compacted_bullets: 16
 confidence: 0.95
@@ -93,3 +93,12 @@ confidence: 0.95
 - Delegate visual and audio QA of rendered animation assets to a fresh
   read-only subagent (`research` on `flash`) provided only with rendered
   outputs and script/soundtrack specs to mitigate authoring confirmation bias.
+
+- Text badges or labels attached to horizontally mirrored character rigs (e.g.,
+status badges or bottle/prop labels) render mirror-flipped unless explicitly
+counter-flipped when the rig faces the opposite direction.
+
+- `renderCharacterModelSheet` intentionally uses `<clipPath>` elements for its
+static calibration cards, while live character rig renders have zero
+`<clipPath>`—rig tests asserting no `<clipPath>` should target live rig output
+rather than full model sheets.

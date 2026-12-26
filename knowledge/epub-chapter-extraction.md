@@ -2,7 +2,7 @@
 topic: epub-chapter-extraction
 category: knowledge
 tags: [knowledge, epub-chapter-extraction]
-updated_at: 2026-12-25T07:34:08.390595+00:00
+updated_at: 2026-12-26T07:02:39.122508+00:00
 compacted_at: 2026-12-25T07:34:08.390595+00:00
 compacted_bullets: 13
 compacted_chars: 2816
@@ -64,3 +64,10 @@ All extraction logic lives in `scripts/extract_epub.py`.
 - Some EPUBs (e.g., `Inheritance.epub`) use image drop-caps with empty alt text
   on opening paragraphs (76/79 chapters), losing initial letters in extracted
   text; record this in `compiled/state.json` instead of modifying `raw/`.
+
+- Generic EPUB extraction should support configurable skip_patterns, per-unit
+named_chapters, prelude/postlude/epilogues/another-epilogue handling,
+anti-double-prefixing, and unlabeled TOC entry skipping.
+- Robust NCX and anthology parsing requires Arabic-dot/space NCX parsing with a
+multi-anchor guard, inline/preceding epigraph extraction, anthology nav_part
+resets, and single-letter Roman numeral chapter recognition.

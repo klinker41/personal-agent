@@ -2,7 +2,7 @@
 topic: knowledge-base
 category: project
 tags: [project, knowledge-base]
-updated_at: 2026-12-25T07:33:30.935212+00:00
+updated_at: 2026-12-26T07:02:39.122085+00:00
 compacted_at: 2026-12-25T07:33:30.935212+00:00
 compacted_bullets: 26
 compacted_chars: 6298
@@ -118,3 +118,11 @@ indexing while gitignored `raw/` and `index.sqlite` remain local.
   18,337 edges, 8 paraphrased timelines.
 - `cosmere`: initialized with 21 unique EPUBs in publication order and
   FTS5-indexed (1,490 entries, 163,445 passages, 4,584,866 words).
+
+- The 21-book Cosmere corpus is stored under corpora/cosmere/ (sourced from
+root@192.168.1.95:/mnt/user/media/Books/Brandon Sanderson/) with corpus.json,
+state.json, open-loops.json, anomalies.json, graph.json, and compiled timelines
+(unit-01.md through unit-21.md and series.md).
+- Added --skip-pattern/skip_patterns and per-unit --named-chapters configuration
+across scripts/extract_epub.py, src/types.ts, src/corpus.ts, and src/cli.ts,
+with regression tests in tests/extract_epub.test.ts and tests/corpus.test.ts.

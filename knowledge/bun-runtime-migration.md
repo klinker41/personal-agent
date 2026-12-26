@@ -2,7 +2,7 @@
 topic: bun-runtime-migration
 category: knowledge
 tags: [knowledge, bun, hono, zlib, migration]
-updated_at: 2026-10-30T14:36:10.703208+00:00
+updated_at: 2026-12-26T07:00:06.645825+00:00
 compacted_at: 2026-10-30T14:36:10.703208+00:00
 confidence: 0.95
 ---
@@ -29,3 +29,6 @@ normalization to raw RGB24 frames in Bun runtimes.
 - Use Hono's official trimTrailingSlash() middleware rather than monkey-patching
 app.fetch, which risks prematurely consuming or corrupting the incoming request
 body stream.
+
+- `bun build --compile --aot --trim` performs strict TypeScript checking and can
+fail with `TS2345` errors on code where `bun test` passes.

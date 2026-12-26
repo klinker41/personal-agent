@@ -2,7 +2,7 @@
 topic: model-evaluations
 category: project
 tags: [project, model-evaluations]
-updated_at: 2026-12-25T07:02:10.674447+00:00
+updated_at: 2026-12-26T07:00:45.557489+00:00
 confidence: 0.95
 ---
 
@@ -30,3 +30,11 @@ it still broke studio formatting relative to Qwen 3.8 Flash Next.
 flash_lite subagents (Qwen4-35B-A3B-medium) under a gemini-4-neon-medium parent
 authored 100% of a 3,107-line codebase across 7 files plus 3 visual-polish
 rounds, with net savings in cost and wall-clock time.
+
+- Sequential 8-way podcast script eval results on Basalt (`aibox`):
+`Qwen4-35B-A3B-xhigh` graded `B` in 11.2m (strong jump over `med`'s `C+`, ties
+Qwen 3.8 Flash Next `med` at 3.6× speed, though exhibits `<laugh>` overuse at
+26.7% and 'Not X. It's Y.' phrasing), `Mistral-5-Nano-Preview MXFP4-high` graded
+`C` in 82.7m (388 KB calls, 0.0% `| head`, dry prose), and
+`Muse Glimmer 1.5 30B NVFP4-high` graded `D+` in 14.0m (skipped Stage 5 Audit,
+bloated to 9,747–10,098 words over the 7,000-word cap).

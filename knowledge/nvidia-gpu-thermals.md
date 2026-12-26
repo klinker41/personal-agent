@@ -2,7 +2,7 @@
 topic: nvidia-gpu-thermals
 category: knowledge
 tags: [knowledge, nvidia-gpu-thermals]
-updated_at: 2026-12-23T07:00:45.252309+00:00
+updated_at: 2026-12-26T07:00:45.558114+00:00
 confidence: 0.95
 ---
 
@@ -30,3 +30,7 @@ fan `30%`), so keeping it at `70 W` is safe.
 SFF: the GPU supports PCIe 5.0 (`32 GT/s`) and is electrically wired for `x8`
 lanes on a physical x16 connector, while the ASUS PRIME B760M-A AX primary CPU
 slot (`0000:00:01.0`) caps at PCIe 4.0 (`hostmax = 4`, `16 GT/s`).
+
+- All sequential Basalt LLM evaluations on `aibox` stayed safe at 70 W with zero
+thermal slowdowns; `Muse Glimmer 1.5 30B NVFP4-high` ran hottest at an 80.51 °C
+peak.

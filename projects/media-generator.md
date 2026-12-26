@@ -2,10 +2,10 @@
 topic: media-generator
 category: projects
 tags: [project, media-generator, movie-generator, podcast-generator, bun, hono]
-updated_at: 2026-12-22T07:01:36.299028+00:00
-compacted_at: 2026-12-20T07:32:33.430261+00:00
-compacted_bullets: 20
-compacted_chars: 9938
+updated_at: 2026-12-26T07:35:28.013031+00:00
+compacted_at: 2026-12-26T07:35:28.013031+00:00
+compacted_bullets: 21
+compacted_chars: 10949
 confidence: 0.95
 ---
 
@@ -16,7 +16,7 @@ confidence: 0.95
   `backend/src/config/models.ts` (mirrored in `.env.example`,
   `docker-compose.yml`, and `README.md`) without `models/` prefixes:
   `DEFAULT_TEXT_MODEL` (`gemini-4-neon`, overridable via `TEXT_MODEL`; base ID
-  without a thinking-level suffix per Gemini REST API), `DEFAULT_IMAGE_MODEL`
+  without thinking suffix per Gemini REST API), `DEFAULT_IMAGE_MODEL`
   (`gemini-nano-banana-3`), `DEFAULT_AUDIO_MODEL` (`gemini-3.8-flash-tts`),
   `DEFAULT_VIDEO_MODEL` (`gemini-omni-1.1-flash`), `DEFAULT_DECISION_MODEL`
   (`gemini-decision-2`), and `DEFAULT_MUSIC_MODEL` (`lyria-3-clip-preview`).
@@ -35,10 +35,11 @@ confidence: 0.95
   (`latest`) models.
 
 ## Architecture, Deployment & Storage
-- **Runtime & Routing:** Deployed in the `nas-ai` Komodo stack on `unraid-nas`
-  (`192.168.1.95`) as `jklinker/media-generator:latest` on port `4401`, served
-  at `https://media-generator.klinker-cabin.computer`, and tracked by Uptime
-  Kuma's `Media Generator` monitor. `https://podcast.klinker.media` routes
+- **Runtime, Routing & CI:** Deployed in the `nas-ai` Komodo stack on
+  `unraid-nas` (`192.168.1.95`) as `jklinker/media-generator:latest` on port
+  `4401`, served at `https://media-generator.klinker-cabin.computer`, and
+  tracked by Uptime Kuma's `Media Generator` monitor. Jenkins polls `main` on
+  `H/15 * * * *` for automatic builds. `https://podcast.klinker.media` routes
   `/health`, `/api/v1/podcasts/:id/feed.xml`,
   `/api/v1/podcasts/:id/cover/public`, `/api/v1/episodes/:id/audio/public`, and
   `/api/v1/episodes/:id/cover/public` here. Runs on `oven/bun:alpine` (Bun,
@@ -91,6 +92,16 @@ confidence: 0.95
   `k / (N + 1)` intervals. `PodcastPipelineFlowchart.tsx` shows raw
   `podcast.base_prompt` for `PENDING` episodes until `generator.ts` persists
   assembled `episode.prompt_used` via `buildPrompt`.
+- **Voice Lifecycle:** `podcast.json` tracks speaker voice metadata via
+  `voice_id`, `voice_id_created_at`, `voice_id_expires_at`, and
+  `preview_audio_path`. `VoiceNotFoundError` / `isVoiceNotFoundError()`
+  (`backend/src/services/gemini.ts`, commit `23c8112`) fail immediately on
+  attempt 1 without retrying when a designed `voice_...` ID returns HTTP 404
+  with `"voice"` in the error body. `backend/src/services/voiceLifecycle.ts`
+  auto-regenerates missing designed voices from their base prompt on HTTP 404;
+  `collectAllSpeakerProfiles()` uses `SpeakerProfileLike`
+  (`shared/speakers.ts`, optional `name`) instead of `SpeakerProfile`
+  (`fileStore.ts`, required `name`) to match `book.speaker_profile`.
 - **Debut Episode Banter:** `hasPreviousEpisodes` (`generator.ts`) checks
   `EpisodeStore.list` for other `COMPLETED` episodes, falling back to
   date-prefixed `outputDir` subdirs with an `.mp3` (ignoring `PENDING`,
@@ -111,8 +122,8 @@ confidence: 0.95
   `generateText()` and before cover/audio generation (unless disabled by
   `disable_script_audit`). Checks boundary bleed, canon/character attribution,
   factual accuracy, and summary consistency (ignoring host banter, host
-  intros/personas, opinions, `Music:` cues, and ad reads; the >5 consecutive
-  verbatim words rule was removed for natural paraphrasing). Applies surgical
+  intros/personas, opinions, `Music:` cues, and ad reads; >5 consecutive
+  verbatim words rule removed for natural paraphrasing). Applies surgical
   patches for high/medium issues with an 80% word-count truncation guard, saving
   `script_draft.txt` / `summary_draft.txt` when revised. Logs
 `step_id: 'audit'`,
@@ -126,14 +137,13 @@ confidence: 0.95
   strings.
 - **Track Numbering:** `getTrackNumber()` (`generator.ts`) counts subdirs in
   `outputs/<output_folder_name>` for FFmpeg ID3 tags (`processFFmpeg()`) and
-  Jellyfin metadata (`updateMediaServer()`). It accepts optional
+  Jellyfin metadata (`updateMediaServer()`). Optional
   `isSharedOutputDir?: boolean` from `PodcastGenerator.isSharedOutputDir()`
-  (queries `PodcastStore.list()`, logs a warning on error): when there is no
-  `disc_mapping` and `isSharedOutputDir === false` (or omitted with no `' - '`
-  prefix), it counts all `FOLDER_DATE_PATTERN` subdirs (preventing stuck
-  `track=1` for dedicated shows like *Notes from the Cookbook*); multi-disc or
-  shared-folder shows (e.g., *The Pensieve Perspective* in `hp_podcast`) keep
-  `getBaseTitle()` filtering.
+  (queries `PodcastStore.list()`, warns on error): with no `disc_mapping` and
+  `isSharedOutputDir === false` (or omitted with no `' - '` prefix), counts all
+  `FOLDER_DATE_PATTERN` subdirs (preventing stuck `track=1` for dedicated shows
+  like *Notes from the Cookbook*); multi-disc or shared-folder shows (e.g., *The
+  Pensieve Perspective* in `hp_podcast`) keep `getBaseTitle()` filtering.
 - **Jellyfin Sync:** Copies MP3s to `EXTERNAL_OUTPUTS_DIR`, maps discs via
   `TITLE_TO_DISC_MAPPING`, and appends `<track>` to `album.nfo`.
   `JellyfinService` (`backend/src/services/jellyfin.ts`) updates scanned items
@@ -149,21 +159,20 @@ confidence: 0.95
   `ALLOW_REGISTRATION` governs signups (`GET /api/v1/auth/config`); ownership
   checks enforce `created_by === user.id`, and admin rights require both
   `"role": "admin"` and `"is_admin": true` in `data/users.json`. Streaming
-checks
-  `path.sep` boundaries via non-blocking `Bun.file(path).exists()`.
+  checks `path.sep` boundaries via non-blocking `Bun.file(path).exists()`.
+  `vite` upgraded to `7.3.8` (`8d05114`) to patch critical RCE CVE
+  `GHSA-p4f5-76q4-ffq7`.
 - **Retries & Error Handling:** `postWithRetry` (`gemini.ts`) uses exponential
   backoff; queue failures call `failJob` (`queue.ts`). `extractResponseText`
   (`gemini.ts`) throws a non-retryable error on `finishReason: "RECITATION"` to
   immediately fail `PodcastGenerator.run`. `generateAudioPart` retries up to 3
   times on non-200 or content filtering (returning `false`), aborting if
   `failedParts >= 5`.
-- **Alerts, RSS URLs & Tests:** Slack alerts (`SLACK_WEBHOOK` or
+- **Alerts, RSS URLs & Build Checks:** Slack alerts (`SLACK_WEBHOOK` or
   `SLACK_WEBHOOK_URL`, sender `podcast-generator`) and generated `feed.xml` URLs
   read `process.env.BASE_URL` (`generator.ts`, `rss.ts`, `routes/podcasts.ts`),
   with fallback port for Slack links. Notification and generation tests must
-mock
-  `NotificationManager.prototype.notify` to prevent live dispatches.
-
-- Upgraded vite from 7.3.7 to 7.3.8 to patch critical CVE GHSA-p4f5-76q4-ffq7
-(network-exposed dev server RCE); commit 8d05114 pushed to main with all 278/278
-tests passing and build succeeding.
+  mock `NotificationManager.prototype.notify` to prevent live dispatches. Run
+  `bun build --compile --aot --trim backend/src/index.ts --outfile /app/server`
+  before pushing; Docker builds enforce TypeScript checks there that `bun test`
+  alone can miss.

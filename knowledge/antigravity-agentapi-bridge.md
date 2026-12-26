@@ -2,10 +2,10 @@
 topic: antigravity-agentapi-bridge
 category: knowledge
 tags: [knowledge, antigravity, agentapi, language-server, transcript-polling]
-updated_at: 2026-12-25T07:02:32.909293+00:00
-compacted_at: 2026-12-21T07:35:05.622087+00:00
-compacted_bullets: 13
-compacted_chars: 3439
+updated_at: 2026-12-26T07:35:39.680133+00:00
+compacted_at: 2026-12-26T07:35:39.680133+00:00
+compacted_bullets: 14
+compacted_chars: 4052
 confidence: 0.95
 ---
 
@@ -24,12 +24,13 @@ confidence: 0.95
   maps `pro` to `gemini-3.8-flash-tiered` (`MODEL_PLACEHOLDER_M322`), which the
   translation proxy rewrites to Gemini 4 Argon (`MODEL_PLACEHOLDER_M417` /
   `MODEL_PLACEHOLDER_M418`).
-- `--as-user` on `AgentApiBridge.send_message` is restricted to native `agy`
-  sidecars and rejected when spawned by `antigravity-docker`'s
-  `sidecar-manager.js` in `--hub` mode. `slack-chat` uses standard
+- In `--hub` mode, `agy`'s native Go sidecar manager is uninitialized, so
+  external daemons spawned by `antigravity-docker`'s Bun `sidecar-manager.js`
+  are rejected on `send-message --as-user` with `--as-user can only be used
+  by a sidecar, such as a scheduled automation`. `slack-chat` uses standard
   `agentapi send-message --title="Slack User Reply"` (with automatic fallback
-  in `AgentApiBridge.send_message` if `--as-user` is rejected), and deferred
-  self-archiving aborts on `USER_INPUT` or `SYSTEM_MESSAGE`.
+  in `AgentApiBridge.send_message`), which delivers as `SYSTEM_MESSAGE` instead
+  of `USER_INPUT`.
 
 ## Environment, Port & CSRF Discovery
 
@@ -72,13 +73,8 @@ confidence: 0.95
   `memory_utils.py --archive-conversation <cid>`) cancels the in-flight
   `run_command` step and can trigger self-cancel retry loops. Defer it to a
   detached background worker that waits for the turn to settle and aborts on
-  new `USER_INPUT` or `SYSTEM_MESSAGE`.
-
-- When `agy` runs in `--hub` mode (with its native Go sidecar manager
-uninitialized), external daemons spawned by `antigravity-docker`'s Bun
-`sidecar-manager.js` are rejected by `agy agentapi send-message --as-user` with:
-`--as-user can only be used by a sidecar, such as a scheduled automation`.
-- Standard `agy agentapi send-message` (without `--as-user`) delivers messages
-as `SYSTEM_MESSAGE` rather than `USER_INPUT`, so turn-settling or self-archive
-logic watching for follow-up replies must check for both `USER_INPUT` and
-`SYSTEM_MESSAGE`.
+  new `USER_INPUT` or `SYSTEM_MESSAGE` (catching standard `send-message`).
+- Calling `send_message` on archived conversations can hang until a `1200s`
+  timeout. Check archived state against `.pbtxt` annotations under
+  `_get_candidate_app_subdirs("annotations")` before messaging, and fork into a
+  fresh conversation (preserving `project_id`) or post a notice instead.

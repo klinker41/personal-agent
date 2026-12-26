@@ -2,7 +2,7 @@
 topic: plugin-sidecar-execution
 category: knowledge
 tags: [knowledge, sidecar, python, uv, pip, pep668]
-updated_at: 2026-12-21T07:36:03.161919+00:00
+updated_at: 2026-12-26T07:02:33.414083+00:00
 compacted_at: 2026-12-21T07:36:03.161919+00:00
 compacted_bullets: 16
 compacted_chars: 5198
@@ -92,3 +92,12 @@ confidence: 0.95
   rollback if post-merge checks fail.
 - Use multiple `-m` flags rather than `\n` escapes for multiline `git commit`
   commands in automated agent prompts or bash snippets.
+
+- For temporary sidecar schedule overrides, pair a date-bounded cron expression
+as a failsafe with a global one-shot reminder sidecar in
+`~/.gemini/config/sidecars/` to automatically restore the baseline schedule.
+
+- When scheduled watcher sidecars emit shell commands (e.g., `mark-status`,
+`skip-corpus`) inside agent prompts, quote dynamic flags, paths, and IDs with
+`shlex.quote`, and handle corrupt or unseeded `state.json` files by safely
+re-seeding.

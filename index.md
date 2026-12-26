@@ -33,6 +33,8 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Model-Thinking-Levels](file:///workspace/personal-agent/knowledge/model-thinking-levels.md)
+- [Sonarr-Custom-Formats](file:///workspace/personal-agent/knowledge/sonarr-custom-formats.md)
 - [Canvas-Chroma-Compositing](file:///workspace/personal-agent/knowledge/canvas-chroma-compositing.md)
 - [Llm-Context-Limits](file:///workspace/personal-agent/knowledge/llm-context-limits.md)
 - [Robolectric-Coroutine-Testing](file:///workspace/personal-agent/knowledge/robolectric-coroutine-testing.md)
