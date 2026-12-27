@@ -2,10 +2,10 @@
 topic: knowledge-base
 category: project
 tags: [project, knowledge-base]
-updated_at: 2026-12-26T07:02:39.122085+00:00
-compacted_at: 2026-12-25T07:33:30.935212+00:00
-compacted_bullets: 26
-compacted_chars: 6298
+updated_at: 2026-12-27T07:31:54.597359+00:00
+compacted_at: 2026-12-27T07:31:54.597359+00:00
+compacted_bullets: 27
+compacted_chars: 7278
 confidence: 0.95
 ---
 
@@ -36,8 +36,8 @@ confidence: 0.95
 - Pro audit checks source-level alias/entity fixes, zero dropped
   `loop_updates`, n-gram prose leaks, and `state.json` validation stamps.
 - `scripts/extract_epub.py` (wired through `src/types.ts`, `src/corpus.ts`,
-  and `src/cli.ts`; 41/41 tests passing in `tests/extract_epub.test.ts` via
-  `bun test`) supports:
+  and `src/cli.ts`; tested in `tests/extract_epub.test.ts` (41/41 passing)
+  and `tests/corpus.test.ts` via `bun test`) supports:
   - CLI/config options: `--start-pattern`/`start_patterns`,
     `--skip-pattern`/`skip_patterns`, and per-unit
     `--named-chapters`/`named_chapters`.
@@ -57,11 +57,15 @@ confidence: 0.95
 
 - Skills in `.agents/skills/`: `kb-ingest`, `kb-research`,
   `podcast-script-writer`, `theory-generator`.
-- `find-clusters` (`src/graph.ts`) seeds from open/partial loops and
-  unresolved anomalies (excluding covered IDs and units past `--max-unit`)
-  with IDF-dampened entity expansion before LLM selection. `--ledger video`
-  routes `mark-covered`, `list-covered`, and `find-clusters` to
-  `covered-video.json`, separate from the podcast's `covered.json`.
+- Covered ledger & `find-clusters` (`src/graph.ts`): seeds from open/partial
+  loops and unresolved anomalies (excluding covered IDs regardless of status
+  and units past `--max-unit`) with IDF-dampened entity expansion before LLM
+  selection. `CoveredStatus` is `'planned' | 'drafted' | 'published' |
+  'rejected'` with optional `reason?: string` on `CoveredRecord` (`--reason`
+  on `mark-covered`, shown in `list-covered`; commit `bddc7ce`). `--ledger
+  video` routes `mark-covered`, `list-covered`, and `find-clusters` to
+  `corpora/<corpus>/compiled/covered-video.json`, separate from the
+  podcast's `covered.json`.
 - `podcast-script-writer`: runs `bun run kb list-covered <corpus>`, Stage 3
   Adversarial Debunk Check once per premise, and Stage 5 Corpus Audit with
   the same verifier via `send_message` (`edit_file` line patches only)
@@ -71,12 +75,20 @@ confidence: 0.95
   `covered.json` via `mark-covered` (`--loops`, `--anomalies`,
   `--entities`), commits (`-- corpora/<corpus>/compiled/covered.json`),
   and pushes to `origin/main`.
-- `theory-generator`: picks a random indexed corpus for evidence-audited
-  15-30 min scripts (~180 wpm); video titles omit the `Theory:` prefix.
-  Enforces thesis-first essay structure: <=25-word falsifiable hypothesis,
-  hook `b01` ~250-320 words (thesis in first half + roadmap), 4-9
-  signposted evidence beats and 1-2 steelmanned counter beats (360-540
-  words each), and a ~350-450 word verdict.
+- `theory-generator` (`.agents/skills/theory-generator/SKILL.md`): targets
+  `1,500-4,500` words (`8-25 min`, ~180 wpm); video titles omit the
+  `Theory:` prefix. Enforces thesis-first essay structure: <=25-word
+  falsifiable hypothesis, hook `b01` ~250-320 words (thesis in first half +
+  roadmap), 3+ diagnostic clues, 4-9 signposted evidence beats (Claim ->
+  Contrast -> Mechanism -> Link, minimal plot recap) and 1-2 steelmanned
+  counter beats (360-540 words each), and a ~350-450 word verdict. Gate 1
+  splits into Gate 1A (Fact & Canon) and Gate 1B (Blind Skeptical Editor
+  with a `REJECT_PREMISE` 2-pivot loop).
+- `theory-video-generator` sidecar
+  (`/workspace/antigravity-plugin/sidecars/theory-video-generator/`
+  `sidecar.json`): runs weekly on Sundays at 5:00 AM, sampling uniformly at
+  random from the 10 indexed corpora and selecting the highest-scoring
+  uncovered mystery clusters via `--ledger video`.
 - Removed the `>5` consecutive verbatim words restriction from `kb-research`
   and `podcast-script-writer` to avoid wasted checks on harmless phrases.
 
@@ -116,13 +128,8 @@ indexing while gitignored `raw/` and `index.sqlite` remain local.
   `extract_options`); 370 entries, 44,837 FTS5 passages (~2.1M words),
   2,600 entities, 1,325 open loops, 1,077 anomalies, 5,002 graph nodes /
   18,337 edges, 8 paraphrased timelines.
-- `cosmere`: initialized with 21 unique EPUBs in publication order and
-  FTS5-indexed (1,490 entries, 163,445 passages, 4,584,866 words).
-
-- The 21-book Cosmere corpus is stored under corpora/cosmere/ (sourced from
-root@192.168.1.95:/mnt/user/media/Books/Brandon Sanderson/) with corpus.json,
-state.json, open-loops.json, anomalies.json, graph.json, and compiled timelines
-(unit-01.md through unit-21.md and series.md).
-- Added --skip-pattern/skip_patterns and per-unit --named-chapters configuration
-across scripts/extract_epub.py, src/types.ts, src/corpus.ts, and src/cli.ts,
-with regression tests in tests/extract_epub.test.ts and tests/corpus.test.ts.
+- `cosmere`: 21 unique EPUBs (`Brandon Sanderson/`) in publication order,
+  FTS5-indexed (1,490 entries, 163,445 passages, 4,584,866 words);
+  compiled with `corpus.json`, `state.json`, `open-loops.json`,
+  `anomalies.json`, `graph.json`, and timelines (`unit-01.md`-`unit-21.md`,
+  `series.md`).

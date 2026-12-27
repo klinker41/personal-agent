@@ -2,7 +2,7 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-26T07:33:51.152961+00:00
+updated_at: 2026-12-27T07:01:36.694715+00:00
 compacted_at: 2026-12-26T07:33:51.152961+00:00
 compacted_bullets: 41
 compacted_chars: 16677
@@ -280,3 +280,30 @@ Repo `/workspace/antigravity-plugin` (`~/.gemini/config/plugins.json`, `main`,
   frozen pre-mutation/failure snapshots (incl. all four `flash` pre-filters),
   logs to `evals/results/shadow_runs.jsonl`, and grades via
   `python3 evals/shadow.py report --grade --days 7`.
+
+- Simplified `sidecars/theory-video-generator/sidecar.json` to remove hardcoded
+length/runtime bounds and defer to `theory-generator/SKILL.md` and
+`build_project.ts` as the single source of truth.
+
+- dcc-movie-generator and harry-potter-movie-generator sidecars (Step 5.2)
+require defining and generating a unique variants["part-<NN>"] or
+variants["chapter-<NN>"] cover on every run even when thumbnail.json already
+exists, enforced by test_dcc_movie_generator.py and
+test_harry_potter_movie_generator.py.
+
+- The movie generator sidecars run on alternating every-other-day 2:00 AM cron
+schedules: `dcc-movie-generator` uses `0 2 */2 * *` (odd days) and
+`harry-potter-movie-generator` uses `0 2 2-30/2 * *` (even days).
+
+- Added always-on rule `rules/compact-sidecars.md` enforcing schedule-free,
+one-off sidecar definitions that defer to global rules, project `AGENTS.md`,
+skills, and scripts rather than duplicating them, keeping only sidecar-specific
+deltas (scope/targets, pre-authorized actions, notify/silence criteria,
+archival).
+- Simplified all 18 scheduled/prompted `sidecars/*/sidecar.json` definitions
+(119,049 to 40,428 bytes, -66.0%) and dynamic prompt builders
+(`book_watcher.py`, `github_watcher.py`, `remind_me.py`); `memory-daemon` and
+`slack-chat` remained untouched.
+- `sidecar-auditor` dynamically discovers `sidecars/*/sidecar.json` instead of
+using a hardcoded list and flags `compact-sidecars.md` drift; anti-regression
+checks live in `tests/test_plugin.py`.

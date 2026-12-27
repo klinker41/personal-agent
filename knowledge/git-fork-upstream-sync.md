@@ -2,7 +2,7 @@
 topic: git-fork-upstream-sync
 category: knowledge
 tags: [knowledge, git-fork-upstream-sync]
-updated_at: 2026-12-25T07:04:00.579373+00:00
+updated_at: 2026-12-27T07:01:42.706412+00:00
 confidence: 0.95
 ---
 
@@ -44,3 +44,11 @@ fork-only files touched solely by removed upstream features are restored.
 - Verify upstream merges with the full Gradle suite (`ktfmtCheck`, static
 checks, compilation, unit tests, lint, and screenshot tests) before pushing, and
 only notify on failure.
+
+- After resolving modify/delete conflicts and removing newly added upstream
+files inside deleted paths, scan source files for stale references to removed
+features because git can auto-merge new hooks into unrelated files without
+raising a conflict.
+- When `:app:lintDebug` fails after an upstream merge solely due to newly merged
+upstream code or shifted signatures against `app/lint-baseline.xml`, refresh the
+lint baseline and re-run the full verification suite.

@@ -15,6 +15,8 @@ Top-level catalog mapping memory topics to structured notes.
   habits, conventions, and global guidelines.
 
 ## Projects
+- [Movie-Generator-Schedules](file:///workspace/personal-agent/projects/movie-generator-schedules.md)
+- [Hunger-Games](file:///workspace/personal-agent/projects/hunger-games.md)
 - [Model-Evaluations](file:///workspace/personal-agent/projects/model-evaluations.md)
 - [Knowledge-Base](file:///workspace/personal-agent/projects/knowledge-base.md)
 - [Inverter-Dashboard](file:///workspace/personal-agent/projects/inverter-dashboard.md)
@@ -33,6 +35,8 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Speedtest-Tracker-Servers](file:///workspace/personal-agent/knowledge/speedtest-tracker-servers.md)
+- [Mkv-Metadata-Tags](file:///workspace/personal-agent/knowledge/mkv-metadata-tags.md)
 - [Model-Thinking-Levels](file:///workspace/personal-agent/knowledge/model-thinking-levels.md)
 - [Sonarr-Custom-Formats](file:///workspace/personal-agent/knowledge/sonarr-custom-formats.md)
 - [Canvas-Chroma-Compositing](file:///workspace/personal-agent/knowledge/canvas-chroma-compositing.md)

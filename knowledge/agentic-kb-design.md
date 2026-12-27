@@ -2,7 +2,7 @@
 topic: agentic-kb-design
 category: knowledge
 tags: [knowledge, agentic-kb-design]
-updated_at: 2026-12-25T07:04:11.337643+00:00
+updated_at: 2026-12-27T07:00:45.875345+00:00
 confidence: 0.95
 ---
 
@@ -37,3 +37,8 @@ full-length recall.
 - When individual entries hit workflow content-safety prompt filters during
 batch extraction, extract and save a tasteful paraphrased analysis manually with
 verified citations to avoid gaps in the corpus.
+
+- Split LLM auditor passes into separate Fact & Canon checking (Gate 1A) and a
+Blind Skeptical Editor pass (Gate 1B) with an explicit `REJECT_PREMISE` exit
+path; bundling them causes auditors to burn rounds on micro-facts and
+rubber-stamp structurally weak or recap-heavy drafts via mechanical checklists.

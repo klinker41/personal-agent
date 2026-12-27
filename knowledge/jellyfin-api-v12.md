@@ -2,7 +2,7 @@
 topic: jellyfin-api-v12
 category: knowledge
 tags: [knowledge, jellyfin-api-v12]
-updated_at: 2026-12-22T07:32:56.768781+00:00
+updated_at: 2026-12-27T07:00:30.968245+00:00
 compacted_at: 2026-12-22T07:32:56.768781+00:00
 compacted_bullets: 15
 compacted_chars: 3253
@@ -67,3 +67,13 @@ confidence: 0.95
 - Confirm `Probe Provider` errors on MKV files by running `ffprobe` inside the
   `jellyfin` container; genuinely corrupt files may start with `0x00` bytes
   and fail EBML header parsing with `Invalid data found when processing input`.
+
+- For unmatched `Video` items without `.nfo` sidecar files, Jellyfin's
+`FFProbeVideoInfo` / `ProbeResultNormalizer` reads embedded MKV container tags
+directly via `ffprobe` (`SYNOPSIS`/`DESCRIPTION` -> `Overview`,
+`DATE_RELEASED`/`DATE`/`creation_time` -> `PremiereDate`/`year`, `GENRE` ->
+`Genres`).
+- In Jellyfin 12.4, triggering a metadata refresh with
+`replace_all_metadata: true` clears fields extracted by `ProbeProvider` when no
+`.nfo` file is present; use `replace_all_metadata: false` for non-destructive
+refreshes of embedded MKV metadata.

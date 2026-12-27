@@ -2,7 +2,7 @@
 topic: gemini-speech-generation
 category: knowledge
 tags: [knowledge, gemini-speech-generation]
-updated_at: 2026-12-26T07:36:13.021541+00:00
+updated_at: 2026-12-27T07:01:30.791442+00:00
 compacted_at: 2026-12-26T07:36:13.021541+00:00
 compacted_bullets: 14
 compacted_chars: 3546
@@ -73,3 +73,12 @@ confidence: 0.95
 - **Prosody Artifacts**: Intense acting or prosody directions can cause long
   dramatic pauses or heavily aspirated/swallowed initial consonants that sound
   like dropped or censored words on playback.
+
+- Gemini API HTTP `429` (`too_many_requests`) with "temporarily rate-limited to
+prevent exceeding its monthly spending cap" indicates an upstream project
+spending cap rather than a transient RPM limit; restarting service containers
+will not clear it.
+- During long batch TTS runs, voice lookup can return HTTP `404` (`not_found`:
+"The voice was not found or the caller does not have permission to access it."),
+and audio QA can reject attempts as unintelligible or truncated and trigger a
+retry.

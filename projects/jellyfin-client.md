@@ -2,7 +2,7 @@
 topic: jellyfin-client
 category: project
 tags: [project, jellyfin-client]
-updated_at: 2026-12-26T07:02:25.972236+00:00
+updated_at: 2026-12-27T07:01:42.704255+00:00
 compacted_at: 2026-12-25T07:33:15.524329+00:00
 compacted_bullets: 31
 compacted_chars: 24879
@@ -421,3 +421,17 @@ retain .filter { it.items.isNotEmpty() } at the end.
 - Robolectric tests that do not need the full app should set @Config(application
 = Application::class, sdk = [35]) to avoid booting AfinityApplication and racing
 on androidDevice().
+
+- Upstream merges from `MakD/AFinity` must discard removed-feature paths and
+Weblate `values-*` folders, delete newly added upstream files inside removed
+paths (such as `data/repository/calendar/*` and `ui/favorites/chips/*`), and
+strip cleanly auto-merged calendar references from `ForgetUserUseCase.kt`,
+`AfinityApplication.kt`, `CacheMaintenance.kt`, and
+`ServerManagementViewModel.kt`.
+- Fork customizations preserved across merges include `app.name=Jellyfin` and
+omitting `homebutton.*` in `gradle.properties`, keeping `Jellyfin` branding in
+`tv_other_music_allow_message`, and keeping `SurprisePicker.kt` Jellyfin-only.
+- The full Gradle verification suite consists of `ktfmtCheck`,
+`checkCancellationRethrow`, `checkItemProjection`, `compileDebugKotlin`,
+`testDebugUnitTest`, `:app:lintDebug`, and
+`:app:testDebugScreenshotTestDefaultTestSuite`.

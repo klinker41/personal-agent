@@ -2,7 +2,7 @@
 topic: homelab-stacks
 category: projects
 tags: [komodo, gitops, docker, stacks, homelab]
-updated_at: 2026-12-26T07:35:12.347177+00:00
+updated_at: 2026-12-27T07:01:16.046158+00:00
 compacted_at: 2026-12-26T07:35:12.347177+00:00
 compacted_bullets: 59
 compacted_chars: 21219
@@ -353,3 +353,26 @@ confidence: 1.0
   (`/mnt/ssd-pool/downloads`, `/boot/config/shares/downloads.cfg`). Associated
   NPM routes, Uptime Kuma monitors, and host dirs removed for retired `*-files`
   and `aibox-gaming`.
+
+- `stacks/unraid-nas/dashboard/compose.yaml` (`speedtest-tracker`) sets
+`SPEEDTEST_SERVERS=73328,52125,24079` (Fort Collins Connexion, Loveland Pulse,
+ALLO - Denver) with no `SPEEDTEST_BLOCKED_SERVERS` entry; enforced by
+`test_nas_dashboard_speedtest_tracker_servers` in `tests/test_stacks.py`.
+- On `unraid-nas` (Core Ultra 7 265K, Aquantia AQC113 `eth1` at `10000Mb/s` Full
+on PCIe 4.0 x1, BBR enabled), ISP Town of Estes Park (Trailblazer Broadband)
+server `28600` averaged 3.41 Gbps DL / 4.01 Gbps UL across 120 of 123 runs,
+whereas `73328` (Fort Collins Connexion) reached 7.98 Gbps DL / 9.04 Gbps UL at
+1.92 ms ping.
+- `unraid-seedbox` (`192.168.1.46`) runs `qbittorrent-private` with
+`up_rate_limit: 0`, which can consume ~2.6–3.0 Gbps of shared WAN upload
+headroom during scheduled speedtests.
+
+- On `unraid-seedbox` (`192.168.1.46`), `qbittorrent-private` (v5.2.4,
+libtorrent 2.0.15, `.fastresume` `file-version: 1`) and public `qbittorrent`
+(v5.3.1, libtorrent 2.1.2, `file-version: 2`) both use file-based `BT_backup`
+(not SQLite), run as `1000:1000`, mount `/mnt/user/torrent` to `/data`, and map
+the `autobrr` category to `/data/completed`.
+- NAS Jellyfin featurettes for Pokémon Horizons live at
+`/mnt/user/media/TV/Pokemon/Horizons
+(JPN)/Featurettes/` with ownership `1000:100` (`jklinker:users`) and mode `664
+`.
