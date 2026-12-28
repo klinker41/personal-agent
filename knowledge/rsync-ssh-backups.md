@@ -2,7 +2,7 @@
 topic: rsync-ssh-backups
 category: knowledge
 tags: [knowledge, rsync-ssh-backups]
-updated_at: 2026-12-21T07:03:33.266498+00:00
+updated_at: 2026-12-28T07:01:11.403076+00:00
 confidence: 0.95
 ---
 
@@ -26,3 +26,10 @@ WireGuard network namespace.
 - Migrated rsync-backup from sshpass with StrictHostKeyChecking=no to Ed25519
 keys (/tmp/ssh/id_ed25519) with BatchMode=yes, StrictHostKeyChecking=yes, and
 UserKnownHostsFile=/tmp/ssh/known_hosts.
+
+- In Docker Compose shell scripts, forward optional trailing `rsync` flags
+through a 3-arg helper function using `shift 3` and `"$$@"` (escaping `$` for
+Compose variable interpolation).
+- Gate host `.last_pull` sentinel writes on an `OK=1` flag spanning all
+sub-targets and add matching source-directory guards on the push side so partial
+pulls fail loudly rather than pushing incomplete snapshots.

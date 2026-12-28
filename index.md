@@ -35,6 +35,7 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Torrent-Cross-Seeding](file:///workspace/personal-agent/knowledge/torrent-cross-seeding.md)
 - [Speedtest-Tracker-Servers](file:///workspace/personal-agent/knowledge/speedtest-tracker-servers.md)
 - [Mkv-Metadata-Tags](file:///workspace/personal-agent/knowledge/mkv-metadata-tags.md)
 - [Model-Thinking-Levels](file:///workspace/personal-agent/knowledge/model-thinking-levels.md)

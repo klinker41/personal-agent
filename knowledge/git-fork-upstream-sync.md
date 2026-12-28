@@ -2,7 +2,7 @@
 topic: git-fork-upstream-sync
 category: knowledge
 tags: [knowledge, git-fork-upstream-sync]
-updated_at: 2026-12-27T07:01:42.706412+00:00
+updated_at: 2026-12-28T07:00:42.021905+00:00
 confidence: 0.95
 ---
 
@@ -52,3 +52,7 @@ raising a conflict.
 - When `:app:lintDebug` fails after an upstream merge solely due to newly merged
 upstream code or shifted signatures against `app/lint-baseline.xml`, refresh the
 lint baseline and re-run the full verification suite.
+
+- During fork upstream sync reviews, prefer keeping minor upstream quirks
+verbatim in retained code (rather than refactoring them) to preserve clean
+future merges.

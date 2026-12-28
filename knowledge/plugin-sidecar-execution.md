@@ -2,7 +2,7 @@
 topic: plugin-sidecar-execution
 category: knowledge
 tags: [knowledge, sidecar, python, uv, pip, pep668]
-updated_at: 2026-12-27T07:32:43.010879+00:00
+updated_at: 2026-12-28T07:01:23.355086+00:00
 compacted_at: 2026-12-27T07:32:43.010879+00:00
 compacted_bullets: 15
 compacted_chars: 5173
@@ -93,3 +93,8 @@ confidence: 0.95
   for rollback if post-merge checks fail.
 - **Multiline Commits**: Use multiple `-m` flags rather than `\n` escapes for
   multiline `git commit` messages in agent prompts or bash snippets.
+
+- Zero-agent no-op polling sidecars backed by cheap local/LAN HTTP APIs (such as
+Jellyfin or Radarr/Sonarr) consume 0 LLM tokens and avoid disk spin-up when
+idle, making frequent cron schedules practical; avoid increasing cadence for
+checks like backup verification that spin up HDDs.

@@ -2,7 +2,7 @@
 topic: animation-generator
 category: project
 tags: [project, animation-generator]
-updated_at: 2026-12-27T07:31:38.110108+00:00
+updated_at: 2026-12-28T07:01:37.886562+00:00
 compacted_at: 2026-12-27T07:31:38.110108+00:00
 compacted_bullets: 58
 compacted_chars: 24078
@@ -395,3 +395,23 @@ confidence: 0.95
 - **Procedural Three.js primitives** (`Sphere`/`Cylinder`/`CapsuleGeometry`):
   looked toy-like; prefer `canvas-webgl-2d` for character-driven narrative
   scenes.
+
+- Full `bun test` runs can trigger transient 5000ms timeout failures in
+`tests/dcc-floor-3.test.ts` due to contention; re-running
+`tests/dcc-floor-3.test.ts` independently passes.
+- In `projects/prisoner-of-azkaban`, `buckbeak.ts` supports
+`stridePhase`/`walkAmount` for smooth stepping, `hospital-wing.ts` supports a
+`golden_afternoon` variant, and `walden-macnair.ts` uses
+`'cold' | 'smirk' | 'grim'` expressions.
+
+- Corpus-audited theory videos live under
+projects/theories/<YYYY-MM-DD>-<corpus>-<slug>/ with script artifacts in
+script/, gate reports in audit/ (gate-2-concept.md through gate-5-final.md), and
+published relative symlinks in movies/Theories/ followed by a Jellyfin scan.
+- Re-running build_project.ts init to apply a new mural seed resets scene script
+edits, so manual TTS line-split fixes (e.g. preventing splits on abbreviations
+like 'St. Mungo's') must be restored afterward before re-rendering.
+
+- Owl Post Again).
+
+- Floor 4 (dcc-floor-4) progressed through Parts 9–12, reaching 12/14 complete.

@@ -2,7 +2,7 @@
 topic: basalt-container-config
 category: knowledge
 tags: [knowledge, basalt-container-config]
-updated_at: 2026-12-26T07:36:03.857900+00:00
+updated_at: 2026-12-28T07:01:11.401872+00:00
 compacted_at: 2026-12-26T07:36:03.857900+00:00
 compacted_bullets: 40
 compacted_chars: 8213
@@ -149,3 +149,8 @@ confidence: 0.95
   memory` / `no VRAM for an 8-bit copy`). Back-to-back runs on the 70 W SFF GPU
   show ~3-5.5% heat-soak drift (~35 C -> ~62.7-66 C); use thermally matched A/B
   runs.
+
+- On `unraid-aibox`, Basalt configs and state (`basalt_config*.json`, totals
+JSONs, `learned*.prof`, ~248 KB) live under `/mnt/u2-pool/ai/basalt/data/`;
+exclude `conversation-cache*`, `.cache/`, and `.nv/` when backing up, and keep
+`/mnt/u2-pool/ai/basalt/models` out of config backups.
