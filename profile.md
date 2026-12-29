@@ -2,10 +2,10 @@
 topic: profile
 category: identity
 tags: [user, preferences, conventions]
-updated_at: 2026-12-27T07:30:16.158551+00:00
-compacted_at: 2026-12-27T07:30:16.158551+00:00
+updated_at: 2026-12-29T07:30:58.833015+00:00
+compacted_at: 2026-12-29T07:30:58.833015+00:00
 compacted_bullets: 15
-compacted_chars: 6026
+compacted_chars: 6046
 confidence: 1.0
 ---
 
@@ -16,31 +16,35 @@ confidence: 1.0
   annotations and strict TypeScript.
 - **UX & Visual Design:** Prefer opinionated, streamlined UX over extensive
   settings in personal apps. Favor organic, spontaneous layouts (semi-random
-  walk with soft breathing-room overlaps forming a subtle shape on zoom-out)
-  over rigid grids, circles, or redundant captions/arrows/prefixes. Fold
-  abliterated/adapter model variants as thinking-level options under the base
-  model rather than separate top-level picker entries.
+  walk with soft overlaps forming a subtle shape on zoom-out) over rigid grids,
+  circles, or redundant captions/arrows/prefixes. Fold abliterated/adapter model
+  variants as thinking-level options under the base model rather than top-level
+  picker entries.
 - **Architecture & Dependencies:** Prefer simple, self-contained code and
   shared utilities over unnecessary dependencies. For homelab media generators,
   favor single-container Bun/Hono or Node.js services with filesystem JSON
-  storage and in-process queues over multi-container
-  Python/PostgreSQL/Redis/Celery stacks. Prefer stock Alpine sidecars with
-  inline scripts over custom Docker Hub images when feasible. Migrate client
-  code for breaking API changes immediately during dependency updates to stay
-  close to head, notifying when code changes are required.
-- **Configuration & Remediation:** Define app and model defaults in code (e.g.,
-  `models.ts`) rather than Dockerfiles. Fix underlying data and permissions on
-  disk instead of adding permissive fallbacks or compatibility workarounds.
-- **Model Tiering & Agent Efficiency:** Right-size recurring sidecars and
+  storage and in-process queues over Python/PostgreSQL/Redis/Celery stacks.
+  Prefer stock Alpine sidecars with inline scripts over custom Docker Hub
+  images. Migrate client code immediately for breaking API updates to stay
+  close to head, noting when code changes are required.
+- **Configuration & Remediation:** Define app and model defaults in code
+  (e.g., `models.ts`) rather than Dockerfiles. Fix underlying data and
+  permissions on disk instead of adding permissive fallbacks or workarounds.
+- **Agent Efficiency & Optimization:** Right-size recurring sidecars and
   workflows (`flash_lite` for routine homelab/media cleanup, `flash` for
-  interactive Slack chat, host updates, and parallel extraction workers, `pro`
-  for code reviews and weekly meta-audits). Handle deterministic tasks in
-  Python pre-filters without spawning LLM turns.
-- **Media & Animation Workflow:** Draft-and-refine generation: create rapid
-  360p drafts, refine prompts/shots, then upscale the final output. Maintain a
-  high quality bar for animation; keep experimental polish isolated from shared
-  skills and production pipelines when pausing an unsatisfactory pass.
-- **Android & Mobile:** Uses a Pixel 11 Pro Fold for daily use and testing,
+  Slack chat, host updates, and parallel extraction, `pro` for code reviews and
+  weekly meta-audits). Handle deterministic tasks in Python pre-filters without
+  LLM turns. Prefer incremental, automated hill climbing (1 change per run)
+  over large manual audit batches, separating friction/token optimizations from
+  creative/visual quality passes.
+- **Media & Animation Workflow:** Draft at 360p, refine prompts/shots, then
+  upscale final output; skip full movie re-stitching until all parts are
+  generated. Use brisk pacing (walks, movements, speech, pauses) with speech
+  rates roughly equalized across the cast. Apply pipeline/visual upgrades
+  forward only (no re-rendering completed movies), preserving legacy character
+  appearances if old scenes are re-rendered. Maintain a high quality bar and
+  isolate experimental polish from shared skills and production pipelines.
+- **Android & Mobile:** Daily-drives and tests on a Pixel 11 Pro Fold,
   prioritizing UI/scroll performance folded and unfolded. Distributes custom or
   forked Android apps via Google Play Store internal testing rather than
   sideloading APKs or Obtainium.
@@ -48,25 +52,24 @@ confidence: 1.0
 ## Communication & Operational Style
 - **Response Style:** Concise, direct, and action-oriented with transparent
   rationales.
-- **Slack Conventions:** Centralized notification hub for self-hosted services
-  and agent alerts. Post bot DM replies inline at top level instead of
-  threads. Keep scheduled maintenance sidecars and homelab tasks silent on
-  clean green runs; alert only on actionable problems, failures, or blockers.
-- **Autonomous Remediation:** Perform non-destructive remediation immediately
-  during automated homelab alert investigations (restarting containers/stacks
-  or fixing issues via MCP/SSH); ask confirmation only for destructive actions.
+- **Slack Conventions:** Central notification hub for self-hosted services and
+  agent alerts. Post bot DM replies inline at top level (not threads). Keep
+  scheduled maintenance sidecars and homelab tasks silent on green runs; alert
+  only on actionable issues, failures, or blockers.
+- **Autonomous Remediation:** Perform non-destructive fixes immediately during
+  automated homelab alert investigations (restarting containers/stacks or
+  fixing issues via MCP/SSH); ask confirmation only for destructive actions.
 
 ## Homelab Infrastructure
-- **Unraid Hosts & Network:** Three Unraid OS servers: `unraid-nas`
+- **Unraid Hosts & Network:** Three Unraid servers: `unraid-nas`
   (`192.168.1.95`, Core Ultra 7 265K [8P/12E, 20T, LGA 1851], MSI B860M GAMING
   PLUS WIFI [4 DIMM slots], 2x48 GB Crucial DDR5-5600 2R [96 GB], ZFS ARC
   capped at ~20 GiB after crashes at 32 GB under Jenkins builds; hosts
   Jenkins/Immich/Jellyfin), `unraid-seedbox`, and `unraid-aibox`. Has 10G fiber
-  internet; onboard 10GbE on the AI inference host is helpful for infrequent
-  model downloads rather than strictly required. Uses `PUID=99`, `PGID=100`
-  (`nobody:users`), Docker Hub user `jklinker`, and workspaces under
-  `/mnt/user/home/jklinker/Coding`. Strict Docker/Gradle memory caps are
-  unnecessary on `unraid-nas`. Paths: persistent configs/init scripts in
+  internet (onboard 10GbE on the AI host is nice-to-have, not required). Uses
+  `PUID=99`, `PGID=100` (`nobody:users`), Docker Hub user `jklinker`, and
+  workspaces under `/mnt/user/home/jklinker/Coding`. Strict Docker/Gradle
+  memory caps are unnecessary on `unraid-nas`. Paths: configs/init scripts in
   `/mnt/user/docker/<service>`, large build caches/data/logs in
   `/mnt/user/build/<service>`, gaming ROMs in `/mnt/user/gaming/library/roms`,
   and EPUB books in `/mnt/user/media/Books` (fetched via SSH for ingestion).
@@ -76,26 +79,23 @@ confidence: 1.0
   ATX Power Management HAT), managed via Komodo v2 (`komodo-core` on
   `unraid-nas`, `komodo-periphery` agents) and Ansible Semaphore
   (`semaphore-estes`, `semaphore-boulder`). Jenkins runs on `unraid-nas` with
-  UI-configured jobs (no Jenkinsfiles) and Slack Notification failure alerts.
+  UI-configured jobs (no Jenkinsfiles) and Slack failure alerts.
 - **Security & Access:** Prefer container-dedicated SSH keys and host SSH
-  over mounting host credentials or `/var/run/docker.sock`. Intentionally denies
-  inbound HTTP (removed UniFi port 80 -> 81 forward on Cabin WAN) for
-  HTTPS-only external access. Uses Homepage dashboard across devices with
-  password auth rather than restricting it solely behind VPN.
+  over mounting host credentials or `/var/run/docker.sock`. Denies inbound
+  HTTP (removed UniFi port 80 -> 81 forward on Cabin WAN) for HTTPS-only
+  external access. Exposes Homepage dashboard across devices with password auth
+  rather than VPN-only.
 - **Media, Sensors & Display:** Runs Jellyfin 12, Sonarr, Radarr, qBittorrent,
-  and Tdarr. Prefers all video metadata (summary, publish date, genres,
-  chapters, cover art, subtitles, audio language) embedded inside single-file
-  MKV containers rather than `.nfo` sidecars. Prefers clean Jellyfin logs over
-  low-value MKV chapter markers (approves stripping problematic chapter metadata
-  in-place). Monitors Emporia Vue energy, Airthings air quality/radon (Estes
-  and Boulder), Tesla solar/Powerwall via Teslemetry, and a Growatt SPF 3500
-  inverter (Lithium mode, USB serial Modbus RTU at `/dev/ttyUSB0` on
-  `unraid-nas`). Shows homelab status on a TRMNL 800x480 e-ink display
-  refreshed every 15 minutes.
+  and Tdarr. Embeds all video metadata (summary, publish date, genres,
+  chapters, cover art, subtitles, audio language) in single-file MKV containers
+  rather than `.nfo` sidecars; approves stripping low-value MKV chapters
+  in-place for clean Jellyfin logs. Monitors Emporia Vue energy, Airthings air
+  quality/radon (Estes and Boulder), Tesla solar/Powerwall via Teslemetry, and
+  a Growatt SPF 3500 inverter (Lithium mode, Modbus RTU at `/dev/ttyUSB0` on
+  `unraid-nas`). Shows status on a TRMNL 800x480 e-ink display (15m refresh).
 - **Google TV Streamer:** Boulder Ethernet at `192.168.1.22` (ADB TCP 5555),
   reachable remotely via ADB over the `gluetun-home` WireGuard tunnel
-  (`semaphore-boulder`) on `unraid-nas` (`127.0.0.1:15555`) for Android TV
-  profiling. Uses Jellyfin (`xyz.klinker.jellyfin`) as default TV Home launcher
-  alongside YouTube (`com.google.android.youtube.tv`) and Netflix
-  (`com.netflix.ninja`); prefers disabling unused stock bloatware for
-  performance.
+  (`semaphore-boulder`) on `unraid-nas` (`127.0.0.1:15555`) for profiling.
+  Uses Jellyfin (`xyz.klinker.jellyfin`) as default TV Home launcher alongside
+  YouTube (`com.google.android.youtube.tv`) and Netflix (`com.netflix.ninja`);
+  prefers disabling unused stock bloatware for performance.

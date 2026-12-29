@@ -2,10 +2,10 @@
 topic: plugin-sidecar-execution
 category: knowledge
 tags: [knowledge, sidecar, python, uv, pip, pep668]
-updated_at: 2026-12-28T07:01:23.355086+00:00
-compacted_at: 2026-12-27T07:32:43.010879+00:00
-compacted_bullets: 15
-compacted_chars: 5173
+updated_at: 2026-12-29T07:32:46.665694+00:00
+compacted_at: 2026-12-29T07:32:46.665694+00:00
+compacted_bullets: 16
+compacted_chars: 5807
 confidence: 0.95
 ---
 
@@ -52,17 +52,22 @@ confidence: 0.95
 - **One-Shot Cleanup**: Self-deleting one-shot sidecars must remove both
   `~/.gemini/config/sidecars/<name>` and any `config.json` entry inside a
   `finally` block.
-- **Direct Scripts & Prefiltering**: Run scripts directly (e.g., `python3`,
+- **Direct Scripts & Polling Cadence**: Run scripts directly (e.g., `python3`,
   `sidecar_prefilter.py`) via `sidecar-manager.js` instead of
-  `agentapi new-conversation` to consume zero LLM quota on idle polls,
-  short-circuit no-ops, and execute deterministic maintenance (e.g., pruning
+  `agentapi new-conversation` to spend zero LLM tokens on idle polls,
+  short-circuit no-ops, and run deterministic maintenance (e.g., pruning
   dangling containers via MCP) locally, calling
-  `api_bridge.new_conversation(...)` only on actionable events.
+  `api_bridge.new_conversation(...)` only on actionable events. Frequent crons
+  are practical for cheap local/LAN HTTP API polls (e.g., Jellyfin,
+  Radarr/Sonarr) that avoid disk spin-up when idle; keep cadence low for
+  HDD-spinning checks (e.g., backup verification).
 - **Headless Runs & Prompts**: `agentapi new-conversation` requires
   `sidecars.<sidecar-id>.projectId` in `~/.gemini/config/config.json` (else
   `rpc error: project_id is required when providing project_env_config`). Defer
   prompt details to invoked skills, scripts, and project `AGENTS.md` files so
-  changes apply without editing `sidecar.json`.
+  changes apply without editing `sidecar.json`. In generator sidecars, defer
+  `self-review-commit` until final Gate 2 verification returns all PASS to
+  avoid premature review churn.
 - **Model Selection & Testing**: Prefer explicit sidecar metadata `model` over
   `ANTIGRAVITY_DEFAULT_MODEL`. `--model=<flash_lite|flash|pro>` scopes only to
   the CLI call, leaving persisted UI `Model Selection` as `None` (later web UI
@@ -77,6 +82,10 @@ confidence: 0.95
   runtime tool-schema level with `mainAgent: true`, `subagent: false`, and
   `tools: [read_file]` in profile markdown, stripping shell, file-mutation, MCP,
   and subagent/workflow tools.
+- **Pipeline Hill Climbing**: Pair a zero-token transcript scorecard extractor
+  (parsing parent and linked subagent `transcript.jsonl` files) with a
+  proposal-only optimizer sidecar that checks recent repo commits before
+  proposing at most 1 friction + 1 quality/shift-left change per run.
 - **Slack Continuity & Archiving**: Leave scheduled `agentapi` conversations
   unarchived and post
   `https://antigravity.klinker-cabin.computer/c/<conversation_id>` to Slack so
@@ -93,8 +102,3 @@ confidence: 0.95
   for rollback if post-merge checks fail.
 - **Multiline Commits**: Use multiple `-m` flags rather than `\n` escapes for
   multiline `git commit` messages in agent prompts or bash snippets.
-
-- Zero-agent no-op polling sidecars backed by cheap local/LAN HTTP APIs (such as
-Jellyfin or Radarr/Sonarr) consume 0 LLM tokens and avoid disk spin-up when
-idle, making frequent cron schedules practical; avoid increasing cadence for
-checks like backup verification that spin up HDDs.

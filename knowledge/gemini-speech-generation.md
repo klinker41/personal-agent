@@ -2,10 +2,10 @@
 topic: gemini-speech-generation
 category: knowledge
 tags: [knowledge, gemini-speech-generation]
-updated_at: 2026-12-27T07:01:30.791442+00:00
-compacted_at: 2026-12-26T07:36:13.021541+00:00
-compacted_bullets: 14
-compacted_chars: 3546
+updated_at: 2026-12-29T07:32:25.319808+00:00
+compacted_at: 2026-12-29T07:32:25.319808+00:00
+compacted_bullets: 17
+compacted_chars: 4731
 confidence: 0.95
 ---
 
@@ -13,72 +13,78 @@ confidence: 0.95
 
 ## Endpoints & Audio Format
 
-- **Interactions API (`POST /v1beta/interactions`)**: Supports speech generation
-  via `response_format: { type: 'audio' }` with optional `speech_metadata` style
-  annotations. Audio returns base64-encoded in the last model output step
-  content as 24kHz 16-bit mono WAV or headerless little-endian L16 PCM
-  (`audio/l16`).
+- **Interactions API (`POST /v1beta/interactions`)**: Generates speech via
+  `response_format: { type: 'audio' }` with optional `speech_metadata` style
+  annotations. Returns base64 audio in the last model output step as 24kHz
+  16-bit mono WAV or headerless little-endian L16 PCM (`audio/l16`).
+- **No Chaining**: `previous_interaction_id` chaining is unsupported for
+  audio-out turns on `gemini-3.8-flash-tts` (returns HTTP 400: "Audio input
+  modality is not enabled for this model").
 - **Browser Playback**: Wrap raw PCM in-memory with standard RIFF/WAVE headers
   for direct HTML5 `<audio>` playback without spawning FFmpeg.
-- **Voice Design (`POST /v1beta/voices`)**: Creates custom synthetic voices via
+- **Voice Design (`POST /v1beta/voices`)**: Creates custom voices via
   `{ store: true, voice: { model, type: 'prompted', prompted: { input:
-  description } } }`, returning a `voice_id` and base64 sample audio.
+  description } } }`, returning a `voice_id` and base64 `sample_audio`.
 - **Voice Listing (`GET /v1beta/voices`)**: Lists available voices (including
-  custom `prompted` voices) and supports offline cataloging via `page_size=100`
-  with `page_token`/`next_page_token` (or `nextPageToken`) pagination.
+  custom `prompted` ones); supports offline cataloging via `page_size=100` with
+  `page_token`/`next_page_token` (or `nextPageToken`) pagination.
 
-## Voices, Quota & Casting
+## Voices, Quotas & Errors
 
 - **Prebuilt Catalog**: ~2,150 voices—30 classic names (e.g., Aoede, Umbriel,
   Puck, Charon, Kore, Fenrir, Zephyr) plus ~2,120 extended IDs matching
-  `^[a-z0-9]+(?:-[a-z0-9]+)+$` (e.g., `en-gb-advisor-10`, `en-us-arlo`). They
-  consume 0 quota slots and never expire.
-- **Custom Voice Quota & Cleanup**: Enforces a hard cap of 200 custom designed
-  voices per GCP project. Creating beyond the cap returns HTTP 429
-  `RESOURCE_EXHAUSTED` (`'Project has reached the maximum number of voices
-  (200)'`) until unused voices are deleted via `VoicesService.DeleteVoice`
-  (`DELETE`, returns HTTP 200).
-- **Missing Voices**: Deleted or inaccessible `voice_...` IDs return HTTP 404
-  (`not_found`: `"The voice was not found or the caller does not have
-  permission to access it."`). Fail fast instead of retrying the missing
-  `voice_id`, and trigger regeneration from the base prompt.
+  `^[a-z0-9]+(?:-[a-z0-9]+)+$` (e.g., `en-gb-advisor-10`, `en-us-arlo`). Use 0
+  quota slots and never expire.
+- **Custom Voice Quota (HTTP 429)**: Hard cap of 200 designed voices per GCP
+  project. Exceeding it returns `RESOURCE_EXHAUSTED` (`'Project has reached the
+  maximum number of voices (200)'`) until unused voices are deleted via
+  `VoicesService.DeleteVoice` (`DELETE`, HTTP 200).
+- **Spending Cap (HTTP 429)**: `too_many_requests` mentioning "temporarily
+  rate-limited to prevent exceeding its monthly spending cap" is an upstream
+  project cap, not a transient RPM limit; container restarts will not clear it.
+- **Missing Voices (HTTP 404)**: Deleted, inaccessible, or intermittently
+  missing `voice_...` IDs (including during long batch runs) return `not_found`
+  (`"The voice was not found or the caller does not have permission to access
+  it."`). Fail fast instead of retrying the `voice_id`, and regenerate from the
+  base prompt.
 - **Multi-Speaker Casting & Fallback**: Track speaker profiles and prioritize
-  unused prebuilt voices for vocal diversity. When falling back to prebuilt
-  voices on quota exhaustion, verify gender/character fit (e.g., `Charon` over
-  `Zephyr` for male speakers).
+  unused prebuilt voices for diversity. On quota-exhaustion fallback, verify
+  gender/character fit (e.g., `Charon` over `Zephyr` for male speakers).
 
 ## Style Prompting & Voice Consistency
 
-- **Concise `speech_metadata.style` (`gemini-3.8-flash-tts`)**: Long
-  director-note strings are the primary cause of voice drift, even with a fixed
-  designed `voice_id`. Keep style prompts to 0–5 words of pure vocal-delivery
-  cues (omit visual blocking, character names, and trait overrides). Dramatic
-  cues work fine if kept short and delivery-focused.
-- **No Persona Prepending**: Do not prepend a `default_style` persona onto
-  designed voices; repeating persona or voice traits across turns increases
-  drift.
-- **Accent Anchoring**: Explicitly anchor non-US accents (e.g.,
-  `"British, ..."` for `en-GB` voices) on quiet, frightened, emotional, or
-  urgent lines to prevent drift back to General American.
-- **Deep/Baritone Register**: Avoid high-pitch trigger words (`shouting`,
-  `yell`, `roaring`, `startled`) that cause octave-jumping; substitute
-  low-register cues such as `fierce, urgent`, `desperate, urgent`, or
-  `furious, gravelly`.
+- **Concise Delivery Cues (`gemini-3.8-flash-tts`)**: Long director-note strings
+  are the primary cause of voice drift, even with a fixed `voice_id`. Keep
+  `speech_metadata.style` to 0–5 words of pure vocal-delivery cues; omit visual
+  blocking, character names, trait overrides, and full `default_style` persona
+  prepends.
+- **Pitch Breaks on Intense Lines**: Baseline voice stability is strong
+  (100–121 Hz median, p90/p10 = 1.21x), but intense cues (`fierce`, `urgent`,
+  `desperate`, `commanding`) plus `!` or ALL-CAPS push deep voices (70–95 Hz)
+  an octave+ higher (>=150 Hz) on 24%–45% of lines vs 0%–1.1% calm. Avoid
+  high-pitch triggers (`shouting`, `yell`, `roaring`, `startled`); substitute
+  low-register cues (`fierce, urgent`, `desperate, urgent`, `furious,
+  gravelly`).
+- **Anchoring & Retry QA**: Prepend a brief per-speaker `style_anchor` (vocal
+  register and/or accent, e.g., `"British, ..."` for `en-GB` on quiet,
+  emotional, or urgent lines to prevent General American drift). Detect
+  acoustic outliers against the voice's API `sample_audio` baseline and
+  auto-retry (softening punctuation/ALL-CAPS on retry 2) to eliminate octave
+  jumps and restore accents without altering subtitles.
+- **Temperature**: Lowering temperature alone (e.g., 0.4) does not prevent
+  voice breaks on unanchored intense styles and stretches audio duration by
+  ~20%. Keep default temperature globally; allow per-profile overrides only as
+  needed.
 
-## Safety & Audio Artifacts
+## Safety, Artifacts & Post-Processing
 
 - **No Selective Censoring (`gemini-3.8-flash-tts`)**: Never blanks, bleeps, or
-  mutes profanity; hitting a safety boundary rejects the entire request
-  outright.
-- **Prosody Artifacts**: Intense acting or prosody directions can cause long
-  dramatic pauses or heavily aspirated/swallowed initial consonants that sound
-  like dropped or censored words on playback.
-
-- Gemini API HTTP `429` (`too_many_requests`) with "temporarily rate-limited to
-prevent exceeding its monthly spending cap" indicates an upstream project
-spending cap rather than a transient RPM limit; restarting service containers
-will not clear it.
-- During long batch TTS runs, voice lookup can return HTTP `404` (`not_found`:
-"The voice was not found or the caller does not have permission to access it."),
-and audio QA can reject attempts as unintelligible or truncated and trigger a
-retry.
+  mutes profanity; hitting a safety boundary rejects the entire request.
+- **Prosody Artifacts & QA**: Intense acting directions can cause long dramatic
+  pauses or aspirated/swallowed initial consonants that sound like dropped or
+  censored words; audio QA may reject attempts as unintelligible or truncated
+  and trigger a retry.
+- **Offline Pacing Equalization**: Pitch-preserving `ffmpeg` `atempo`,
+  non-destructive internal pause compression, and adaptive per-line
+  `target_wps` equalization (e.g., `target_wps: 2.85`, cap `1.28`) align
+  slower character voices with the cast without re-synthesizing TTS audio.

@@ -2,7 +2,7 @@
 topic: jellyfin-api-v12
 category: knowledge
 tags: [knowledge, jellyfin-api-v12]
-updated_at: 2026-12-28T07:34:16.395525+00:00
+updated_at: 2026-12-29T07:01:38.934574+00:00
 compacted_at: 2026-12-28T07:34:16.395525+00:00
 compacted_bullets: 15
 compacted_chars: 3891
@@ -78,3 +78,7 @@ confidence: 0.95
 - Confirm `Probe Provider` MKV errors by running `ffprobe` inside the
   `jellyfin` container; corrupt files may start with `0x00` bytes and fail
   EBML parsing with `Invalid data found when processing input`.
+
+- `LimitedConcurrencyLibraryScheduler: Error while performing a library
+operation` in Jellyfin 12.4.0 logs (`/config/log/`) can be a benign `System.OperationCanceledException` triggered when a `Scan
+Media Library` task is cancelled and immediately resumed.

@@ -2,7 +2,7 @@
 topic: llm-context-limits
 category: knowledge
 tags: [knowledge, llm-context-limits]
-updated_at: 2026-12-25T07:02:52.248101+00:00
+updated_at: 2026-12-29T07:01:24.813701+00:00
 confidence: 0.95
 ---
 
@@ -19,3 +19,8 @@ for active runtime context_length (matching :latest aliases and forwarding auth
 headers), and only if /api/ps returns an Ollama { models: [...] } payload, fall
 back to POST /api/show (bounded concurrency/cap) for Modelfile num_ctx,
 details.context_length, or non-vision model_info.*.context_length.
+
+- Waiting 30-50+ minutes inside an agent turn for long renders expires the
+prompt cache, forcing the final commit step to resend ~400k fresh input tokens
+(~30% of run cost). Move long post-QA render/stitch jobs into an external script
+run after the agent commits.

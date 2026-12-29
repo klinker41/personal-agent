@@ -2,7 +2,7 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-28T07:31:40.970688+00:00
+updated_at: 2026-12-29T07:01:12.681425+00:00
 compacted_at: 2026-12-28T07:31:40.970688+00:00
 compacted_bullets: 44
 compacted_chars: 17811
@@ -297,3 +297,19 @@ Decisions
   frozen pre-mutation/failure snapshots (incl. all four `flash` pre-filters),
   logs to `evals/results/shadow_runs.jsonl`, and grades via
   `python3 evals/shadow.py report --grade --days 7`.
+
+- Added zero-token scorecard extractor utils/animation_scorecard.py to parse
+parent and linked subagent transcript.jsonl files for tokens, steps, turns,
+tokens/scene, error classes, ad-hoc Python calls, redundant vs. multi-chunk file
+reads, Gate 1/2 rounds and FAIL snippets, rubric scores,
+code_review_before_gate2, and qa_proxy.mp4 paths.
+- Added proposal-only sidecar sidecars/animation-optimizer
+(animation_optimizer.py + sidecar.json, cron 30 5 * * *, pro tier, 0 LLM tokens
+when idle or seeding; registered in tests/test_plugin.py with tests in
+tests/test_animation_optimizer.py) that checks recent animation-generator
+commits, optionally runs a blind pro check on 1-2 qa_proxy.mp4 clips, posts at
+most 1 friction + 1 quality/shift-left proposal to Slack, and archives itself.
+- Updated harry-potter-movie-generator/sidecar.json and
+dcc-movie-generator/sidecar.json to call bun scripts/status.ts (--next,
+--check-md, --timeline) and run self-review-commit only after Gate 2 returns all
+PASS (committed in antigravity-plugin 37d8225).

@@ -2,7 +2,7 @@
 topic: exoplayer-playback-lifecycle
 category: knowledge
 tags: [knowledge, exoplayer-playback-lifecycle]
-updated_at: 2026-11-27T07:46:05.320296+00:00
+updated_at: 2026-12-29T07:01:34.984201+00:00
 compacted_at: 2026-11-27T07:46:05.320296+00:00
 confidence: 0.95
 ---
@@ -71,3 +71,6 @@ confidence: 0.95
   queued on `Looper.getMainLooper()` until pumped and leak across shared
   `Player`/`ViewModel` instances; isolate each scenario in its own test
   harness and avoid 0-byte local files.
+
+- Cold segment monitoring is deferred until playback starts, so unit/Robolectric
+tests covering segment monitoring must mock isPlaying = true.

@@ -2,7 +2,7 @@
 topic: jellyfin-client
 category: project
 tags: [project, jellyfin-client]
-updated_at: 2026-12-28T07:33:59.230888+00:00
+updated_at: 2026-12-29T07:01:34.982629+00:00
 compacted_at: 2026-12-28T07:33:59.230888+00:00
 compacted_bullets: 34
 compacted_chars: 26593
@@ -417,3 +417,22 @@ confidence: 0.95
   reconnect/connectivity recovery calls `scheduleResync()`, and
   `JellyfinServerRepository` emits
   `RefreshTrigger.CONTENT_RESYNC`/`LIBRARY_CHANGED` on `MediaRefreshBus`.
+
+- Upstream sync uses `git merge --no-edit upstream/<branch>` (never rebase or
+force-push) on the default branch (`master` if `refs/heads/master` exists, else
+`main`), after confirming a clean tree and no unpushed local commits.
+- During upstream merges, conflicts and newly added files in removed paths or
+non-English `app/src/main/res/values-*/` directories (excluding `values-night/`)
+are discarded with `git rm -f`, empty merge commits are kept with
+`git commit --no-edit` when only removed paths were touched, and ambiguous
+retained-code conflicts abort with `git merge --abort`.
+
+- Adopted upstream TV grid next-row focus scrolling (TvGridNextRow.kt,
+TvGridFocus.kt) and RowsAheadWindow cache window in PaginatedMediaGrid.kt.
+- Adopted upstream UI updates including showSeparators in CardMetadataLine.kt,
+nullable artworkWidth/cardWidth in MediaItemGridCard.kt and MediaBadges.kt,
+Scale.FILL prefetch in HeroCarousel.kt, and centralized spinner delay/fade in
+SharedUIStates.kt and DetailReveal.kt.
+- PlayerViewModelRobolectricTest segment-monitoring test must mock isPlaying =
+true to match the upstream guard deferring cold segment monitoring until
+playback starts.
