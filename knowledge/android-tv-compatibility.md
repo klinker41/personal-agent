@@ -2,10 +2,10 @@
 topic: android-tv-compatibility
 category: knowledge
 tags: [knowledge, android-tv-compatibility]
-updated_at: 2026-12-23T07:33:21.741672+00:00
-compacted_at: 2026-12-23T07:33:21.741672+00:00
-compacted_bullets: 25
-compacted_chars: 5058
+updated_at: 2026-12-30T07:33:35.997297+00:00
+compacted_at: 2026-12-30T07:33:35.997297+00:00
+compacted_bullets: 30
+compacted_chars: 6066
 confidence: 0.95
 ---
 
@@ -37,6 +37,9 @@ confidence: 0.95
   enabled via `PackageManager.setComponentEnabledSetting` only on TVs. Keep its
   exact component name across refactors/merges so `PackageManager` preserves
   existing ADB default-launcher assignments without a chooser or blank screen.
+  On Android 14 (SDK 34), `adb shell` cannot enable a disabled
+  `<activity-alias>` in a third-party app; the user must enable it manually
+  before running `cmd package set-home-activity --user 0 <component>`.
 - **Single-task & Home intents**: Use `launchMode="singleTask"` (typically with
   `stateNotNeeded="true"`) and handle `CATEGORY_HOME` in `onNewIntent` to pop
   `NavController` back to home instead of stacking instances. Pair a monotonic
@@ -56,12 +59,14 @@ confidence: 0.95
   visible for recovery checks.
 - **Stock launcher override & safety guard**: `cmd package set-home-activity`
   alone is overridden by higher-priority stock `CATEGORY_HOME` intents:
-  `com.google.android.apps.tv.launcherx` (`priority=2`, ~317 MB RSS across main
-  and `:coreservices`) and `com.google.android.tungsten.setupwraith`
-  (`priority=1`). Disable both with `adb shell pm disable-user --user 0 <pkg>`.
-  Before disabling a custom `CATEGORY_HOME` `<activity-alias>`, verify another
-  enabled `CATEGORY_HOME` launcher exists via `PackageManager`; otherwise block
-  disabling until stock launchers are restored with `adb shell pm enable <pkg>`.
+  `com.google.android.apps.tv.launcherx` (`priority=2`, ~267–317 MB RSS across
+  main and `:coreservices`) and `com.google.android.tungsten.setupwraith`
+  (`priority=1`, ~41 MB RSS). Disable both with
+  `adb shell pm disable-user --user 0 <pkg>`, then verify with `HOME` intent
+  resolution and `KEYCODE_HOME`. Before disabling a custom `CATEGORY_HOME`
+  `<activity-alias>`, verify another enabled `CATEGORY_HOME` launcher exists via
+  `PackageManager`; otherwise block disabling until stock launchers are restored
+  with `adb shell pm enable <pkg>`.
 
 ## TV UI & Networking
 
@@ -81,18 +86,29 @@ confidence: 0.95
 
 ## Google TV Debugging & Package Trimming
 
-- **ADB over Ethernet**: TVs on Ethernet may omit Wireless Debugging; connect
-  via ADB over TCP port 5555 and accept the on-screen "Allow USB debugging?"
-  prompt on first connection.
-- **Safe-to-disable packages (Google TV Streamer, media-streaming only)** via
-  `adb shell pm disable-user --user 0 <pkg>`:
+- **ADB connection**: On Ethernet (where Wireless Debugging may be omitted),
+  connect via ADB over TCP port 5555 and accept the "Allow USB debugging?"
+  prompt on first connection. When port 5555 is closed, pair first via Wireless
+  debugging (`_adb-tls-connect._tcp`) using the TV's pairing port and 6-digit
+  code before running `adb connect`.
+- **Safe-to-disable packages (media-streaming only)** via
+  `adb shell pm disable-user --user 0 <pkg>` (Google TV Streamer and Chromecast
+  with Google TV `sabrina`):
   - `com.google.android.videos`
   - `com.google.android.marvin.talkback`
-  - `com.google.android.tv.remotecontrol.logging`
-  - `com.android.providers.calendar`
-  - `com.android.syncadapters.calendar`
+  - `com.google.android.tv.remotecontrol.logging` (~40 MB RSS on `sabrina`)
+  - `com.android.providers.calendar` (~38 MB RSS on `sabrina`)
+  - `com.android.syncadapters.calendar` (~55 MB RSS on `sabrina`)
   - `com.google.android.play.games`
   - `com.google.android.feedback`
-  - `com.google.android.tv.feedbackconsent`
+  - `com.google.android.tv.feedbackconsent` (Streamer) /
+    `com.android.tv.feedbackconsent` (`sabrina`)
   - `com.google.android.healthconnect.controller`
   - `com.google.android.health.connect.backuprestore`
+  - `com.google.android.tvrecommendations` (`sabrina`)
+- **Optional packages with trade-offs (`sabrina`, leave enabled unless
+  unneeded)**:
+  - `com.google.android.katniss` (~139 MB RSS, Assistant/voice search)
+  - `com.google.android.apps.tv.dreamx` (~109 MB RSS, Ambient Mode/Google Home
+    panel)
+  - `com.google.android.apps.mediashell` (~56 MB RSS, Cast receiver)
