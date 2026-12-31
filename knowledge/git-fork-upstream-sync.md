@@ -2,7 +2,7 @@
 topic: git-fork-upstream-sync
 category: knowledge
 tags: [knowledge, git-fork-upstream-sync]
-updated_at: 2026-12-29T07:32:32.517703+00:00
+updated_at: 2026-12-31T07:01:00.562974+00:00
 compacted_at: 2026-12-29T07:32:32.517703+00:00
 compacted_bullets: 15
 compacted_chars: 2701
@@ -62,3 +62,10 @@ confidence: 0.95
 - Verify with `ktfmtCheck`, `checkCancellationRethrow`, `checkItemProjection`,
   `compileDebugKotlin`, `testDebugUnitTest`, `:app:lintDebug`, and
   `:app:testDebugScreenshotTestDefaultTestSuite`.
+
+- When reverting auto-merged changes to removed features during a git merge, use
+git checkout HEAD -- <path> instead of git checkout --ours -- <path> to reliably
+restore pre-merge HEAD state.
+- After reverting removed Room database migrations during a merge, remove any
+stray schema JSON files (e.g., 99.json) that an earlier compile pass may have
+generated.

@@ -15,6 +15,7 @@ Top-level catalog mapping memory topics to structured notes.
   habits, conventions, and global guidelines.
 
 ## Projects
+- [Fantastic-Beasts-4](file:///workspace/personal-agent/projects/fantastic-beasts-4.md)
 - [Movie-Generator-Schedules](file:///workspace/personal-agent/projects/movie-generator-schedules.md)
 - [Hunger-Games](file:///workspace/personal-agent/projects/hunger-games.md)
 - [Model-Evaluations](file:///workspace/personal-agent/projects/model-evaluations.md)
@@ -35,6 +36,7 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Resvg-Napi-Memory](file:///workspace/personal-agent/knowledge/resvg-napi-memory.md)
 - [Resvg-Gaussian-Blur](file:///workspace/personal-agent/knowledge/resvg-gaussian-blur.md)
 - [Torrent-Cross-Seeding](file:///workspace/personal-agent/knowledge/torrent-cross-seeding.md)
 - [Speedtest-Tracker-Servers](file:///workspace/personal-agent/knowledge/speedtest-tracker-servers.md)

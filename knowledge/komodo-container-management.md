@@ -2,7 +2,7 @@
 topic: komodo-container-management
 category: knowledge
 tags: [knowledge, komodo-container-management]
-updated_at: 2026-12-28T07:34:39.549211+00:00
+updated_at: 2026-12-31T07:00:52.572749+00:00
 compacted_at: 2026-12-28T07:34:39.549211+00:00
 compacted_bullets: 23
 compacted_chars: 8412
@@ -149,3 +149,6 @@ confidence: 0.95
 - **Jenkins Builds on `unraid-nas`**: Transient 100% CPU alerts alongside
   ephemeral `sha256:...` containers (`--log-driver=none`) indicate active
   `docker build` jobs from `jenkins-docker-agent` via the host Docker socket.
+
+- Homelab Unraid host IPs: `unraid-nas` (`192.168.1.95`), `unraid-seedbox`
+(`192.168.1.46`), and `unraid-aibox` (`192.168.1.57`).

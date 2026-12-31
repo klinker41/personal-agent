@@ -2,7 +2,7 @@
 topic: antigravity-plugin
 category: project
 tags: [antigravity, plugin, sidecars, skills, rules]
-updated_at: 2026-12-29T07:01:12.681425+00:00
+updated_at: 2026-12-31T07:00:30.808805+00:00
 compacted_at: 2026-12-28T07:31:40.970688+00:00
 compacted_bullets: 44
 compacted_chars: 17811
@@ -313,3 +313,17 @@ most 1 friction + 1 quality/shift-left proposal to Slack, and archives itself.
 dcc-movie-generator/sidecar.json to call bun scripts/status.ts (--next,
 --check-md, --timeline) and run self-review-commit only after Gate 2 returns all
 PASS (committed in antigravity-plugin 37d8225).
+
+- animation-optimizer Phase 2 enabled autonomous bounded Tier A auto-commit and
+push in sidecars/animation-optimizer/animation_optimizer.py (commit 8677a9d),
+removing remind-animation-optimizer-phase2 and moving
+remind-animation-optimizer-phase3 to 2027-01-06 09:00 America/Denver.
+- Autonomous Tier A auto-commit runs verification gates inside {animation_repo},
+requires HEAD to be main with a clean git status --porcelain (otherwise falling
+back to proposal-only mode), stages only scoped Tier A files, checks git diff
+--cached --numstat against TIER_A_MAX_NON_TEST_LOC (150) and
+TIER_A_MAX_NON_TEST_FILES (4), and pushes via git -C {animation_repo} push
+origin main.
+- On verification failure, rollback in animation-optimizer is scoped to tracked
+edits and newly created files only; git clean -fdx is explicitly forbidden so
+gitignored caches stay intact.

@@ -2,7 +2,7 @@
 topic: homelab-stacks
 category: projects
 tags: [komodo, gitops, docker, stacks, homelab]
-updated_at: 2026-12-28T07:32:55.612024+00:00
+updated_at: 2026-12-31T07:01:24.973554+00:00
 compacted_at: 2026-12-28T07:32:55.612024+00:00
 compacted_bullets: 65
 compacted_chars: 21836
@@ -363,3 +363,21 @@ confidence: 1.0
   (`/mnt/ssd-pool/downloads`, `/boot/config/shares/downloads.cfg`). Associated
   NPM routes, Uptime Kuma monitors, and host dirs removed for retired `*-files`
   and `aibox-gaming`.
+
+- `unraid-nas` (LAN `192.168.1.95`) proxies `ai.klinker-cabin.computer` (Local
+Models, `:8081`, NPM `proxy-host-83`) and `unraid-aibox.klinker-cabin.computer`
+(`:443`) to `unraid-aibox` (LAN `192.168.1.57`).
+
+- Added Docker memory limits to four `unraid-nas` compose files and validated
+them via `test_stacks.py` and Komodo's `docker compose config` to prevent
+container OOM spikes from wedging the host.
+
+- On `unraid-nas`, only `antigravity` (`stacks/unraid-nas/ai/compose.yaml`) and
+`jenkins-android-agent` (`stacks/unraid-nas/buildbox/compose.yaml`) carry Docker
+memory limits (`24g` each, <= 48 GiB combined); memory limits were intentionally
+removed from `media-generator`, `jenkins`, `jenkins-docker-agent`, `tdarr-node`,
+and `immich-machine-learning`.
+- `tests/test_stacks.py` enforces this policy via
+`test_nas_memory_limits_only_on_antigravity_and_jenkins_android_agent`,
+asserting `24g` on those two services and no memory-limit keys on any other
+`unraid-nas` service.

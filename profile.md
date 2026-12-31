@@ -2,7 +2,7 @@
 topic: profile
 category: identity
 tags: [user, preferences, conventions]
-updated_at: 2026-12-30T07:00:24.046592+00:00
+updated_at: 2026-12-31T07:00:23.710209+00:00
 compacted_at: 2026-12-29T07:30:58.833015+00:00
 compacted_bullets: 15
 compacted_chars: 6046
@@ -103,3 +103,6 @@ confidence: 1.0
 - Bunk room TV is a Chromecast with Google TV (sabrina, Android 14) at
 192.168.1.210 configured with Jellyfin (xyz.klinker.jellyfin) as the default
 launcher.
+
+- In animation-generator, prefers iteratively improving the existing art
+direction rather than drastically pivoting strategies.

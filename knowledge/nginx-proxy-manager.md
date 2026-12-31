@@ -2,7 +2,7 @@
 topic: nginx-proxy-manager
 category: knowledge
 tags: [knowledge, nginx-proxy-manager]
-updated_at: 2026-12-24T07:31:12.190620+00:00
+updated_at: 2026-12-31T07:00:47.350559+00:00
 compacted_at: 2026-12-24T07:31:12.190620+00:00
 compacted_bullets: 13
 compacted_chars: 3241
@@ -71,3 +71,8 @@ confidence: 0.95
   `ai.klinker-cabin.computer` in `83.conf`) includes `assets.conf`, caching
   `.js`/`.css` for 30 minutes and breaking transitions between apps on the same
   domain (such as Strata to Basalt).
+
+- When an upstream LAN host shuts down or reboots, NPM (`openresty`) error logs
+transition from `111: Connection refused` (host up, service port stopped) to
+`113: No route to host` (host offline), accompanied by `502 Bad Gateway`,
+`Destination Host Unreachable` on ping, and an `INCOMPLETE` ARP entry on `br0`.

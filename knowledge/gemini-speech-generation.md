@@ -2,7 +2,7 @@
 topic: gemini-speech-generation
 category: knowledge
 tags: [knowledge, gemini-speech-generation]
-updated_at: 2026-12-29T07:32:25.319808+00:00
+updated_at: 2026-12-31T07:01:20.512014+00:00
 compacted_at: 2026-12-29T07:32:25.319808+00:00
 compacted_bullets: 17
 compacted_chars: 4731
@@ -88,3 +88,8 @@ confidence: 0.95
   non-destructive internal pause compression, and adaptive per-line
   `target_wps` equalization (e.g., `target_wps: 2.85`, cap `1.28`) align
   slower character voices with the cast without re-synthesizing TTS audio.
+
+- For male villain voices (e.g., Voldemort), anchor gender and register
+explicitly (e.g., `Charon` base voice with an explicitly male baritone prompt)
+and verify fundamental frequency (`f0`, e.g. ~72–82 Hz) acoustically to prevent
+feminine voice drift.

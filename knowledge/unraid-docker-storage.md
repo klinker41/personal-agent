@@ -2,7 +2,7 @@
 topic: unraid-docker-storage
 category: knowledge
 tags: [knowledge, unraid-docker-storage]
-updated_at: 2026-12-26T07:02:33.413878+00:00
+updated_at: 2026-12-31T07:01:13.555757+00:00
 confidence: 0.95
 ---
 
@@ -54,3 +54,7 @@ moves files to the spinning array weekly on Sundays at 3:40 AM (`daysold="60"`).
 added files with zero HDD spin-up, bind-mount `/mnt/ssd-pool/media/...`
 read-only for polling and keep `/mnt/user/media/...` as a separate non-polled
 read fallback.
+
+- `unraid-nas` runs with 0 B swap; when Docker containers have `MemLimit=0`,
+combined memory spikes can wedge the entire host via OOM thrashing until a hard
+reboot (`emhttpd: unclean shutdown detected`).

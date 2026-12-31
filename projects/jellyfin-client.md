@@ -2,7 +2,7 @@
 topic: jellyfin-client
 category: project
 tags: [project, jellyfin-client]
-updated_at: 2026-12-30T07:33:25.300847+00:00
+updated_at: 2026-12-31T07:01:00.561028+00:00
 compacted_at: 2026-12-30T07:33:25.300847+00:00
 compacted_bullets: 35
 compacted_chars: 27321
@@ -441,3 +441,18 @@ confidence: 0.95
   `repeatOnLifecycle(Lifecycle.State.STARTED)`; reconnect/connectivity recovery
   calls `scheduleResync()`, and `JellyfinServerRepository` emits
   `RefreshTrigger.CONTENT_RESYNC`/`LIBRARY_CHANGED` on `MediaRefreshBus`.
+
+- Retained fork features across upstream syncs include library batch selection
+mode (LibrarySelectionController, LibrarySelectionParts, AfinitySelectionBars,
+LibraryContentScreen), multi-item metadata refresh (RefreshMetadataDialog,
+RefreshMetadataViewModel), and version grouping/splitting.
+- Fixed upstream AfinitySegmentedTabs collapsing tab labels to zero width when
+scrollable = true (leaving only counts visible), and updated AfinityDangerButton
+to center wrapped text at 150% font scale on 320dp.
+- LibrarySelectionController cancels prior canDelete/resolutions checks and
+resets state across selection sessions to prevent stale races;
+RefreshMetadataViewModel avoids short-circuiting itemIds.all during batch
+metadata refreshes.
+- Full Gradle verification checks include ktfmtCheck, checkCancellationRethrow,
+checkItemProjection, compileDebugKotlin, testDebugUnitTest, :app:lintDebug, and
+:app:testDebugScreenshotTestDefaultTestSuite.
