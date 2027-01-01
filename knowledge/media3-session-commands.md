@@ -2,7 +2,7 @@
 topic: media3-session-commands
 category: knowledge
 tags: [knowledge, media3-session-commands]
-updated_at: 2026-12-05T07:02:41.562593+00:00
+updated_at: 2027-01-01T07:01:03.186574+00:00
 confidence: 0.95
 ---
 
@@ -22,3 +22,6 @@ hides the draggable thumb, and disables touch scrubbing.
 `ACTION_SEEK_TO` from platform `PlaybackState` and reject incoming `onSeekTo`
 calls (even on OEM skins that forward taps), without affecting in-app
 `MediaController` or direct `ExoPlayer` seeking.
+
+- `Player.Commands.Builder()` requires Robolectric when exercised in JVM unit
+tests.

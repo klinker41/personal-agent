@@ -2,10 +2,10 @@
 topic: jellyfin-client
 category: project
 tags: [project, jellyfin-client]
-updated_at: 2026-12-31T07:01:00.561028+00:00
-compacted_at: 2026-12-30T07:33:25.300847+00:00
-compacted_bullets: 35
-compacted_chars: 27321
+updated_at: 2027-01-01T07:31:16.478367+00:00
+compacted_at: 2027-01-01T07:31:16.478367+00:00
+compacted_bullets: 36
+compacted_chars: 28488
 confidence: 0.95
 ---
 
@@ -27,61 +27,69 @@ confidence: 0.95
   `AFinity` leaks in English strings/paths (`Pictures/Jellyfin`).
 
 - **Merge workflow (`AGENTS.md`, `jellyfin-upstream-sync`)**: On a clean
-  default branch (`master` if `refs/heads/master` exists, else `main`) with
-  no unpushed local commits, save `PRE_MERGE_HEAD` and run
+  default branch (`master` if `refs/heads/master` exists, else `main`) with no
+  unpushed local commits, save `PRE_MERGE_HEAD` and run
   `git merge --no-edit upstream/<branch>` (never rebase or force-push). Keep
   empty merge commits (`git commit --no-edit`) when only removed paths changed.
-  Abort/restore to `PRE_MERGE_HEAD` (`git merge --abort`) and alert via
+  Abort to `PRE_MERGE_HEAD` (`git merge --abort`) and alert via
   `notify-the-user` on ambiguous retained-code conflicts or unresolvable
-  verification failures. Keep upstream edits/indentation surgical (no broad
-  refactors, reformatting, or multi-module/KMP restructures touching `R.*`,
-  Hilt, `Timber`, `Context`, `java.*`). Isolate custom logic and unit tests
-  (`app/src/test/`) in standalone files. Discard upstream Room schema JSONs and
-  regenerate via `compileDebugKotlin`.
+  verification failures. Verify contiguous Room DB migrations and fork
+  customizations per `AGENTS.md`. Keep upstream edits/indentation surgical (no
+  broad refactors, reformatting, or multi-module/KMP restructures touching
+  `R.*`, Hilt, `Timber`, `Context`, `java.*`). Isolate custom logic and unit
+  tests (`app/src/test/`) in standalone files. Discard upstream Room schema
+  JSONs and regenerate via `compileDebugKotlin`.
 
 - **Discard on sync**: `.github/workflows/` (incl. `nightly.yml`),
-  `libmpv`/MPV (`MpvDeviceCheckItem`, `MpvConfigEditorDialog`), GitHub
-  self-updater (`UpdateAvailableDialog`, `REQUEST_INSTALL_PACKAGES`; cancel
-  legacy `update_check_worker` in `AfinityApplication.kt`), MPV/self-update
-  strings, `coil-gif` (`animationRepeatCount` on `AsyncImage`/`UserAvatar`),
-  `:homebutton`, `:homebutton-shared`, `HomePressReporter`/helper APK,
-  Open-Meteo weather widget, removed `AppDataRepository.kt` cache helpers
-  (`PUBLIC_LIST_PREFIX`, `invalidateLibraryContent()`,
-  `deleteAllExceptPrefix()`), and upstream-only paths
+  `libmpv`/MPV (`MpvDeviceCheckItem`, `MpvConfigEditorDialog`, MPV settings in
+  `TvPlaybackSettingsScreen`), GitHub self-updater (`UpdateAvailableDialog`,
+  `REQUEST_INSTALL_PACKAGES`; cancel legacy `update_check_worker` in
+  `AfinityApplication.kt`), MPV/self-update strings, `coil-gif`
+  (`animationRepeatCount` on `AsyncImage`/`UserAvatar`), `:homebutton`,
+  `:homebutton-shared`, `HomePressReporter`/helper APK, Open-Meteo weather
+  widget, removed `AppDataRepository.kt` cache helpers (`PUBLIC_LIST_PREFIX`,
+  `invalidateLibraryContent()`, `deleteAllExceptPrefix()`), `isPodcastPlaylist`
+  checks in `AudiobookAwarePlayer`, and upstream-only paths
   (`HomeSectionsRepository.kt`, `LastFmRepository.kt`,
   `WikidataAwardsRepository.kt`, `AbsRewindViewModel.kt`, `LicensesScreen.kt`,
-  `curated/`, `audiobookshelf/libraries/`, `HighestRatedSection.kt`,
-  `ServicesHubScreen.kt`, `SyncPlayGroupSheet.kt`, `requests/`, `tv/requests/`,
-  `watchpath/`, `data/repository/calendar/*`, `ui/favorites/chips/*`,
-  ListenBrainz/Last.fm popularity). `git rm -f` conflicts and new files in
-  removed paths or non-English `app/src/main/res/values-*/` (keep
-  `values-night/`). Strip auto-merged calendar refs from `ForgetUserUseCase.kt`,
-  `AfinityApplication.kt`, `CacheMaintenance.kt`, and
-  `ServerManagementViewModel.kt`. Keep core Jellyfin improvements in
-  `watchpath` diffs and `MediaRepository`/`JellyfinMediaRepository`.
+  `curated/`, `audiobookshelf/libraries/`, `ui/admin/abs/*`,
+  `ui/audiobookshelf/{item,libraries}/*`, `ui/settings/servers/*`,
+  `HighestRatedSection.kt`, `ServicesHubScreen.kt`, `SyncPlayGroupSheet.kt`,
+  `requests/`, `tv/requests/`, `watchpath/`, `data/repository/calendar/*`,
+  `ui/favorites/chips/*`, ListenBrainz/Last.fm popularity). `git rm -f`
+  conflicts and new files in removed paths or non-English
+  `app/src/main/res/values-*/` (keep `values-night/`). Strip auto-merged
+  calendar refs from `ForgetUserUseCase.kt`, `AfinityApplication.kt`,
+  `CacheMaintenance.kt`, and `ServerManagementViewModel.kt`. Keep core Jellyfin
+  improvements in `watchpath` diffs and `MediaRepository`/
+  `JellyfinMediaRepository`.
 
 - **Adopted upstream**: Navigation 3 (`NavKey`, `currentKey`), `ImageRef`
   (`imageBase`, `ImageUrlResolver`), landscape `HeroCarousel` split layout,
   `Scale.FILL` prefetch (`HeroCarousel.kt`), `MotionScheme.standard()`,
-  `TvGridNextRow.kt`/`TvGridFocus.kt` TV grid focus scrolling,
-  `RowsAheadWindow` (`PaginatedMediaGrid.kt`), `showSeparators`
-  (`CardMetadataLine.kt`), nullable `artworkWidth`/`cardWidth`
-  (`MediaItemGridCard.kt`, `MediaBadges.kt`), centralized spinner delay/fade
-  (`SharedUIStates.kt`, `DetailReveal.kt`), `SettingsPickerItem`,
-  `SelectionRows`, `AfinityCircleCheckbox`, `RatingScorecard`,
-  `InsecureConnectionBanner`, `ShareStatCell`, `LevelIndicator`
-  (`PlayerIndicators.kt`), `AfinityConfirmDialog` (retained screens depend on
-  it), `AfinityErrorBanner`, `AfinityOptionMenuItem`, `AfinityOptionRow`,
-  `AfinityPickerDialog`, `AfinitySearchField`, `CardProgressBar`,
-  `TrackActions`, `PlayerEpisodeRow`, `SearchResultCard`, `TvWindow`, and
-  `AFinitySnackbarHost` (`AFinitySnackbar.kt`).
+  `TvGridNextRow.kt`/`TvGridFocus.kt`, `RowsAheadWindow`
+  (`PaginatedMediaGrid.kt`), `showSeparators` (`CardMetadataLine.kt`), nullable
+  `artworkWidth`/`cardWidth` (`MediaItemGridCard.kt`, `MediaBadges.kt`),
+  centralized spinner delay/fade (`SharedUIStates.kt`, `DetailReveal.kt`),
+  `SettingsPickerItem`, `SelectionRows`, `AfinityCircleCheckbox`,
+  `RatingScorecard`, `InsecureConnectionBanner`, `ShareStatCell`,
+  `LevelIndicator` (`PlayerIndicators.kt`), `AfinityConfirmDialog` (required by
+  retained screens), `AfinityErrorBanner`, `AfinityOptionMenuItem`,
+  `AfinityOptionRow`, `AfinityPickerDialog`, `AfinitySearchField`,
+  `CardProgressBar`, `TrackActions`, `PlayerEpisodeRow`, `SearchResultCard`,
+  `TvWindow`, `AFinitySnackbarHost` (`AFinitySnackbar.kt`), chapter-aware
+  audiobook playback (`AudiobookAwarePlayer`, `ChapterTimeline` with
+  `audiobook.BookChapter`, `AudiobookshelfPlayer`), unified selection top bars
+  (replacing bottom bar in `LibrarySelectionScreenshotTest`),
+  `AfinitySegmentedTabs` `StretchedTabs` layout, and automatic audio/subtitle
+  track carryover.
 
 - **Preserved hooks**: `SurprisePicker.kt` (Jellyfin-only),
   `MainNavigation.kt` (`onPodcastEpisodeClick`), `ItemDetailScreen.kt`
   (`localTrailers`, `versionPositions`, `widthSizeClass`,
   `rememberDetailTopBarBlurState`, `ReportDrawnAfterFirstFrame`),
-  `AfinityTopAppBar.kt` (TV focus, pinned-drawer insets), `LoginScreen.kt`
-  (TV launcher), `AudioMiniPlayerOverlay.kt` (isolated state), ExoPlayer-only
+  `AfinityTopAppBar.kt` (TV focus, pinned-drawer insets), `LoginScreen.kt` (TV
+  launcher), `AudioMiniPlayerOverlay.kt` (isolated state), ExoPlayer-only
   settings, `MediaCardContainer` (`ItemCard.kt`, `TvItemCard.kt`),
   `PinnedDrawerContentContainer` (`SettingsScene.kt`), 0.75x TV card scaling
   (`CardDimensions.kt`), `AppDataRepository.invalidateAll()`,
@@ -103,14 +111,13 @@ confidence: 0.95
   Equalizer, Skip Silence), BlurHash placeholders, item-level admin actions,
   foldable pinned drawer, Android TV/launcher.
 
-- **Removed subsystems**: Audiobookshelf backend, Server Admin Control Panel
-  & metadata editors, Jellyseerr/Requests/ServicesHub/ExternalTitles, external
-  metadata APIs & SubtitleDB/subtitle search (dropped Retrofit &
-  `retrofit-kotlinx-serialization`), Audio Widget, Theme Music, Comics
-  (`me.zhanghai.android.libarchive`), SyncPlay, Watchlist, Log Viewer, Backup,
-  Licenses/Changelog, ASS/SSA (`ass-media`), `coil-gif`, Lottie, Custom Home
-  sections, Watch Paths, spoiler blur, and Playback -> Controls toggles (incl.
-  auto-scheduled Bedtime Timer).
+- **Removed subsystems** (beyond sync-discarded paths): Audiobookshelf
+  backend, Server Admin Control Panel & metadata editors, Jellyseerr /
+  ExternalTitles, external metadata APIs & SubtitleDB/subtitle search (dropped
+  Retrofit & `retrofit-kotlinx-serialization`), Audio Widget, Theme Music,
+  Comics (`me.zhanghai.android.libarchive`), Watchlist, Log Viewer, Backup,
+  Changelog, ASS/SSA (`ass-media`), Lottie, spoiler blur, and Playback ->
+  Controls toggles (incl. auto-scheduled Bedtime Timer).
 
 - **UX & English-only**: Normal cards, separate Next Up row, full-bleed hero,
   System light/dark dynamic theme, `Google Sans Flex` via GMSCore Downloadable
@@ -194,14 +201,14 @@ confidence: 0.95
   sampling (e.g. `DetailScreenUxFollowupRobolectricTest.kt` on
   `LandscapeDetailLayout`).
 
-- **CI & publishing**: Jenkins
-  (`https://jenkins.klinker.computer/job/jellyfin-client/`, config on
+- **Jenkins & maintenance**:
+  `https://jenkins.klinker.computer/job/jellyfin-client/` (config on
   `unraid-nas` at
-  `/mnt/user/docker/jenkins/home/jobs/jellyfin-client/config.xml`, logs at
-  `.../builds/<build-number>/log`, polling `master` `H/15 * * * *` on
-  `jenkins-android-agent`/`unraid-server-android-agent`) runs checks, publishes
-  via `fastlane android publish_release` (`PLAY_TRACKS` `internal,alpha`;
-  `PLAY_RELEASE_STATUS` `completed`; version code
+  `/mnt/user/docker/jenkins/home/jobs/jellyfin-client/config.xml`; logs at
+  `.../builds/<build-number>/log`). Polls `master` (`H/15 * * * *`) on
+  `jenkins-android-agent`/`unraid-server-android-agent`, runs checks, publishes
+  via `fastlane android publish_release` (`PLAY_TRACKS=internal,alpha`,
+  `PLAY_RELEASE_STATUS=completed`, version code
   `app.versionCode * 10000 + BUILD_NUMBER`) and `publish_nightly` when creds
   exist, and alerts Slack on failure. Never re-trigger builds failing only
   post-upload (Play upload precedes archiving/fingerprinting). Sidecars sync
@@ -218,26 +225,30 @@ confidence: 0.95
   [`DatabaseMigrationsRobolectricTest`]; v97 `ImageRefMigration` clears
   `home_cache` and rewrites refs to `ImageRef`; v98 `MIGRATION_97_98` runs
   `UPDATE users SET accessToken = NULL`, `98.json` differs only in version).
+
 - **`ItemStore` invariant**: Core/music repos (`JellyfinMediaRepository`,
   `AppDataRepository`) use `ItemStore` + `ApiClient`. Any insert/update to
   cached items (e.g. `ItemStore.putCached`) must call `recordChanges(added)` to
   keep revision-based projections in sync.
+
 - **Startup & Cast**: `SessionManager` restores sessions optimistically (skips
   initial `refreshUserPolicy`) with async address validation on `sessionScope`.
   `CastManager` offloads Dagger instantiation and Play Services checks to
   `Dispatchers.IO` before `Dispatchers.Main.immediate` for
   `CastContext.getSharedInstance`.
-- **Search & Live TV repos**: Search history and cached genre counts
-  (`GenreCount`, `SearchHistoryRepository`, `SearchGenresRepository`,
-  `SearchWarmUp`, `SearchFilters`, `SearchHome`), `MediaRepository`/
-  `JellyfinMediaRepository` `getGenresResult`/`getGenreCountsResult`, and
+
+- **Search & Live TV repos**: Search history and cached genre counts use
+  `GenreCount`, `SearchHistoryRepository`, `SearchGenresRepository`,
+  `SearchWarmUp`, `SearchFilters`, `SearchHome`, `getGenresResult`/
+  `getGenreCountsResult` (`MediaRepository`/`JellyfinMediaRepository`), and
   `SearchExploreFullScreenScreenshotTest`. Live TV uses `LiveTvRowsRepository`,
   `LiveTvWarmUp`, and `TvGuideGlide` (EPG label pinning, viewport slots,
   progressive channel loading).
+
 - **Permissions & services**: `CHANGE_WIFI_MULTICAST_STATE` and API 37+
   `ACCESS_LOCAL_NETWORK` for mDNS (`LocalServiceDiscovery.kt`).
   `AndroidManifest.xml` marks `android.hardware.touchscreen`,
-  `android.software.leanback`, and `android.hardware.wifi` as `required="false"`
+  `android.software.leanback`, and `android.hardware.wifi` `required="false"`
   (`AppManifestFeaturesRobolectricTest`). Declares
   `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (`AudioService`) and
   `FOREGROUND_SERVICE_DATA_SYNC` (`MediaDownloadWorker`,
@@ -245,26 +256,29 @@ confidence: 0.95
 
 ## Mobile UI, Navigation & Scrolling
 
-- **Layout & drawers**: Flat, zero-shadow themes across compact/medium/expanded
-  classes (avoids `ShadowCircularRRectOp`). `NavigationPreferenceDefaults.kt`
-  sets `DEFAULT_NAVIGATION_DRAWER_ENABLED = true`, `DrawerLibrariesMode.EACH`,
-  and `side_sheet_enabled = true` (landscape + unfolded foldables). Sub-screen
+- **Layout & drawers**: Flat, zero-shadow themes across
+  compact/medium/expanded classes (avoids `ShadowCircularRRectOp`).
+  `NavigationPreferenceDefaults.kt` sets
+  `DEFAULT_NAVIGATION_DRAWER_ENABLED = true`, `DrawerLibrariesMode.EACH`, and
+  `side_sheet_enabled = true` (landscape + unfolded foldables). Sub-screen
   `NavigationBar`/`NavigationRail` slides use `NavigationSuiteState.kt` in M3
   `NavigationSuiteScaffold`. `AppModalNavigationDrawer` wraps
-  `ModalWideNavigationRail` (zeroed paddings, `statusBarsPadding()`, no `20.dp`
-  seam). `AppPinnedNavigationDrawer` pins a `240.dp` floating card (`16.dp`
-  inset, `24.dp` radius, `0.25x` `PinnedDrawerBlur.kt`, `0.66f` tint) at
-  `width >= 600.dp && height >= 500.dp` (off on TV via
+  `ModalWideNavigationRail` (zeroed paddings, `statusBarsPadding()`, no
+  `20.dp` seam). `AppPinnedNavigationDrawer` pins a `240.dp` floating card
+  (`16.dp` inset, `24.dp` radius, `0.25x` `PinnedDrawerBlur.kt`, `0.66f` tint)
+  at `width >= 600.dp && height >= 500.dp` (off on TV via
   `shouldPinNavigationDrawer`). `AfinityScreen` applies
   `LocalPinnedDrawerStartInset` (`256.dp`/`272.dp`); full-bleed carousels set
   `insetContentForPinnedDrawer = false` with `contentPadding`
   (`CardDimensions.RowContentPadding = 16.dp`, `LocalDetailEdgePadding`,
   `PortraitDetailLayout(edgeToEdgeItems = true)`).
+
 - **Item routing**: `dispatchLibraryGridClick`/`dispatchGalleryItemClick`
   (`LibraryItemClick.kt`, `LibraryContentScreen.kt`) route `AfinityVideo` to
   `ItemDetailScreen`/`VideoDetailContent`. `NavController.navigateToItem`
-  (`MainNavigation.kt`) passes `"Video"`/`"MusicVideo"` hints for direct offline
-  lookup.
+  (`MainNavigation.kt`) passes `"Video"`/`"MusicVideo"` hints for direct
+  offline lookup.
+
 - **Top-bar blur & 120Hz scrolling**: `TopBarProgressiveBlur.kt`
   (`Modifier.topBarBlurBackdrop`, `+16.dp` below bar) renders single-pass
   `0.25x` `20.dp` smoothstep-masked blur via `rememberTopBarScrollProgress`
@@ -277,6 +291,17 @@ confidence: 0.95
   (`160x90`) and `UserImageStore` avatars (`256px`), and pauses focus-pulse
   while scrolling.
 
+- **Fork features & UI fixes**: Retains library batch selection mode
+  (`LibrarySelectionController`, `LibrarySelectionParts`,
+  `AfinitySelectionBars`, `LibraryContentScreen`), multi-item metadata
+  refresh (`RefreshMetadataDialog`, `RefreshMetadataViewModel`), and version
+  grouping/splitting. `LibrarySelectionController` cancels prior
+  `canDelete`/`resolutions` checks and resets state across selection sessions;
+  `RefreshMetadataViewModel` avoids short-circuiting `itemIds.all`. Fixed
+  `AfinitySegmentedTabs` collapsing tab labels to zero width when
+  `scrollable = true`, and updated `AfinityDangerButton` to center wrapped text
+  at 150% font scale on 320dp.
+
 ## Android TV & Launcher
 
 - **Dedicated TV stack (PR #332 / `fe46c454`)**: Upstream `ui/tv/*` and
@@ -288,6 +313,7 @@ confidence: 0.95
   `TvPlayerControls`, `TvMusicPlayerScreen`, `TvAudiobookPlayerScreen`,
   `TvSearchScreen`, `TvLoginScreen`, `TvSettingsScreen`,
   `TvAppsRow`/`TvAllAppsScreen`).
+
 - **Launcher & Home routing**: `homebutton/` is ADB-only; `HomeButtonManager`
   inits `_state` synchronously via `findHomeReplacement(context)`.
   `.TvLauncherAlias` (`xyz.klinker.jellyfin/com.makd.afinity.TvLauncherAlias`,
@@ -298,25 +324,28 @@ confidence: 0.95
   `scrollToTopTrigger: Long` + `lastHandledHomeTrigger` (Back on Home skips
   scroll-to-top). `TvAppsRepository` migrates legacy DataStore
   `tv_launcher_pinned_apps` into `tv_apps/on_home` on first launch.
-- **Card sizing**: `ui/theme/CardDimensionsTv.kt` isolates a `0.75f` width scale
-  (`TvCardWidthScale`, `resolveTvScaledCardWidth`, `resolveTvCappedPosterWidth`)
-  from non-TV. `CardDimensions.kt` gates `defaultPosterWidth()` on
-  `LocalIsTelevision.current` (home rows, `landscapeCardWidth`, `TvAppsRow`,
-  episodes, landscape/staggered grids), caps `TvGridPosterWidth` (`140.dp`) at
-  `posterCardWidth` (`tvCompactPosterWidth` for `TvSearchRows`), and applies
+
+- **Card sizing**: `ui/theme/CardDimensionsTv.kt` isolates a `0.75f` width
+  scale (`TvCardWidthScale`, `resolveTvScaledCardWidth`,
+  `resolveTvCappedPosterWidth`) from non-TV. `CardDimensions.kt` gates
+  `defaultPosterWidth()` on `LocalIsTelevision.current` (home rows,
+  `landscapeCardWidth`, `TvAppsRow`, episodes, landscape/staggered grids),
+  caps `TvGridPosterWidth` (`140.dp`) at `posterCardWidth`
+  (`tvCompactPosterWidth` for `TvSearchRows`), and applies
   `gridPosterWidth()`/`gridCells()`. At 1080p TV (`960dp x 540dp`):
   `~125.87.dp` portrait / `~194.81.dp` landscape (7 portrait cols on `928.dp`
   vs 6).
+
 - **Focus & press indication (`ui/theme/FocusIndication.kt`)**: Explicit
   `focusOutline`/`focusScale` (`FocusScaleNode` elevates z-order in `measure`,
   no `.zIndex`) and implicit `LocalIndication`
   (`FocusScaleIndication`/`FocusScaleIndicationNode`).
-  `FocusOutlinePulseController` (`ValueAnimator`) draws a pulsing `3.dp` border,
-  dark halo, and sheen (off in non-TV `InputMode.Touch`; optional `outset: Dp`
-  for white controls). `FocusPressFeedbackController` runs `75ms` press-in,
-  `80ms` hold (`ClickFeedbackHoldMs`), and `StiffnessMedium` non-bouncing
-  rebound (`PressInteraction` in `FocusScaleIndicationNode`; passive key/pointer
-  nodes in `FocusScaleNode`). `resolvePressedScale`
+  `FocusOutlinePulseController` (`ValueAnimator`) draws a pulsing `3.dp`
+  border, dark halo, and sheen (off in non-TV `InputMode.Touch`; optional
+  `outset: Dp` for white controls). `FocusPressFeedbackController` runs `75ms`
+  press-in, `80ms` hold (`ClickFeedbackHoldMs`), and `StiffnessMedium`
+  non-bouncing rebound (`PressInteraction` in `FocusScaleIndicationNode`;
+  passive key/pointer nodes in `FocusScaleNode`). `resolvePressedScale`
   (`PressedFocusLiftRetention = 0.5f`), `resolveFocusPressScale`, and
   `resolveFocusHighlightVisuals` (`FocusHighlightCache`) halve focus lift
   (`1.14f->1.07f`, `1.06f->1.03f`, `1.03f->1.015f`) with softened sheen/glow
@@ -328,16 +357,17 @@ confidence: 0.95
   DirectPlay, and transcode fallback
   (`retryWithTranscodeFallback`/`forceTranscodeFallback = true` on
   decode/container errors) with atomic `StateFlow.update`.
-  `PlayerWrapperViewModel` starts `_isLoading = true` to avoid a frame-1 error
-  flash. `PlayerActivity` guards PiP via `PlayerPipHelper`
-  (`safeSetPictureInPictureParams`, `safeEnterPictureInPictureMode`) against TV
-  HOME crashes. Non-live seekbars (`PlayerControls.kt`, `SeekBarTimestamps.kt`)
-  stack non-focusable current and total/`-remaining` timestamps above the slider
-  (`overlayBottomPadding = 116.dp`, `seekBarAnchor` clearing
-  `TrickplayPreview`). TV uses `PlayerSeekBarDpadController`, `TvSeekBarThumb`
-  (`10.dp->20.dp`), `PlayerOverlayBackdrop`,
-  `rememberPlayerOverlayInitialFocusRequester`, and `TransportSeekBarTvStyle.kt`
-  without changing non-TV baselines.
+  `PlayerWrapperViewModel` starts `_isLoading = true` to avoid a frame-1
+  error flash. `PlayerActivity` guards PiP via `PlayerPipHelper`
+  (`safeSetPictureInPictureParams`, `safeEnterPictureInPictureMode`) against
+  TV HOME crashes. Non-live seekbars (`PlayerControls.kt`,
+  `SeekBarTimestamps.kt`) stack non-focusable current and total/`-remaining`
+  timestamps above the slider (`overlayBottomPadding = 116.dp`, `seekBarAnchor`
+  clearing `TrickplayPreview`). TV uses `PlayerSeekBarDpadController`,
+  `TvSeekBarThumb` (`10.dp->20.dp`), `PlayerOverlayBackdrop`,
+  `rememberPlayerOverlayInitialFocusRequester`, and
+  `TransportSeekBarTvStyle.kt` without changing non-TV baselines.
+
 - **Audio engines, speed & spoken-word UI**: `AudioService.kt` hosts
   `ActiveEngine.MUSIC` (`MusicQueueManager`) and `ActiveEngine.ABS` (Jellyfin
   audiobooks/podcasts via `AudiobookshelfPlayer`, `JellyfinAudiobookStarter`,
@@ -355,6 +385,7 @@ confidence: 0.95
   actions for podcasts via nullable actions (`TracksHeaderPanel`,
   `MusicLibraryScreen`). Audio modals/controls use
   `rememberTvInitialFocusRequester` and TV focus rings.
+
 - **External touch scrubbing (`player/NotificationScrubPolicy.kt`)**: Always
   disables SystemUI notification, lock screen, Wear OS, and Android Auto
   scrubbing (no setting) for `ActiveEngine.ABS` or Jellyfin podcasts on
@@ -370,6 +401,7 @@ confidence: 0.95
 - **Shelf loading (`AppDataRepository`)**: Uses `getLatestDtosResult` with
   `orLogged`/`loadedShelves` (not `getLatestDtos`); `loadPodcastShelves` must
   keep `.filter { it.items.isNotEmpty() }` at the end.
+
 - **Podcast & offline sync**: Jellyfin podcasts sync via `UserDataApi` in
   `PodcastProgressTracker` (no `SessionApi`), serialized with
   `latestPodcastTrack` under `reportOrder.withLock` in
@@ -380,6 +412,7 @@ confidence: 0.95
   `itemId`, `serverId`), overlays online responses (`withPendingUserData`), and
   clears atomically via
   `UserDataDao.markUserDataSyncedIfUnchanged`/`updateSyncedPlaybackState`.
+
 - **Continue Listening & Latest**: Queries `Filters=IsResumable` (including
   hidden libraries), merges Jellyfin audiobooks/podcasts by `lastPlayedDate`,
   coordinates cross-engine autoplay/Up Next (`ContinueListeningQueue`), and
@@ -387,6 +420,7 @@ confidence: 0.95
   `isMusicCasting` check in `MusicPlayerViewModel.playOrResumeTrack`). Latest
   Podcasts/Audiobooks sort via `sortedByRecency()` and open
   `PodcastEpisodeDetailScreen`.
+
 - **Home Video Shelves**: `latestHomeVideoSections` shows only unplayed
   `BaseItemKind.VIDEO` items from `CollectionType.HomeVideos` (skips
   `CollectionType.Photos`, albums, folders), strips legacy invalid entries on
@@ -396,6 +430,7 @@ confidence: 0.95
   `ItemProjection.projectHome`, `heldItemById`, `sectionsForDisplay`,
   `MediaChangeManager`, and `LatestGalleryRowSection` at the bottom of
   `HomeSections.kt`.
+
 - **Home TV Season Covers**: Home TV show cards swap in a season
   cover/blurhash only when exactly one non-missing season (`missing != true`)
   has unwatched episodes and a non-blank `primaryImageUrl` (other screens
@@ -407,6 +442,7 @@ confidence: 0.95
   `includedEpisodeIds`) with `Semaphore(6)`, generation-token invalidation on
   `clear()`, per-show sequence versioning, serialized `persistMutex`, transient
   empty-fetch preservation, and no-op `refreshShows()` write skipping.
+
 - **Offline-first audiobooks & podcasts**: `AudiobookDetailViewModel` and
   `MusicAlbumViewModel` render downloaded items from Room with silent online
   refresh, preserving `file://` URIs and pending `toBeSynced` userdata.
@@ -422,37 +458,23 @@ confidence: 0.95
   and preferring non-stale `ItemStore` metadata. Online,
   `JellyfinPodcastStarter.scheduleLocalMetadataRefresh` updates Room
   (`MusicTrackDao.updateMetadata`,
-  `ServerDatabaseDao.updateDownloadMetadata`), `ItemStore`, and live title/show
-  updates on `AudiobookshelfPlaybackManager`, `AudiobookshelfPlayer`, and
-  `JellyfinAudiobookReporter`.
+  `ServerDatabaseDao.updateDownloadMetadata`), `ItemStore`, and live
+  title/show updates on `AudiobookshelfPlaybackManager`,
+  `AudiobookshelfPlayer`, and `JellyfinAudiobookReporter`.
+
 - **Auto-download & reconnection**: `com.makd.afinity.data.autodownload` runs a
   4h periodic WorkManager sync, 15m throttled foreground sync, and 2s-debounced
-  WebSocket `itemsAdded` triggers (6h retry cooldown). It tracks auto-managed
-  IDs separately from manual downloads, deletes completed items via
+  WebSocket `itemsAdded` triggers (6h retry cooldown). Tracks auto-managed IDs
+  separately from manual downloads, deletes completed items via
   `PlayedItemEventBus`, and checks cross-user references before deleting
-  shared `shows/` or `music/` directories. `AutoDownloadManager` consolidates
+  shared `shows/` or `music/` dirs. `AutoDownloadManager` consolidates
   `CONTENT_RESYNC`, `LIBRARY_CHANGED`, WebSocket `itemsAdded`, and warm resume
   (`onAppForegrounded()` via `autoDownloadForegroundObserver` after 30s away)
-  into `scheduler.triggerSyncNow(wifiOnly, replace = true)`; it retries
-  cold-start library fetch failures, deduplicates against recent/in-flight
-  recovery syncs, and resets its 15m throttle on post-optimistic server URL
-  switch, reachability recovery, or exiting offline mode.
-  `JellyfinWebSocketManager` binds to `ProcessLifecycleOwner` via
+  into `scheduler.triggerSyncNow(wifiOnly, replace = true)`; retries cold-start
+  library fetch failures, deduplicates against recent/in-flight recovery
+  syncs, and resets its 15m throttle on post-optimistic server URL switch,
+  reachability recovery, or exiting offline mode. `JellyfinWebSocketManager`
+  binds to `ProcessLifecycleOwner` via
   `repeatOnLifecycle(Lifecycle.State.STARTED)`; reconnect/connectivity recovery
   calls `scheduleResync()`, and `JellyfinServerRepository` emits
   `RefreshTrigger.CONTENT_RESYNC`/`LIBRARY_CHANGED` on `MediaRefreshBus`.
-
-- Retained fork features across upstream syncs include library batch selection
-mode (LibrarySelectionController, LibrarySelectionParts, AfinitySelectionBars,
-LibraryContentScreen), multi-item metadata refresh (RefreshMetadataDialog,
-RefreshMetadataViewModel), and version grouping/splitting.
-- Fixed upstream AfinitySegmentedTabs collapsing tab labels to zero width when
-scrollable = true (leaving only counts visible), and updated AfinityDangerButton
-to center wrapped text at 150% font scale on 320dp.
-- LibrarySelectionController cancels prior canDelete/resolutions checks and
-resets state across selection sessions to prevent stale races;
-RefreshMetadataViewModel avoids short-circuiting itemIds.all during batch
-metadata refreshes.
-- Full Gradle verification checks include ktfmtCheck, checkCancellationRethrow,
-checkItemProjection, compileDebugKotlin, testDebugUnitTest, :app:lintDebug, and
-:app:testDebugScreenshotTestDefaultTestSuite.

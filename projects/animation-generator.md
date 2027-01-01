@@ -2,7 +2,7 @@
 topic: animation-generator
 category: project
 tags: [project, animation-generator]
-updated_at: 2026-12-31T07:32:40.581181+00:00
+updated_at: 2027-01-01T07:00:53.078871+00:00
 compacted_at: 2026-12-31T07:32:40.581181+00:00
 compacted_bullets: 57
 compacted_chars: 26790
@@ -414,3 +414,25 @@ to
   - **CodeAudio MDCT**: worse than Gemini TTS + Lyria + stem-mix (reverted).
   - **Procedural Three.js primitives**: toy-like; prefer `canvas-webgl-2d` for
     character narratives.
+
+- Shared series rig additions under series/fantastic-beasts/assets/characters/
+affect the rig count assertion in tests/fantastic-beasts-trailer.test.ts
+(updated to >= 9).
+- The sets/props preview suite timeout in tests/helpers/project_suite.ts is set
+to 30s to accommodate larger asset suites during full test runs.
+
+- FrameOutput['shotMeta'] in scripts/common.ts includes optional scrollX?:
+number.
+- scripts/scene_dsl.ts supports groundScrollX, ActorWalkSegment.followScroll,
+and ActorWalkSegment.facing; passes scrollX into actorCtx, lighting, and
+evalCtx; synchronizes worldX = g.x + scrollX and computeStridePhase(x +
+ctx.scrollX, ...); and unconditionally emits facing and walkAmount (0 when idle)
+so manual-x rigid slides cannot bypass walk audits.
+- scripts/audit.ts intra-shot facing-flip guard flags only mid-walk flips
+(prevWalk >= 0.15 && curWalk >= 0.15) and grounded slide flips (prevWalk < 0.15
+&& curWalk < 0.15 && Math.abs(dy) <= 2) to avoid false positives on
+turn-to-walk, walk-to-stop, and leaping transitions.
+- Phase 2 Tier A auto-apply optimizer runs verify with bun test,
+check_project.ts projects/quality-pilot, and a 720p draft render plus
+audit_project.ts on projects/quality-pilot, falling back to proposal-only mode
+if the repo is not clean on main.
