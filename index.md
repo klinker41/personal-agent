@@ -15,9 +15,6 @@ Top-level catalog mapping memory topics to structured notes.
   habits, conventions, and global guidelines.
 
 ## Projects
-- [Fantastic-Beasts-4](file:///workspace/personal-agent/projects/fantastic-beasts-4.md)
-- [Movie-Generator-Schedules](file:///workspace/personal-agent/projects/movie-generator-schedules.md)
-- [Hunger-Games](file:///workspace/personal-agent/projects/hunger-games.md)
 - [Model-Evaluations](file:///workspace/personal-agent/projects/model-evaluations.md)
 - [Knowledge-Base](file:///workspace/personal-agent/projects/knowledge-base.md)
 - [Inverter-Dashboard](file:///workspace/personal-agent/projects/inverter-dashboard.md)

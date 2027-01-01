@@ -327,3 +327,5 @@ origin main.
 - On verification failure, rollback in animation-optimizer is scoped to tracked
 edits and newly created files only; git clean -fdx is explicitly forbidden so
 gitignored caches stay intact.
+- Added `fantastic-beasts-movie-generator` sidecar (commit `28aa3a2`) with
+  nightly 10:00 PM schedule and `proposal/continuity.md` tests.
