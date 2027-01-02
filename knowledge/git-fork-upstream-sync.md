@@ -2,7 +2,7 @@
 topic: git-fork-upstream-sync
 category: knowledge
 tags: [knowledge, git-fork-upstream-sync]
-updated_at: 2027-01-01T07:31:28.645006+00:00
+updated_at: 2027-01-02T07:01:41.972350+00:00
 compacted_at: 2027-01-01T07:31:28.645006+00:00
 compacted_bullets: 17
 compacted_chars: 2886
@@ -66,3 +66,10 @@ confidence: 0.95
 - Full suite: `ktfmtCheck`, `checkCancellationRethrow`, `checkItemProjection`,
   `compileDebugKotlin`, `testDebugUnitTest`, `:app:lintDebug`, and
   `:app:testDebugScreenshotTestDefaultTestSuite`.
+
+- Record `PRE_MERGE_HEAD=$(git rev-parse HEAD)` before
+`git merge --no-edit upstream/<branch>` to inspect newly added files via `git
+diff --diff-filter=A --name-only
+"$PRE_MERGE_HEAD"` and remove unwanted paths with `git rm
+-f`, keeping empty merge commits (`git commit --no-edit`) when only removed
+paths were touched.

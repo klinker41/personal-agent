@@ -2,7 +2,7 @@
 topic: homelab-ops-mcp
 category: project
 tags: [project, homelab-ops-mcp]
-updated_at: 2026-12-22T07:32:27.241540+00:00
+updated_at: 2027-01-02T07:01:25.374689+00:00
 compacted_at: 2026-12-22T07:32:27.241540+00:00
 compacted_bullets: 10
 compacted_chars: 2243
@@ -53,3 +53,8 @@ confidence: 0.95
   `komodo_get_container_logs` (`homelab_ops/providers/containers.py`) alias
   `lines`, `limit`, `num_lines`, and `line_count` to `tail` and handle boolean
   `tail` values.
+
+- In `homelab_ops/providers/jellyfin/diagnostics.py`,
+`LimitedConcurrencyLibraryScheduler: Error while performing a library
+operation` entries are skipped when the next line is `OperationCanceledException` or `TaskCanceledException
+`, while real scheduler errors remain reported.

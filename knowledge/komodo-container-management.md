@@ -2,7 +2,7 @@
 topic: komodo-container-management
 category: knowledge
 tags: [knowledge, komodo-container-management]
-updated_at: 2026-12-31T07:00:52.572749+00:00
+updated_at: 2027-01-02T07:00:52.452415+00:00
 compacted_at: 2026-12-28T07:34:39.549211+00:00
 compacted_bullets: 23
 compacted_chars: 8412
@@ -152,3 +152,8 @@ confidence: 0.95
 
 - Homelab Unraid host IPs: `unraid-nas` (`192.168.1.95`), `unraid-seedbox`
 (`192.168.1.46`), and `unraid-aibox` (`192.168.1.57`).
+
+- The `gitops-deploy` procedure runs `homelab-sync` (Stage 1) followed by
+`BatchDeployStackIfChanged` (Stage 2); a missing image manifest during
+`Compose Pull` fails only the affected stack and leaves existing services
+running on the previous deployed commit.

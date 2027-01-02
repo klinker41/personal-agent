@@ -2,7 +2,7 @@
 topic: jenkins-job-provisioning
 category: knowledge
 tags: [knowledge, jenkins-job-provisioning]
-updated_at: 2026-12-26T07:36:22.191273+00:00
+updated_at: 2027-01-02T07:01:14.567064+00:00
 compacted_at: 2026-12-26T07:36:22.191273+00:00
 compacted_bullets: 13
 compacted_chars: 3052
@@ -65,3 +65,11 @@ confidence: 0.95
 - Consistent failures at the same RTT (e.g., 43 ms) indicate an upstream
   ISP/router or regional GitHub edge drop rather than a Jenkins or container
   fault, even when `githubstatus.com` reports all systems operational.
+
+- Unraid Jenkins job configs and build logs are stored at
+/mnt/user/docker/jenkins/home/jobs/<job>/config.xml and builds/<n>/log;
+klinker41 jobs run on unraid-server-docker-agent (assignedNode: docker) using
+credential klinker41, branch */main, and SCMTrigger (H/15 * * * *).
+- SCMTrigger polling automatically schedules build #1 when no existing build is
+found, failing immediately on git fetch if the GitHub repository has not yet
+been created or pushed.

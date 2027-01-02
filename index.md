@@ -15,6 +15,7 @@ Top-level catalog mapping memory topics to structured notes.
   habits, conventions, and global guidelines.
 
 ## Projects
+- [Matter-Radon](file:///workspace/personal-agent/projects/matter-radon.md)
 - [Model-Evaluations](file:///workspace/personal-agent/projects/model-evaluations.md)
 - [Knowledge-Base](file:///workspace/personal-agent/projects/knowledge-base.md)
 - [Inverter-Dashboard](file:///workspace/personal-agent/projects/inverter-dashboard.md)
@@ -33,6 +34,7 @@ Top-level catalog mapping memory topics to structured notes.
 - [Trmnl-Dashboard](file:///workspace/personal-agent/projects/trmnl-dashboard.md)
 
 ## Knowledge & Workflows
+- [Matter-Google-Home](file:///workspace/personal-agent/knowledge/matter-google-home.md)
 - [Resvg-Napi-Memory](file:///workspace/personal-agent/knowledge/resvg-napi-memory.md)
 - [Resvg-Gaussian-Blur](file:///workspace/personal-agent/knowledge/resvg-gaussian-blur.md)
 - [Torrent-Cross-Seeding](file:///workspace/personal-agent/knowledge/torrent-cross-seeding.md)

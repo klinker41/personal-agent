@@ -2,7 +2,7 @@
 topic: jellyfin-client
 category: project
 tags: [project, jellyfin-client]
-updated_at: 2027-01-01T07:31:16.478367+00:00
+updated_at: 2027-01-02T07:01:41.970570+00:00
 compacted_at: 2027-01-01T07:31:16.478367+00:00
 compacted_bullets: 36
 compacted_chars: 28488
@@ -478,3 +478,25 @@ confidence: 0.95
   `repeatOnLifecycle(Lifecycle.State.STARTED)`; reconnect/connectivity recovery
   calls `scheduleResync()`, and `JellyfinServerRepository` emits
   `RefreshTrigger.CONTENT_RESYNC`/`LIBRARY_CHANGED` on `MediaRefreshBus`.
+
+- Upstream sync merges via `git merge --no-edit upstream/<branch>` (never rebase
+or force-push) after checking for a clean tree on the default branch (`master`
+or `main`) with no unpushed commits.
+- During upstream merges, discard conflicts and newly added files in removed
+feature paths or non-English `app/src/main/res/values-*/` directories (excluding
+`values-night/`) via `git rm -f`, and retain empty merge commits
+(`git commit --no-edit`) when only removed paths were touched.
+- Ambiguous retained-code merge conflicts abort the merge (`git merge --abort`)
+and notify the user via `notify-the-user` rather than guessing resolutions.
+
+- Uses `media3-datasource-okhttp` with `ServerStreamHttp.kt` (preserving
+`Jellyfin/` user-agent branding) for OkHttp streaming with URL-scoped
+authentication.
+- Audio streaming keeps only `jellyfinServerUrls` in `AudioStreamAddresses.kt`
+and uses Jellyfin-only `ServerStreamAuth` in `AudioService.kt`.
+- Full Gradle verification includes `ktfmtCheck`, `checkCancellationRethrow`,
+`checkItemProjection`, `compileDebugKotlin`, unit tests, `:app:lintDebug`, and
+`:app:testDebugScreenshotTestDefaultTestSuite`.
+- Upstream syncs preserve fork customizations (`Color.Black`,
+`isLandscapeWindow`) and discard non-English `app/src/main/res/values-*/`
+(excluding `values-night/`).

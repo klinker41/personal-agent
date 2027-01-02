@@ -2,7 +2,7 @@
 topic: homelab-stacks
 category: projects
 tags: [komodo, gitops, docker, stacks, homelab]
-updated_at: 2026-12-31T07:01:24.973554+00:00
+updated_at: 2027-01-02T07:01:02.146352+00:00
 compacted_at: 2026-12-28T07:32:55.612024+00:00
 compacted_bullets: 65
 compacted_chars: 21836
@@ -381,3 +381,11 @@ and `immich-machine-learning`.
 `test_nas_memory_limits_only_on_antigravity_and_jenkins_android_agent`,
 asserting `24g` on those two services and no memory-limit keys on any other
 `unraid-nas` service.
+
+- The `nas-dashboard` stack on `unraid-nas` hosts `homepage`,
+`inverter-dashboard`, `trmnl-dashboard`, and `matter-radon` (added in commit
+`ce3c433` referencing `jklinker/matter-radon:latest`).
+
+- `matter-radon` is configured in the `nas-dashboard` stack on `unraid-nas`,
+bound to `br0` (`192.168.1.95` + IPv6) with persistent volume
+`/mnt/user/docker/matter-radon:/app/data`.
